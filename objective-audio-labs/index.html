@@ -125,6 +125,9 @@ details summary{cursor:pointer;font-weight:700;padding:4px 0}
 .tl{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:11px 12px;margin-bottom:8px;color:var(--tx);text-decoration:none}
 .tl b{display:block;font-size:14px}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.mrow i{width:14px;height:14px;border-radius:4px;flex:none}.mrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow .nm small{color:var(--mut);margin-left:6px}.mrow button{border:1px solid var(--line);background:#0d1628;border-radius:8px;padding:4px 7px;font-size:12px}.tl span{display:block;color:var(--mut);font-size:12px;margin-top:3px;line-height:1.4}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mgrid button{text-align:left;background:#0f172a;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:10px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.mgrid button b{font-size:13.5px}.mgrid button span{font-size:11.5px;color:#94a3b8}.mgrid button.on{border-color:#38bdf8;background:rgba(56,189,248,.1);box-shadow:0 0 0 1px #38bdf8 inset}
+.mmhow{margin-top:10px;background:#0b1222;border-radius:12px;padding:10px 12px}.mmhow ol{margin:6px 0 4px;padding-left:18px;line-height:1.55;font-size:13.5px}
 details.info{background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.25);border-radius:10px;padding:8px 10px}
 details.info summary{cursor:pointer;font-weight:600}details.info details{margin:6px 0 0;border-top:1px solid rgba(148,163,184,.15);padding-top:6px}
 details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padding-left:18px;line-height:1.5}details.info p{margin:6px 0}
@@ -136,7 +139,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Labs</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.11.25d</span>
+    <span class="badge">ÖNİZLEME · v2026.12.02a</span>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
@@ -255,7 +258,24 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <!-- ============ ÖLÇÜM ============ -->
 <section id="t-meas">
-  <div class="card">
+  <div class="card" id="modeCard">
+    <h2>Ne yapmak istiyorsunuz?</h2>
+    <div class="mgrid" id="mmGrid">
+      <button data-mm="roon"><b>🎚️ Stereo EQ → Roon</b><span>Telefonla ölç, düzeltmeyi Roon'a gönder</span></button>
+      <button data-mm="phone"><b>📱 Sadece telefonla ölç</b><span>Ses de ölçüm de telefonda</span></button>
+      <button data-mm="umik"><b>🎙️ UMIK mikrofonla ölç</b><span>En doğru sonuç</span></button>
+      <button data-mm="tv"><b>📺 TV / bilgisayar çalar, telefon ölçer</b><span>Çok kanallı sistemler</span></button>
+      <button data-mm="live"><b>📊 Canlı SPL / RTA</b><span>Anlık seviye ve frekans</span></button>
+      <button data-mm="profile"><b>🔗 Telefon profili çıkar</b><span>UMIK ile telefonu kalibre et</span></button>
+    </div>
+    <div id="mmHow"></div>
+    <details class="info" style="margin-top:10px"><summary>🗺️ Hangi yol bana uygun? <span class="muted">(şema)</span></summary><div id="scenSvg"></div></details>
+  </div>
+  <div class="card" id="eqCard" data-modes="roon">
+    <h2>Stereo EQ → Roon <span class="badge">hazırlanıyor</span></h2>
+    <p class="muted" style="margin:0">Objective Stereo Tune bağlantısı bu bölüme ekleniyor: telefonla sol/sağ ölçüm, düzeltme eğrisinin hesaplanması ve Roon'un DSP (Parametric EQ) ayarlarına gönderilmesi. Şimdilik aşağıdaki ölçüm bölümüyle sol ve sağ kanalı ölçebilirsiniz.</p>
+  </div>
+  <div class="card" data-modes="phone umik live">
     <h2>Canlı SPL metre</h2>
     <div id="micMsg"></div>
     <div class="row" style="justify-content:space-between">
@@ -274,17 +294,17 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
       <p class="muted">Seviye ofseti: bilinen bir ölçerle (UMIK + REW, el SPL ölçeri) aynı anda okuyup değeri yazın ve "Eşitle"ye basın. Ofset bu cihazda saklanır.</p>
     </details>
   </div>
-  <div class="card">
-    <h2>Mikrofon ve eşleştirme <span class="badge pro">PRO</span></h2>
-    <label class="f">Mikrofon</label>
+  <div class="card" data-modes="phone umik tv profile">
+    <h2 id="micCardH">Mikrofon ve eşleştirme <span class="badge pro">PRO</span></h2>
+    <div data-modes="umik tv profile"><label class="f">Mikrofon</label>
     <select id="micSel"><option value="">Varsayılan (telefon mikrofonu)</option></select>
-    <p class="muted" style="margin:4px 0 0">UMIK-1/UMIK-2 iPhone 15 ve sonrasına USB-C ile, Android'e OTG ile takılabilir. Listede görünmüyorsa mikrofonu bir kez başlatın.</p>
-    <details style="margin-top:8px"><summary style="cursor:pointer">📄 UMIK kalibrasyon dosyası <span class="muted">— yalnızca UMIK kullanıyorsanız</span> <span id="umikInfo" class="muted"></span></summary>
+    <p class="muted" style="margin:4px 0 0">UMIK-1/UMIK-2 iPhone 15 ve sonrasına USB-C ile, Android'e OTG ile takılabilir. Listede görünmüyorsa mikrofonu bir kez başlatın.</p></div>
+    <details style="margin-top:8px" data-modes="umik tv profile"><summary style="cursor:pointer">📄 UMIK kalibrasyon dosyası <span class="muted">— yalnızca UMIK kullanıyorsanız</span> <span id="umikInfo" class="muted"></span></summary>
       <p class="muted" style="margin:6px 0">Her UMIK'in seri numarasına özel bir düzeltme dosyası vardır (miniDSP sitesinden indirilir). Eşleştirmede UMIK referans alındığı için bu dosya yüklenirse hem UMIK ölçümleri hem de telefon profili daha doğru çıkar (fark genelde ±1 dB, 10 kHz üstünde birkaç dB). UMIK'iniz yoksa bu adımı atlayın; paylaşılan profil kodunu kullananların da yüklemesine gerek yok.</p>
       <label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">Dosya seç (.txt)<input type="file" id="umikFile" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0"></label>
       <p class="muted" style="margin:6px 0 0">Listeden harici bir mikrofon (UMIK) seçildiğinde otomatik uygulanır.</p><input type="checkbox" id="umikOn" hidden>
     </details>
-    <h3>Telefonu UMIK ile eşleştir</h3>
+    <div data-modes="profile"><h3>Telefonu UMIK ile eşleştir</h3>
     <ol class="muted" style="padding-left:18px;margin:0 0 8px;line-height:1.55">
       <li>Telefonu ve UMIK'i dinleme noktasında, yan yana ve aynı yöne bakacak şekilde sabitleyin (kılıfı çıkarın).</li>
       <li>Pembe gürültüyü başlatın; seviye 70–80 dB civarında olsun ve ölçüm boyunca değişmesin.</li>
@@ -293,12 +313,13 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <input type="text" id="pfModel" placeholder="Cihaz modeli (örn. iPhone 17 Pro Max)">
     <div class="row" style="margin-top:8px"><button class="btn" id="pfPink">▶ Pembe gürültü</button><button class="btn pri" id="pfRef">1 · UMIK'i ölç</button><button class="btn pri" id="pfPhone">2 · Telefonu ölç</button></div>
     <div class="res" id="pfRes">Henüz profil yok.</div>
-    <canvas id="pfCv" height="120" style="margin-top:8px"></canvas>
+    <canvas id="pfCv" height="120" style="margin-top:8px"></canvas></div>
+    <p class="muted" data-modes="phone" style="margin:0 0 6px">Aynı model telefon için UMIK ile çıkarılmış bir profil kodunuz varsa buraya yapıştırıp içe alın; telefon mikrofonunun ölçümleri çok daha doğru olur.</p>
     <label class="row muted" style="margin-top:6px"><input type="checkbox" id="pfApply"> Telefon mikrofonu kullanılırken bu profili uygula</label>
     <div class="row" style="margin-top:8px"><button class="btn sm" id="pfCopy">Profil kodunu kopyala</button><input type="text" id="pfPaste" placeholder="Profil kodunu yapıştırın" style="flex:1;min-width:140px"><button class="btn sm" id="pfImport">İçe al</button></div>
     <p class="muted">Aynı model telefonu olan biri bu kodu içe alınca, kendisi eşleştirme yapmadan sizin ölçtüğünüz düzeltmeyi kullanır. Uygulama sürümünde bu profiller sunucuda modele göre otomatik dağıtılır.</p>
   </div>
-  <div class="card" id="mCard">
+  <div class="card" id="mCard" data-modes="phone umik tv roon">
     <h2>Akustik ölçüm — REW tarzı <span class="badge pro">PRO</span></h2>
     <p class="muted" style="margin-top:0">Seçili hoparlörden log sinüs taraması çalınır, mikrofonla kaydedilir ve darbe tepkisi çıkarılır. En doğru sonuç için UMIK + kalibrasyon dosyası kullanın (yukarıdaki “Mikrofon ve eşleştirme”). Mod: <b>Stereo amfi</b> veya <b>Çok kanal</b>.</p>
     <div class="grid g3">
@@ -307,7 +328,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
       <div><label class="f">Ölçüm adı</label><input type="text" id="msName" placeholder="örn. Sub önce"></div>
     </div>
     <div class="grid g3" style="margin-top:8px">
-      <div><label class="f">Sesi çalan cihaz</label><select id="msPlay"><option value="local">Bu cihaz</option><option value="remote">Eşli TV / bilgisayar</option></select></div>
+      <div style="display:none"><label class="f">Sesi çalan cihaz</label><select id="msPlay"><option value="local">Bu cihaz</option><option value="remote">Eşli TV / bilgisayar</option></select></div>
       <div><label class="f">Zaman referansı</label><select id="msRef"></select></div>
       <div id="msPairBox" style="display:none;grid-column:span 2"><label class="f">Eşleştirme kodu (oynatıcı ekranındaki 6 hane)</label>
         <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Bağlan</button><span id="msPairSt" class="muted"></span></div></div>
@@ -358,24 +379,24 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px"><button class="btn" id="msAnaBtn">🔍 Seçili ölçümü analiz et</button></div>
     <div id="msAna" class="res" style="display:none;margin-top:8px;line-height:1.5"></div>
     <div id="msList" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:8px"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
+    <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.11.25d</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02a</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
-  <div class="card">
+  <div class="card" data-modes="phone umik live">
     <h2>RTA — 1/3 oktav</h2>
     <canvas id="rta" height="190"></canvas>
     <div class="row" style="margin-top:8px"><button class="btn sm" id="rtaHold">Tepe tutma: açık</button><button class="btn sm" id="rtaClr">Temizle</button></div>
   </div>
-  <div class="card">
+  <div class="card" data-modes="phone umik roon">
     <h2>Stereo L/R analizi <span class="badge pro">PRO</span></h2>
     <p class="muted" style="margin-top:0">Dinleme noktasına oturun, telefonu kulak hizasında tutun. Sol ve sağ hoparlörden sırayla kısa bir tarama sinyali çalınır. Uygulama <b>varış zamanı farkını (mesafe)</b>, <b>seviye farkını</b>, <b>göreli polariteyi</b> ve <b>oktav bantlarında tonal farkı</b> hesaplar. Stereo amfi modunda kullanın.</p>
     <button class="btn pri" id="lrBtn">▶ Analizi başlat (3 tekrar)</button>
     <div class="res" id="lrRes" style="display:none"></div>
   </div>
-  <div class="card">
+  <div class="card" data-modes="phone umik">
     <h2>Subwoofer faz/mesafe hizalama <span class="badge pro">PRO</span></h2>
     <p class="muted" style="margin-top:0">Crossover frekansında ton çalın. AVR'deki subwoofer mesafesini/fazını adım adım değiştirin ve bu frekanstaki seviyenin <b>en yüksek</b> olduğu ayarı bırakın.</p>
     <div class="row"><select id="xoF" style="width:auto"><option>60</option><option selected>80</option><option>100</option><option>120</option></select><span class="muted">Hz</span>
@@ -459,7 +480,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <div id="playerView" hidden style="position:fixed;inset:0;z-index:80;background:#070d1a;overflow:auto;padding:24px 20px 40px">
   <div style="max-width:760px;margin:0 auto">
     <h2 style="margin-top:0">📺 Oynatıcı modu</h2>
-    <p class="muted">Bu cihaz amfiye bağlı olmalı (bilgisayar → HDMI). Telefonda <b>Ölçüm → Sesi çalan cihaz: Eşli TV / bilgisayar</b> seçip bu kodu girin ya da QR kodu telefon kamerasıyla okutun.</p>
+    <p class="muted">Bu cihaz amfiye bağlı olmalı (bilgisayar → HDMI). Telefonda <b>EQ-DSP → 📺 TV / bilgisayar çalar, telefon ölçer</b> seçip bu kodu girin ya da QR kodu telefon kamerasıyla okutun.</p>
     <div class="row" style="gap:24px;align-items:center;flex-wrap:wrap"><div><div class="muted">Eşleştirme kodu</div><div id="pvCode" style="font-size:56px;font-weight:800;letter-spacing:8px;color:#38bdf8">······</div></div><div id="pvQr" style="background:#fff;border-radius:12px;padding:6px;line-height:0"></div></div>
     <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn pri" id="pvAudio">🔊 Sesi etkinleştir</button><select id="pvMode" style="width:auto"><option value="mc">Çok kanal (HDMI)</option><option value="st">Stereo</option></select><button class="btn" id="pvTest">Merkezden deneme sesi</button><button class="btn" id="pvClose">Kapat</button></div>
     <div id="pvSt" style="margin-top:12px"></div>
@@ -470,14 +491,14 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
   <button data-t="t-ch" class="on"><span class="i">◎</span>Kanallar</button>
   <button data-t="t-lfe"><span class="i">〰</span>LFE</button>
   <button data-t="t-sig"><span class="i">∿</span>Sinyal</button>
-  <button data-t="t-meas"><span class="i" style="font-size:14px;font-weight:800">dB</span>Ölçüm</button>
+  <button data-t="t-meas"><span class="i" style="font-size:13px;font-weight:800">EQ</span>EQ-DSP</button>
   <button data-t="t-place"><span class="i">⌖</span>Yerleşim</button>
   <button data-t="t-calc"><span class="i">∑</span>Hesapla</button>
 </nav>
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.11.25d';
+const APPVER='2026.12.02a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -699,11 +720,15 @@ const PATHS={
  heli:['Helikopter',t=>{const a=t*.6,r=1.6+.8*Math.sin(t*.25);return[r*Math.sin(a),r*Math.cos(a),1.3+.3*Math.sin(t*.4)]}]};
 /* uzamsal demo ses kaynakları */
 let objSnd='melody',sndNodes=[];
-const SNDS={melody:'🎵 Melodi',heli:'🚁 Helikopter',bee:'🐝 Arı',bird:'🐦 Kuş',perc:'🥁 Perküsyon',voice:'🗣️ Ses (konuşma)'};
+const SNDS={melody:'🎵 Melodi',jet:'✈️ Jet (gerçek kayıt)',heli:'🚁 Helikopter',bee:'🐝 Arı',bird:'🐦 Kuş',perc:'🥁 Perküsyon',voice:'🗣️ Ses (konuşma)'};
 $('#sndSeg').innerHTML=Object.entries(SNDS).map(([k,n])=>`<button data-s="${k}" class="${k===objSnd?'on':''}">${n}</button>`).join('');
 segBind('sndSeg','s',k=>{objSnd=k;if(objOn){stopSound();startSound();rebuildObj()}});
 function stopSound(){clearInterval(melT);melT=null;sndNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});sndNodes=[]}
+let jetBuf=null,jetLoading=null;
+function loadJet(){if(jetBuf)return Promise.resolve(jetBuf);if(!jetLoading)jetLoading=fetch('sounds/jet.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(b=>(jetBuf=b));return jetLoading}
 function startSound(){const t0=ctx.currentTime+.05,K=objSnd,keep=n=>(sndNodes.push(n),n);
+  if(K==='jet'){if(!jetBuf){loadJet().then(()=>{if(objOn&&objSnd==='jet'){stopSound();startSound()}}).catch(()=>{});return}
+    const s=keep(new AudioBufferSourceNode(ctx,{buffer:jetBuf,loop:true}));const g=keep(ctx.createGain());g.gain.value=.9;s.connect(g);g.connect(objBus);s.start(t0);return}
   if(K==='melody'){const notes=[57,60,64,69,67,64,60,62,65,69,72,69,65,62,64,67],step=.24;let nt=t0,k=0;
     const sched=()=>{while(nt<ctx.currentTime+.15){const f=440*Math.pow(2,(notes[k%notes.length]-69)/12);
       [['triangle',1,.22],['sine',2,.08],['sine',.5,.12]].forEach(([ty,m,a])=>{const o=new OscillatorNode(ctx,{type:ty,frequency:f*m});const g=ctx.createGain();g.gain.setValueAtTime(0,nt);g.gain.linearRampToValueAtTime(a,nt+.006);g.gain.exponentialRampToValueAtTime(.0005,nt+.5);o.connect(g);g.connect(objBus);o.start(nt);o.stop(nt+.55)});nt+=step;k++}};
@@ -1221,9 +1246,67 @@ $('#pvMode').onchange=()=>{const b=$(`#modeSeg button[data-m="${$('#pvMode').val
 $('#pvTest').onclick=()=>{const r=pvPlay({ref:null,spk:pickSpk(refSpeaker()),lvl:-18,T:2,f1:100,f2:8000});pvLog(r.t==='ok'?'Deneme sesi: merkez':r.msg)};
 (function(){const q=new URLSearchParams(location.search);
   if(q.has('oynatici')||location.hash==='#oynatici')setTimeout(startPlayer,300);
-  const code=q.get('eslestir');if(code){setTimeout(()=>{const t=$('#tabs button[data-t="t-meas"]');t&&t.click();$('#msPlay').value='remote';pairUi();$('#msPairCode').value=code;pairConnect(code);
+  const code=q.get('eslestir');if(code){setTimeout(()=>{const t=$('#tabs button[data-t="t-meas"]');t&&t.click();setMeasMode('tv');$('#msPairCode').value=code;pairConnect(code);
     setTimeout(()=>{const c=$('#mCard');c&&c.scrollIntoView({block:'start'})},400)},400)}
   else{const c=store.get('pairCode',null);if(c)$('#msPairCode').value=c}})();
+/* ---- EQ-DSP sekmesi: ana seçimler, yalnızca seçilen yolla ilgili ayarlar + kullanım animasyonu ---- */
+const MM={
+  roon:{t:'🎚️ Stereo EQ → Roon',s:'Telefonla ölç, düzeltmeyi Roon\'a gönder',soon:true,
+    steps:['Roon çalan bilgisayarınız ve telefonunuz aynı Wi-Fi ağında olsun.','Telefonu dinleme noktasında, kulak hizasında sabitleyin.','Uygulama sol ve sağ hoparlörü ölçer, düzeltme (EQ) eğrisini hesaplar.','Düzeltmeyi tek dokunuşla Roon\'un DSP ayarlarına gönderin; önce/sonra karşılaştırın.']},
+  phone:{t:'📱 Sadece telefonla ölç',s:'Ses de ölçüm de telefonda',
+    steps:['Telefonu amfiye kabloyla, Bluetooth ya da AirPlay ile bağlayın.','Üstten “Stereo amfi” ya da “Çok kanal” seçin.','Telefonu dinleme noktasında, kulak hizasında, ekranı tavana bakacak şekilde sabitleyin.','“Ölç” ile tek kanalı, “Tüm kanalları sırayla ölç” ile hepsini ölçün.']},
+  umik:{t:'🎙️ UMIK mikrofonla ölç',s:'En doğru sonuç: kalibre ölçüm mikrofonu',
+    steps:['UMIK\'i telefona USB-C (iPhone 15 ve sonrası) ya da OTG (Android) ile takın.','Mikrofon listesinden UMIK\'i seçin ve kalibrasyon dosyasını bir kez yükleyin.','UMIK\'i dinleme noktasında, kulak hizasında, tavana bakacak şekilde sabitleyin.','Ölçümü başlatın; sonuçlar mutlak dB ve tüm frekanslarda güvenilirdir.']},
+  tv:{t:'📺 TV / bilgisayar çalar, telefon ölçer',s:'Çok kanallı sistemler için',
+    steps:['Amfiye HDMI ile bağlı bilgisayarda (yakında Apple TV uygulamasında) bu sayfayı açıp “📺 Bu cihazı oynatıcı yap”a basın.','Telefonla ekrandaki QR kodu okutun ya da 6 haneli kodu girin.','Telefon kumanda ve mikrofon olur; sesler TV/bilgisayardan amfiye çalar.','“Tüm kanalları sırayla ölç” ile seviye, mesafe ve faz tablosunu alın.']},
+  live:{t:'📊 Canlı SPL / RTA',s:'Anlık ses seviyesi ve frekans dağılımı',
+    steps:['“Mikrofonu başlat”a basın ve izin verin.','dBA (genel gürültü), dBC (film/müzik seviyesi) ya da dBZ seçin.','RTA grafiği hangi frekansların baskın olduğunu canlı gösterir.']},
+  profile:{t:'🔗 Telefon profili çıkar',s:'UMIK ile telefon mikrofonunu kalibre edin',
+    steps:['Telefonu ve UMIK\'i yan yana, aynı yöne bakacak şekilde sabitleyin.','Pembe gürültüyü başlatın (70–80 dB).','Önce UMIK\'i (1), sonra telefonu (2) ölçün; fark telefonunuzun profili olur.','Profil kodunu aynı model telefonu olanlarla paylaşın.']}
+};
+function mmSvg(k){
+  const spk=(x,y,l)=>`<g transform="translate(${x},${y})"><rect x="-10" y="-16" width="20" height="32" rx="3" fill="#1e293b" stroke="#64748b"/><circle cy="4" r="6" fill="#0f172a" stroke="#94a3b8"/><circle cy="-8" r="2.5" fill="#94a3b8"/><text y="28" text-anchor="middle" font-size="9" fill="#94a3b8">${l}</text></g>`;
+  const phone=(x,y,lab)=>`<g transform="translate(${x},${y})"><line x1="0" y1="16" x2="-9" y2="34" stroke="#475569" stroke-width="1.5"/><line x1="0" y1="16" x2="9" y2="34" stroke="#475569" stroke-width="1.5"/><line x1="0" y1="16" x2="0" y2="34" stroke="#475569" stroke-width="1.5"/>
+    <rect x="-9" y="-16" width="18" height="32" rx="3.5" fill="#0b1222" stroke="#38bdf8" stroke-width="1.5"/><polyline points="-6,6 -3,0 0,3 3,-4 6,-1" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="30" stroke-dashoffset="30"><animate attributeName="stroke-dashoffset" values="30;0;0;30" dur="3s" repeatCount="indefinite"/></polyline>${lab?`<text y="46" text-anchor="middle" font-size="9" fill="#cbd5e1">${lab}</text>`:''}</g>`;
+  const waves=(x1,y1,x2,y2,delay,col='#38bdf8')=>{const a=Math.atan2(y2-y1,x2-x1)*180/Math.PI;let o='';for(let i=0;i<3;i++)o+=`<path d="M0,-7 A9,9 0 0,1 0,7" fill="none" stroke="${col}" stroke-width="1.6" transform="translate(${x1},${y1}) rotate(${a})" opacity="0"><animateMotion dur="1.8s" begin="${delay+i*.6}s" repeatCount="indefinite" path="M0,0 L${Math.hypot(x2-x1,y2-y1)-14},0"/><animate attributeName="opacity" values="0;.9;0" dur="1.8s" begin="${delay+i*.6}s" repeatCount="indefinite"/></path>`;return o};
+  const box=(x,y,w,h,l,c='#334155')=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4" fill="#111a2e" stroke="${c}"/><text x="${x}" y="${y+3}" text-anchor="middle" font-size="9" fill="#cbd5e1">${l}</text>`;
+  const dash=(x1,y1,x2,y2,c='#475569',lab='',an=false)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.3" stroke-dasharray="4 3">${an?'<animate attributeName="stroke-dashoffset" values="14;0" dur="0.8s" repeatCount="indefinite"/>':''}</line>${lab?`<text x="${(x1+x2)/2+4}" y="${(y1+y2)/2-3}" font-size="8" fill="#94a3b8">${lab}</text>`:''}`;
+  const umik=(x,y)=>`<g transform="translate(${x},${y})"><rect x="-2.5" y="-22" width="5" height="34" rx="2" fill="#cbd5e1"/><circle cy="-22" r="3.5" fill="#94a3b8"/><path d="M0,12 C0,22 -14,20 -16,10" fill="none" stroke="#64748b"/><text y="24" text-anchor="middle" font-size="8" fill="#4ade80">UMIK</text></g>`;
+  let b='';
+  if(k==='phone'||k==='umik'){b+=box(160,18,64,18,'Amfi')+dash(132,22,70,40)+dash(188,22,250,40)+spk(60,52,'Sol')+spk(260,52,'Sağ')+dash(150,98,155,27,'#38bdf8','kablo / BT / AirPlay',true)
+      +waves(70,58,150,108,0)+waves(250,58,170,108,.9)+phone(160,112,k==='umik'?'':'telefon');if(k==='umik')b+=umik(184,110)}
+  else if(k==='tv'){b+=box(64,22,76,26,'TV / bilgisayar','#38bdf8')+box(64,58,60,16,'Amfi')+dash(64,35,64,50,'#94a3b8','HDMI')+dash(94,58,132,58)+spk(150,52,'L')+spk(205,40,'C')+spk(260,52,'R')
+      +waves(150,58,190,110,0)+waves(205,46,205,104,.6)+waves(260,58,220,110,1.2)+phone(205,114,'telefon = mikrofon')
+      +`<path d="M190,112 Q120,120 92,34" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="3 4"><animate attributeName="stroke-dashoffset" values="14;0" dur="0.7s" repeatCount="indefinite"/></path><text x="96" y="104" font-size="8" fill="#f59e0b">Wi-Fi: “şunu çal”</text>`}
+  else if(k==='live'){b+=spk(50,60,'')+waves(60,64,130,76,0,'#a78bfa')+phone(160,80,'')+`<g transform="translate(205,30)">`;
+    [26,40,52,46,34,24,30,20].forEach((h,i)=>{b+=`<rect x="${i*12}" y="${80-h}" width="9" height="${h}" rx="2" fill="#38bdf8"><animate attributeName="height" values="${h};${h*.5+8};${h}" dur="${1.2+i*.13}s" repeatCount="indefinite"/><animate attributeName="y" values="${80-h};${80-(h*.5+8)};${80-h}" dur="${1.2+i*.13}s" repeatCount="indefinite"/></rect>`});
+    b+=`<text x="0" y="96" font-size="8" fill="#94a3b8">RTA</text></g>`+['72','78','75'].map((v,i)=>`<text x="160" y="40" text-anchor="middle" font-size="22" font-weight="800" fill="#e2e8f0" opacity="0">${v}<tspan font-size="10" fill="#94a3b8"> dB</tspan><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.3;.35" dur="3s" begin="${i}s" repeatCount="indefinite"/></text>`).join('')}
+  else if(k==='profile'){b+=spk(160,30,'pembe gürültü')+waves(160,36,140,100,0,'#f472b6')+waves(160,36,180,100,.3,'#f472b6')+phone(140,112,'')+umik(182,110)
+      +`<g transform="translate(222,70)"><rect x="0" y="0" width="86" height="40" rx="5" fill="#111a2e" stroke="#334155"/><polyline points="6,28 20,20 34,24 48,14 62,18 80,10" fill="none" stroke="#4ade80" stroke-width="1.4"/><polyline points="6,32 20,26 34,22 48,22 62,26 80,24" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="90" stroke-dashoffset="90"><animate attributeName="stroke-dashoffset" values="90;0;0" dur="3s" repeatCount="indefinite"/></polyline></g>
+      <g opacity="0"><rect x="222" y="118" width="86" height="16" rx="8" fill="rgba(74,222,128,.18)"/><text x="265" y="129" text-anchor="middle" font-size="8.5" fill="#4ade80">Profil kodu: OAL1…</text><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.5;.6;.95;1" dur="3s" repeatCount="indefinite"/></g>`}
+  else if(k==='roon'){b+=phone(52,96,'ölç')+box(160,40,70,24,'Roon (bilgisayar)','#38bdf8')+spk(250,40,'L')+spk(290,40,'R')+dash(195,40,240,40)
+      +waves(250,46,64,92,0)+`<circle r="3.5" fill="#f59e0b"><animateMotion dur="2s" repeatCount="indefinite" path="M62,88 Q100,60 126,46"/></circle><text x="72" y="58" font-size="8" fill="#f59e0b">EQ</text>
+      <g transform="translate(125,82)"><rect width="74" height="34" rx="5" fill="#111a2e" stroke="#334155"/><polyline points="6,20 18,14 28,22 40,10 52,18 68,16" fill="none" stroke="#64748b" stroke-width="1.2"/><polyline points="6,17 18,17 28,16 40,17 52,16 68,17" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="70" stroke-dashoffset="70"><animate attributeName="stroke-dashoffset" values="70;0;0" dur="2.6s" repeatCount="indefinite"/></polyline><text x="37" y="31" text-anchor="middle" font-size="7.5" fill="#94a3b8">önce / sonra</text></g>`}
+  return`<svg viewBox="0 0 320 150" width="100%" style="max-width:420px;display:block;margin:6px auto 0" role="img" aria-label="${MM[k].t} kullanım animasyonu">${b}</svg>`}
+function scenSvg(){const row=(y,ic,t,s,plays,meas,col)=>`<g transform="translate(0,${y})"><rect x="4" y="0" width="312" height="58" rx="10" fill="#0f172a" stroke="${col}"/><text x="16" y="22" font-size="13" fill="#e2e8f0" font-weight="700">${ic} ${t}</text><text x="16" y="40" font-size="10" fill="#94a3b8">${s}</text>
+    <text x="300" y="20" text-anchor="end" font-size="9" fill="#38bdf8">Çalan: ${plays}</text><text x="300" y="36" text-anchor="end" font-size="9" fill="#4ade80">Ölçen: ${meas}</text></g>`;
+  return`<svg viewBox="0 0 320 330" width="100%" style="max-width:520px;display:block;margin:8px auto">
+  ${row(0,'📱','Sadece telefon','Stereo/çok kanal; kablo, BT veya AirPlay ile','telefon','telefon mikrofonu','#334155')}
+  ${row(66,'🎙️','Telefon + UMIK','En doğru frekans ve dB değerleri','telefon','UMIK','#334155')}
+  ${row(132,'📺','Apple TV / bilgisayar + telefon','Çok kanal ve tavan (Atmos uyumlu) kanallar','TV / bilgisayar','telefon (veya UMIK)','#334155')}
+  ${row(198,'🎚️','Telefon → Roon EQ','Stereo düzeltmeyi Roon’a gönderme','Roon','telefon (veya UMIK)','#334155')}
+  ${row(264,'🔗','Profil paylaşımı','Bir kez UMIK ile ölç, aynı model telefonlar kullansın','telefon','telefon + UMIK','#334155')}
+  </svg>`}
+function setMeasMode(k){if(!MM[k])k='phone';store.set('measMode',k);
+  $$('#mmGrid button').forEach(b=>b.classList.toggle('on',b.dataset.mm===k));
+  $$('#t-meas [data-modes]').forEach(el=>{el.style.display=el.dataset.modes.split(' ').includes(k)?'':'none'});
+  const M=MM[k];$('#mmHow').innerHTML=`<div class="mmhow"><div style="font-weight:700">${M.t}${M.soon?' <span class="badge">yakında</span>':''}</div>${mmSvg(k)}<ol>${M.steps.map(x=>`<li>${x}</li>`).join('')}</ol>${k==='tv'?'<div class="row"><button class="btn sm" onclick="startPlayer()">📺 Bu cihazı oynatıcı yap</button></div>':''}</div>`;
+  const mp=$('#msPlay');if(mp){mp.value=k==='tv'?'remote':'local';pairUi()}
+  const h=$('#micCardH');if(h)h.innerHTML=k==='phone'?'Telefon modeli profili':k==='profile'?'Telefonu UMIK ile eşleştir <span class="badge pro">PRO</span>':'Mikrofon <span class="badge pro">PRO</span>';
+  if(window.updMicState)updMicState()}
+$$('#mmGrid button').forEach(b=>b.onclick=()=>{setMeasMode(b.dataset.mm);$('#mmHow').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('#scenSvg').innerHTML=scenSvg();
+setTimeout(()=>setMeasMode(store.get('measMode','phone')),0);
 function renderMsList(){$('#msList').innerHTML=meas.length?meas.map((m,i)=>`<div class="mrow"><input type="checkbox" data-i="${i}" ${m.on?'checked':''}><i style="background:${m.col}"></i><span class="nm">${m.name}<small>${m.ch||''} · ${new Date(m.date).toLocaleDateString('tr-TR')}${m.ir?'':' · yalnız FR'}${m.ms&&m.ms!=='file'?' · '+MSTATE[m.ms].i+' '+MSTATE[m.ms].t:''}</small></span><button data-dl="${i}" title="İndir">⬇</button><button data-rew="${i}" title="REW için .txt">REW</button><button data-rm="${i}" title="Sil">✕</button></div>`).join(''):'<p class="muted">Henüz ölçüm yok.</p>';
   $$('#msList input').forEach(c=>c.onchange=()=>{meas[+c.dataset.i].on=c.checked;msSave();drawMs()});
   $$('#msList [data-rm]').forEach(b=>b.onclick=()=>{meas.splice(+b.dataset.rm,1);msSave();renderMsList();drawMs()});
