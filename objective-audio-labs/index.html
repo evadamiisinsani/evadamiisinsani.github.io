@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1020"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Objective Audio Labs — Önizleme</title>
+<title>Objective Audio Lab — Önizleme</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -138,8 +138,8 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <body>
 <header>
   <div class="brand">
-    <h1>Objective Audio <span>Labs</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.02a</span>
+    <h1>Objective Audio <span>Lab</span></h1>
+    <span class="badge">ÖNİZLEME · v2026.12.02b</span>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
@@ -273,7 +273,8 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
   </div>
   <div class="card" id="eqCard" data-modes="roon">
     <h2>Stereo EQ → Roon <span class="badge">hazırlanıyor</span></h2>
-    <p class="muted" style="margin:0">Objective Stereo Tune bağlantısı bu bölüme ekleniyor: telefonla sol/sağ ölçüm, düzeltme eğrisinin hesaplanması ve Roon'un DSP (Parametric EQ) ayarlarına gönderilmesi. Şimdilik aşağıdaki ölçüm bölümüyle sol ve sağ kanalı ölçebilirsiniz.</p>
+    <p class="muted" style="margin:0">Objective Stereo Tune: Roon'da sitenin ölçüm sinyalini çalarsınız, telefon dinleme koltuğunda kaydeder, site Roon Convolution dosyalarını ve elle girilecek EQ değerlerini üretir. Uygulama sürümünde bu akış buradan çalışacak; önizlemede şimdilik sitedeki telefonla ölçüm sayfasını kullanın.</p>
+    <div class="row" style="margin-top:8px"><a class="btn pri" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">Telefonla ölçüme başla (site)</a></div>
   </div>
   <div class="card" data-modes="phone umik live">
     <h2>Canlı SPL metre</h2>
@@ -382,7 +383,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02b</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -498,7 +499,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.02a';
+const APPVER='2026.12.02b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -1312,7 +1313,7 @@ function renderMsList(){$('#msList').innerHTML=meas.length?meas.map((m,i)=>`<div
   $$('#msList [data-rm]').forEach(b=>b.onclick=()=>{meas.splice(+b.dataset.rm,1);msSave();renderMsList();drawMs()});
   $$('#msList [data-dl]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.dl];const o={format:'objective-audio-labs-measurement',v:1,name:m.name,date:m.date,ch:m.ch,mic:m.mic,sr:m.sr,freq:Array.from(LOGF,f=>Math.round(f*100)/100),spl:Array.from(m.db,v=>Math.round(v*100)/100),ir:m.ir?b64f(m.ir):null,ipk:m.ipk,ms:m.ms};
     saveFile(new Blob([JSON.stringify(o)],{type:'application/json'}),m.name.replace(/[^\wığüşöçİĞÜŞÖÇ -]/g,'_')+'.oal.json')});
-  $$('#msList [data-rew]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.rew];let t=`* Objective Audio Labs ölçümü: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
+  $$('#msList [data-rew]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.rew];let t=`* Objective Audio Lab ölçümü: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
     saveFile(new Blob([t],{type:'text/plain'}),m.name.replace(/[^\wığüşöçİĞÜŞÖÇ -]/g,'_')+'_REW.txt')});
 }
 async function saveFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
