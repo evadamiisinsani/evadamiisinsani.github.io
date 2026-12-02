@@ -139,7 +139,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.02b</span>
+    <span class="badge">ÖNİZLEME · v2026.12.02c</span>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
@@ -209,7 +209,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="freqs" id="freqs"></div>
     <div class="row" style="margin-top:8px"><span class="muted">İnce ayar</span><input type="range" id="fSlider" min="0" max="1000" value="500" style="flex:1"><b id="fVal" style="width:70px;text-align:right">Orijinal</b></div>
     <h3>Gerçek film efektleri</h3>
-    <p class="muted" style="margin:0 0 8px">Hollywood stüdyolarının kullandığı gerçek kayıtlar (USC "Red Library", Internet Archive, CC0). İlk dokunuşta kaydın <b>orijinal hali</b> çalar. Yukarıdan bir frekans seçerseniz kayıt o frekansa kaydırılır. Aynı tuşa tekrar basınca baştan başlar. “Uzun kuyruklu patlama” 12 saniye, diğerleri 3 saniye çalar. Eski film kayıtlarının bası çoğunlukla 110–150 Hz civarındadır; gerçek sinema LFE hissi için 25–40 Hz düğmeleriyle aşağı kaydırın.</p>
+    <p class="muted" style="margin:0 0 8px">Gerçek saha kayıtları (Freesound, CC0: serbest kullanım). İlk dokunuşta kaydın <b>orijinal hali</b> çalar. Yukarıdan bir frekans seçerseniz kayıt o frekansa kaydırılır. Aynı tuşa tekrar basınca baştan başlar. “Uzun kuyruklu patlama” 12 saniye, diğerleri 3 saniye çalar. Eski film kayıtlarının bası çoğunlukla 110–150 Hz civarındadır; gerçek sinema LFE hissi için 25–40 Hz düğmeleriyle aşağı kaydırın.</p>
     <div class="fx" id="fxReal"></div>
     <div class="row" style="margin-top:8px">
       <label class="row muted"><input type="checkbox" id="subLayer"> Sub katmanı ekle</label>
@@ -383,7 +383,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02c</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -499,7 +499,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.02b';
+const APPVER='2026.12.02c';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -721,15 +721,19 @@ const PATHS={
  heli:['Helikopter',t=>{const a=t*.6,r=1.6+.8*Math.sin(t*.25);return[r*Math.sin(a),r*Math.cos(a),1.3+.3*Math.sin(t*.4)]}]};
 /* uzamsal demo ses kaynakları */
 let objSnd='melody',sndNodes=[];
-const SNDS={melody:'🎵 Melodi',jet:'✈️ Jet (gerçek kayıt)',heli:'🚁 Helikopter',bee:'🐝 Arı',bird:'🐦 Kuş',perc:'🥁 Perküsyon',voice:'🗣️ Ses (konuşma)'};
+const SNDS={melody:'🎵 Melodi',jet:'✈️ Jet',heli:'🚁 Helikopter',fly:'🪰 Sinek',bee:'🐝 Arı',bird:'🐦 Kuş',perc:'🥁 Perküsyon',voice:'🗣️ Ses (konuşma)'};
 $('#sndSeg').innerHTML=Object.entries(SNDS).map(([k,n])=>`<button data-s="${k}" class="${k===objSnd?'on':''}">${n}</button>`).join('');
 segBind('sndSeg','s',k=>{objSnd=k;if(objOn){stopSound();startSound();rebuildObj()}});
 function stopSound(){clearInterval(melT);melT=null;sndNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});sndNodes=[]}
-let jetBuf=null,jetLoading=null;
-function loadJet(){if(jetBuf)return Promise.resolve(jetBuf);if(!jetLoading)jetLoading=fetch('sounds/jet.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(b=>(jetBuf=b));return jetLoading}
+/* gerçek kayıtlar (Freesound, CC0): jet, helikopter, arı, sinek, kuş */
+const SMP={jet:'sounds/jet.mp3',heli:'sounds/heli.mp3',bee:'sounds/bee.mp3',fly:'sounds/fly.mp3',bird:'sounds/bird.mp3'},smpBuf={},smpLoad={};
+function loadSmp(k){if(smpBuf[k])return Promise.resolve(smpBuf[k]);if(!smpLoad[k])smpLoad[k]=fetch(SMP[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((res,rej)=>ctx.decodeAudioData(a,res,rej))).then(b=>(smpBuf[k]=b));return smpLoad[k]}
+function loadJet(){return loadSmp('jet')}
 function startSound(){const t0=ctx.currentTime+.05,K=objSnd,keep=n=>(sndNodes.push(n),n);
-  if(K==='jet'){if(!jetBuf){loadJet().then(()=>{if(objOn&&objSnd==='jet'){stopSound();startSound()}}).catch(()=>{});return}
-    const s=keep(new AudioBufferSourceNode(ctx,{buffer:jetBuf,loop:true}));const g=keep(ctx.createGain());g.gain.value=.9;s.connect(g);g.connect(objBus);s.start(t0);return}
+  if(SMP[K]&&!smpBuf[K]){loadSmp(K).then(()=>{if(objOn&&objSnd===K){stopSound();startSound()}}).catch(()=>{});return}
+  if(K==='jet'||K==='heli'||K==='bee'||K==='fly'){const s=keep(new AudioBufferSourceNode(ctx,{buffer:smpBuf[K],loop:true}));const g=keep(ctx.createGain());g.gain.value=K==='fly'?1.1:.9;s.connect(g);g.connect(objBus);s.start(t0);return}
+  if(K==='bird'){let nt=t0;const sched=()=>{while(nt<ctx.currentTime+.3){const n=1+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const s=new AudioBufferSourceNode(ctx,{buffer:smpBuf.bird,playbackRate:.85+Math.random()*.35});const g=ctx.createGain();g.gain.value=.5+Math.random()*.4;s.connect(g);g.connect(objBus);s.start(nt+i*.16)}
+      nt+=n*.16+.4+Math.random()*.9}};melT=setInterval(sched,40);sched();return}
   if(K==='melody'){const notes=[57,60,64,69,67,64,60,62,65,69,72,69,65,62,64,67],step=.24;let nt=t0,k=0;
     const sched=()=>{while(nt<ctx.currentTime+.15){const f=440*Math.pow(2,(notes[k%notes.length]-69)/12);
       [['triangle',1,.22],['sine',2,.08],['sine',.5,.12]].forEach(([ty,m,a])=>{const o=new OscillatorNode(ctx,{type:ty,frequency:f*m});const g=ctx.createGain();g.gain.setValueAtTime(0,nt);g.gain.linearRampToValueAtTime(a,nt+.006);g.gain.exponentialRampToValueAtTime(.0005,nt+.5);o.connect(g);g.connect(objBus);o.start(nt);o.stop(nt+.55)});nt+=step;k++}};
@@ -833,17 +837,18 @@ $$('#freqs button').forEach(b=>b.onclick=()=>{setLfeF(+b.dataset.f);replayLast()
 $('#fSlider').oninput=e=>setLfeF(sl2f(+e.target.value),true);$('#fSlider').onchange=replayLast;
 const FX=[['heart','❤️','Kalp atışı','Çift darbe',45],['kick','🥁','Davul (kick)','Kısa, sert vuruş',50],['burst','〰️','Ton patlaması','5 periyot',40],['sine','∿','Sinüs','2,5 sn saf ton',40]];
 $('#fx').innerHTML=FX.map(([k,e,t,d])=>`<button data-k="${k}"><div class="e">${e}</div><div class="t">${t}</div><div class="d">${d}</div></button>`).join('');
-/* gerçek kayıtlar: USC Red Library (Internet Archive, CC0). Yalnızca 1 tanesi tam uzunlukta, diğerleri kısa kesilir. */
+/* gerçek kayıtlar: Freesound (CC0). Yalnızca 1 tanesi tam uzunlukta, diğerleri kısa kesilir. */
 const IA='https://archive.org/download/Red_Library_Explosions/',CUT=3;
-const REAL=[['R09-53-Huge Explosion','💥','Büyük patlama','Tek, dolgun patlama',0],
- ['R09-52-Huge Explosion with Long Decay','🌋','Uzun kuyruklu patlama','Tam uzunluk',1],
- ['R29-33-Large Explosion with Metal and Glass Debris','🧨','Metal ve cam saçılan','Patlama + enkaz',0],
- ['R30-12-Large Gun Shells Fly By and Explode','🚀','Top mermisi','Geçiş ve isabet',0],
- ['R29-59-Three Large Explosions or Shells','💣','Üç büyük patlama','Art arda darbeler',0],
- ['R11-54-Thunderous Blasts','⛈️','Gök gürültüsü gibi','Dağınık patlamalar',0],
- ['R29-03-Long Rumble for Earthquake or Explosion','🏚️','Deprem gürlemesi','Alçak gürleme',0],
- ['R20-34-Steam Engine Explodes','🚂','Buhar kazanı','Mekanik patlama',0],
- ['R09-51-Long Whistle and Hit','🎯','Islık ve isabet','Düşen bomba',0]];
+const REAL=[['lfe/uzak_patlama_derin','💥','Derin patlama','Uzaktan, çok alçak',0,'Qvantor · Freesound #879283'],
+ ['lfe/patlama','🧨','Patlama','Tek, sert darbe',0,'Mr_KeybOred · Freesound #372086'],
+ ['lfe/art_arda_patlamalar','💣','Art arda patlamalar','Çatışma uzaktan',0,'Kostrava · Freesound #320788'],
+ ['lfe/gok_gurultusu','⛈️','Gök gürültüsü','Tek, yakın çakış',0,'emulius · Freesound #744722'],
+ ['lfe/uzun_gok_gurultusu','🌩️','Uzun gök gürültüsü','Tam uzunluk, yuvarlanan',1,'elmoustachio · Freesound #476738'],
+ ['lfe/deprem_gurlemesi','🏚️','Deprem gürlemesi','Alçak, sürekli',0,'metrostock99 · Freesound #203281'],
+ ['lfe/yer_gurlemesi','🌋','Yer gürlemesi','Kabaran gürültü',0,'Reitanna · Freesound #217657'],
+ ['lfe/taiko_davul','🥁','Taiko davulu','Sinematik vuruşlar',0,'Infinita08 · Freesound #459561'],
+ ['lfe/silah','🔫','Silah sesi','Kısa, keskin',0,'okieactor · Freesound #415912'],
+ ['lfe/agir_kapi','🚪','Ağır kapı çarpması','Gövde darbesi',0,'wlabarron · Freesound #475313']];
 $('#fxReal').innerHTML=REAL.map(([f,e,t,d],i)=>`<button data-r="${i}"><div class="e">${e}</div><div class="t">${t}</div><div class="d">${d}</div></button>`).join('');
 let lastFx=null,ownBuf=null,ownName='';const bufCache={},f0Cache=new WeakMap();
 $$('#fx button').forEach(b=>b.onclick=()=>{lastFx=b.dataset.k;playFx(lastFx)});
@@ -876,10 +881,10 @@ async function playBuffer(buf,label,src,full){ensureCtx();const v=newLfeVoice();
   routeMono(v.env,LFE,v);v.env.gain.value=1;
   $('#lfeInfo').innerHTML=`<b>${label}</b> · ${lfeF?`<b>${Math.round(f0*rate)} Hz</b>'e kaydırıldı (orijinali ≈ ${f0} Hz, hız ×${rate.toFixed(2)})`:`orijinal hali · baskın bas ≈ <b>${f0} Hz</b>`}${sub?` + sub katmanı`:''} · ${dur.toFixed(1)} sn${dur<natural?' (kısaltıldı)':''}<br><span class="muted">${src}</span>`;
   v.timers.push(setTimeout(()=>{if(lfeV===v)lfeStop()},dur*1000+300))}
-async function playReal(i){const [file,,label,,full]=REAL[i];ensureCtx();lfeStop(true);const tok=lfeTok;$$('#fx button,#cutBtn').forEach(b=>b.classList.remove('on'));$$('#fxReal button').forEach(b=>b.classList.toggle('on',+b.dataset.r===i));
-  const fn=encodeURIComponent(file)+'.mp3';const cached=bufCache['https://archive.org/cors/Red_Library_Explosions/'+fn]||bufCache[IA+fn];if(!cached)$('#lfeInfo').innerHTML=`<b>${label}</b> yükleniyor…`;
-  try{let buf=cached;if(!buf){try{buf=await getBuf('https://archive.org/cors/Red_Library_Explosions/'+fn)}catch(e1){buf=await getBuf(IA+fn)}}
-    if(tok!==lfeTok)return;await playBuffer(buf,label,`Kaynak: USC Red Library "${file}" — Internet Archive, CC0`,!!full);$$('#fxReal button').forEach(b=>b.classList.toggle('on',+b.dataset.r===i))}
+async function playReal(i){const [file,,label,,full,credit]=REAL[i];ensureCtx();lfeStop(true);const tok=lfeTok;$$('#fx button,#cutBtn').forEach(b=>b.classList.remove('on'));$$('#fxReal button').forEach(b=>b.classList.toggle('on',+b.dataset.r===i));
+  const url='sounds/'+file+'.mp3';const cached=bufCache[url];if(!cached)$('#lfeInfo').innerHTML=`<b>${label}</b> yükleniyor…`;
+  try{let buf=cached||await getBuf(url);
+    if(tok!==lfeTok)return;await playBuffer(buf,label,`Gerçek kayıt: ${credit} (CC0)`,!!full);$$('#fxReal button').forEach(b=>b.classList.toggle('on',+b.dataset.r===i))}
   catch(e){if(tok!==lfeTok)return;$('#lfeInfo').innerHTML=`<span style="color:var(--warn)">Kayıt yüklenemedi (${e.message||e}). İnternet bağlantınızı kontrol edin.</span>`;$$('#fxReal button').forEach(b=>b.classList.remove('on'))}}
 $('#ownFx').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;ensureCtx();try{ownBuf=await ctx.decodeAudioData(await fl.arrayBuffer());ownName=fl.name;lastFx='own';await playBuffer(ownBuf,fl.name,'Kendi dosyanız',false)}catch(er){$('#lfeInfo').textContent='Dosya çözülemedi: '+er.message}};
 function env(g,t,a,tau,peak=1){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+a,tau)}
