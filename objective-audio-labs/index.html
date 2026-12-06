@@ -139,7 +139,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.02c</span>
+    <span class="badge">ÖNİZLEME · v2026.12.06a</span>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
@@ -272,9 +272,10 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <details class="info" style="margin-top:10px"><summary>🗺️ Hangi yol bana uygun? <span class="muted">(şema)</span></summary><div id="scenSvg"></div></details>
   </div>
   <div class="card" id="eqCard" data-modes="roon">
-    <h2>Stereo EQ → Roon <span class="badge">hazırlanıyor</span></h2>
-    <p class="muted" style="margin:0">Objective Stereo Tune: Roon'da sitenin ölçüm sinyalini çalarsınız, telefon dinleme koltuğunda kaydeder, site Roon Convolution dosyalarını ve elle girilecek EQ değerlerini üretir. Uygulama sürümünde bu akış buradan çalışacak; önizlemede şimdilik sitedeki telefonla ölçüm sayfasını kullanın.</p>
-    <div class="row" style="margin-top:8px"><a class="btn pri" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">Telefonla ölçüme başla (site)</a></div>
+    <h2>Stereo EQ → Roon</h2>
+    <p class="muted" style="margin:0" data-i18n="ost.intro">Objective Stereo Tune: Roon'da ölçüm sinyalini çalarsınız, telefon dinleme koltuğunda kaydeder, site Roon Convolution dosyalarını ve elle girilecek EQ değerlerini üretir.</p>
+    <div style="margin-top:8px"><label class="f" data-i18n="ost.mic">Mikrofon</label><select id="ostMic"><option value="phone" data-i18n="ost.micPhone">Telefonun kendi mikrofonu</option><option value="usb" data-i18n="ost.micUsb">USB ölçüm mikrofonu (UMIK, kalibrasyon dosyasıyla)</option></select></div>
+    <div id="ostBody" style="margin-top:8px"><p class="muted">…</p></div>
   </div>
   <div class="card" data-modes="phone umik live">
     <h2>Canlı SPL metre</h2>
@@ -383,7 +384,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.02c</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.06a</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -499,7 +500,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.02c';
+const APPVER='2026.12.06a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -1831,6 +1832,117 @@ function posTable(){if(!$('#posTable'))return;let h='<table><tr><th>Kanal</th><t
 /* ---------------- init ---------------- */
 fillSel();setLayout(store.get('lay',{bed:7,sub:1,h:4}));posTable();setTimeout(()=>init3D(),400);fillMsCh();renderMsList();fillSeatSpk();renderSeats();showUmik();$('#pfApply').checked=!!store.get('pfApply',false);if(profile)setTimeout(showProfile,100);setLfeF(0);updateModeMsg();rtaResize();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSeq();stopAll();stopObj();lfeStop();genStop()}else if(ctx&&ctx.state!=='running'){ctx.resume().catch(()=>{})}});
+
+/* ---- Objective Stereo Tune: telefonla ölçüm → Roon EQ (site motoru). Belge: /api/public/rew/ost/docs ---- */
+const OST={B:'https://objectiveaudio.com.tr',API:'https://objectiveaudio.com.tr/api/public/rew',cfg:null,sess:'',rec:null,id:null,poll:null};
+const ostEn=()=>window.LANG==='en';
+const ostT=(tr,en)=>ostEn()?en:tr;
+try{OST.sess=localStorage.getItem('oal-rew-session')||''}catch(e){}
+function ostSetSess(v){OST.sess=v||'';try{v?localStorage.setItem('oal-rew-session',v):localStorage.removeItem('oal-rew-session')}catch(e){}}
+function ostModel(){const u=navigator.userAgent;if(/iPhone/.test(u))return'iPhone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'iPad';const m=u.match(/Android [\d.]+; ([^;)]+)/);return m?m[1].trim():(/Android/.test(u)?'Android':'')}
+/* i18n.en öncelikli metin */
+function ostTx(path){const g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);const c=OST.cfg||{};return(ostEn()&&g(c,'i18n.en.'+path))||g(c,path)}
+async function ostLoadCfg(){const mic=$('#ostMic').value==='usb'?'usb':'phone';const q=mic==='usb'?'mic=usb':`mic=phone&phoneModel=${encodeURIComponent(ostModel()||'unknown')}`;
+  try{const r=await fetch(`${OST.API}/ost/config?${q}`);if(!r.ok)throw new Error(r.status);OST.cfg=await r.json();try{localStorage.setItem('oal-ost-cfg',JSON.stringify(OST.cfg))}catch(e){}}
+  catch(e){try{OST.cfg=JSON.parse(localStorage.getItem('oal-ost-cfg')||'null')}catch(_){}}
+  ostRender()}
+function ostList(a){return a&&a.length?`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
+function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
+  if(!c){el.innerHTML=`<p class="muted">${ostT('Ayarlar siteden alınamadı. İnternet bağlantınızı kontrol edin.','Could not load settings from the site. Check your internet connection.')}</p>`;return}
+  const fd=c.forDevice||{},ranges=(c.options&&c.options.range)||[],allowed=fd.ranges||ranges.map(r=>r.value),tones=(c.options&&c.options.tones)||[];
+  const L=(o,k)=>{const e=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.options&&c.i18n.en.options[k]&&c.i18n.en.options[k][o.value||o.key];return e?Object.assign({},o,e):o};
+  const rOpts=ranges.filter(r=>allowed.includes(r.value)).map(r=>{const t=L(r,'range');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="radio" name="ostRange" value="${r.value}" ${r.default||allowed.length===1?'checked':''}><span><b>${t.label}</b><br><span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
+  const tOpts=tones.map(o=>{const t=L(o,'tones');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" data-tone="${o.key}"><span><b>${t.label}</b> <span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
+  const minV=c.minAppVersion&&window.APPVER&&c.minAppVersion>APPVER?`<p style="color:var(--warn)">${ostT('Bu özellik için uygulamayı güncelleyin.','Please update the app to use this feature.')}</p>`:'';
+  el.innerHTML=`${minV}
+   <div id="ostLogin"></div>
+   <details class="info" open><summary>1 · ${ostT('Sinyali Roon\'a hazırlayın (bir kez)','Prepare the signal in Roon (once)')}</summary><div class="infobody">${ostList(ostTx('texts.measureSetup'))}
+     <div class="row"><a class="btn sm" href="${OST.B}${c.endpoints.signal}" target="_blank" rel="noopener">⬇ stereo.wav</a><button class="btn sm" id="ostShare">${ostT('Bağlantıyı paylaş','Share link')}</button></div></div></details>
+   <details class="info" style="margin-top:8px"><summary>2 · ${ostT('Telefonu yerleştirin','Place the phone')}</summary><div class="infobody">${ostList(ostTx('texts.placement'))}</div></details>
+   <div style="margin-top:10px"><b>${ostT('Seçenekler','Options')}</b>${fd.note?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${rOpts}${tOpts}</div>
+   <div class="grid g3" style="margin-top:6px"><div><label class="f">${ostT('Sistem','System')}</label><select id="ostLayout"><option value="stereo">${ostT('Stereo','Stereo')}</option><option value="2.1">${ostT('Stereo + subwoofer (2.1)','Stereo + subwoofer (2.1)')}</option></select></div>
+     <div><label class="f">${ostT('Şehir (zorunlu)','City (required)')}</label><input id="ostCity" placeholder="${ostT('ör. Ankara','e.g. Ankara')}"></div>
+     <div><label class="f">${ostT('Rumuz (isteğe bağlı)','Nickname (optional)')}</label><input id="ostNick"></div></div>
+   <label class="row muted" style="margin-top:8px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="ostConsent"> <span>${ostTx('texts.consent')||''} <a href="${ostTx('texts.consentLink')||OST.B+'/gizlilik-sozlesmesi/'}" target="_blank" rel="noopener">${ostT('Gizlilik','Privacy')}</a></span></label>
+   <div style="margin-top:10px"><b>3 · ${ostT('Ölçün','Measure')}</b>${ostList(ostTx('texts.measure'))}
+     <div class="row"><button class="btn pri" id="ostRec">● ${ostT('Kaydı başlat','Start recording')}</button><button class="btn" id="ostStop" disabled>■ ${ostT('Bitti','Done')}</button><span id="ostLvl" class="muted"></span></div>
+     <canvas id="ostMeter" height="14" style="width:100%;margin-top:6px;border-radius:6px;background:#0b1222"></canvas></div>
+   <div id="ostStat" style="margin-top:8px"></div><div id="ostRes" style="margin-top:8px"></div>`;
+  $('#ostShare').onclick=async()=>{const u=OST.B+c.endpoints.signal;try{if(navigator.share)await navigator.share({title:'Objective Stereo Tune',url:u});else{await navigator.clipboard.writeText(u);$('#ostStat').textContent=ostT('Bağlantı kopyalandı.','Link copied.')}}catch(e){}};
+  $('#ostRec').onclick=ostStart;$('#ostStop').onclick=()=>ostStop(false);
+  try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
+  ostMe()}
+async function ostMe(){const el=$('#ostLogin');if(!el)return;
+  if(!OST.sess){el.innerHTML=`<div class="note">${ostT('Ölçüm sonucu sitede hesaplanır; önce Telegram ile giriş yapın.','The result is computed on the site; sign in with Telegram first.')} <button class="btn sm" id="ostLoginBtn">${ostT('Telegram ile giriş','Sign in with Telegram')}</button></div>`;$('#ostLoginBtn').onclick=ostLogin;return}
+  try{const r=await fetch(`${OST.API}/me`,{headers:{'x-rew-session':OST.sess}});if(r.status===401){ostSetSess('');return ostMe()}const j=await r.json(),u=j.user||{};
+    el.innerHTML=`<div class="muted" style="font-size:12px">✓ ${ostT('Giriş yapıldı','Signed in')}${u.name?' · '+u.name:''} · ${u.unlimited?ostT('sınırsız analiz','unlimited analyses'):u.freeAvailable?ostT('ücretsiz hakkınız var','free credit available'):(u.credits!=null?ostT(`${u.credits} hak`,`${u.credits} credits`):'')} · <a href="#" id="ostOut">${ostT('çıkış','sign out')}</a></div>`;
+    $('#ostOut').onclick=e=>{e.preventDefault();ostSetSess('');ostMe()}}
+  catch(e){el.innerHTML=`<div class="muted">${ostT('Hesap bilgisi alınamadı.','Could not read account.')}</div>`}}
+async function ostLogin(){const el=$('#ostLogin');try{const r=await fetch(`${OST.API}/login`,{method:'POST'}).then(x=>x.json());
+    el.innerHTML=`<div class="note">${ostT('Telegram\'da botu açıp onaylayın:','Open the bot in Telegram and approve:')} <a class="btn sm pri" href="${r.url}" target="_blank" rel="noopener">Telegram</a><div style="width:140px;background:#fff;border-radius:8px;padding:4px;margin-top:6px">${r.qr||''}</div><span class="muted" id="ostLW">${ostT('Onay bekleniyor…','Waiting for approval…')}</span></div>`;
+    const until=Date.now()+5*60e3;const t=setInterval(async()=>{if(Date.now()>until){clearInterval(t);$('#ostLW').textContent=ostT('Süre doldu, tekrar deneyin.','Timed out, try again.');return}
+      try{const p=await fetch(`${OST.API}/login/${encodeURIComponent(r.nonce)}`).then(x=>x.json());
+        if(p.state==='ok'){clearInterval(t);ostSetSess(p.token);ostMe()}
+        else if(p.state==='denied'){clearInterval(t);$('#ostLW').innerHTML=(p.reason==='not_member'?ostT('FilmSes Hi-Fi Telegram kanalına üye görünmüyorsunuz.','You do not appear to be a member of the FilmSes Hi-Fi Telegram channel.'):(p.reason||ostT('Giriş onaylanmadı.','Sign-in was not approved.')))+' <a href="https://t.me/FilmSesHifi" target="_blank" rel="noopener">'+ostT('Kanala katılın','Join the channel')+'</a>'}}catch(e){}},2500)}
+  catch(e){el.innerHTML=`<span style="color:var(--warn)">${ostT('Giriş başlatılamadı.','Could not start sign-in.')}</span>`}}
+/* kayıt: ses işleme kapalı, ham mono PCM */
+async function ostStart(){const c=OST.cfg;if(!c)return;const st=$('#ostStat');
+  if(!$('#ostCity').value.trim()){st.innerHTML=`<span style="color:var(--warn)">${ostT('Şehir alanı zorunlu.','City is required.')}</span>`;return}
+  if(!$('#ostConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
+  if(!OST.sess){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce giriş yapın.','Sign in first.')}</span>`;return}
+  try{localStorage.setItem('oal-ost-city',$('#ostCity').value.trim())}catch(e){}
+  ensureCtx();stopAll&&stopAll();setSession('play-and-record');
+  let dev='';if($('#ostMic').value==='usb'){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const u=ds.find(d=>/umik|minidsp|usb/i.test(d.label))||ds.find(d=>d.deviceId&&d.deviceId!=='default'&&!/iphone|built-in|dahili/i.test(d.label));dev=u?u.deviceId:($('#micSel')&&$('#micSel').value)||''}catch(e){}}let ms;
+  try{ms=await navigator.mediaDevices.getUserMedia({audio:Object.assign({echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},dev?{deviceId:{exact:dev}}:{})})}
+  catch(e){st.innerHTML=`<span style="color:var(--warn)">${ostT('Mikrofon açılamadı','Microphone could not be opened')} (${e.name}).</span>`;return}
+  const src=ctx.createMediaStreamSource(ms),pr=ctx.createScriptProcessor(4096,1,1),chunks=[];let peak=0,t0=ctx.currentTime;
+  const R=c.recording||{},ok=R.peakOkDbfs||[-20,-3],clip=R.peakClipDbfs||-1,low=R.peakLowDbfs||-35,maxS=(c.signal&&c.signal.recordMaxS)||120,auto=(c.signal&&c.signal.autoStopS)||45;
+  pr.onaudioprocess=e=>{const d=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(d);let p=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>p)p=a}peak=Math.max(peak,p);
+    const db=20*Math.log10(p+1e-9),el=ctx.currentTime-t0,cv=$('#ostMeter'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=28;x.clearRect(0,0,W,H);const f=Math.max(0,Math.min(1,(db+60)/60));
+    x.fillStyle=db>clip?'#ef4444':db>ok[1]?'#f59e0b':db<low?'#64748b':'#4ade80';x.fillRect(0,0,W*f,H);
+    const msg=db>clip?(ostTx('texts.levels.clip')):db<low?(ostTx('texts.levels.low')):(ostTx('texts.levels.ok'));
+    $('#ostLvl').textContent=`${Math.round(el)} sn · ${db.toFixed(0)} dBFS · ${msg||''}`;if(el>Math.min(auto,maxS))ostStop(true)};
+  src.connect(pr);const z=ctx.createGain();z.gain.value=0;pr.connect(z);z.connect(ctx.destination);
+  OST.rec={ms,src,pr,z,chunks,sr:ctx.sampleRate,peakRef:()=>peak,t0};$('#ostRec').disabled=true;$('#ostStop').disabled=false;
+  st.innerHTML=ostT('Kayıt sürüyor: şimdi Roon\'da ölçüm sinyalini çalın (en geç 30 saniye içinde).','Recording: now play the measurement signal in Roon (within 30 seconds).')}
+function ostWav(chunks,sr){let n=0;chunks.forEach(c=>n+=c.length);const b=new ArrayBuffer(44+n*4),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,32,true);w(36,'data');v.setUint32(40,n*4,true);
+  let o=44;chunks.forEach(c=>{for(let i=0;i<c.length;i++){v.setFloat32(o,c[i],true);o+=4}});return new Blob([b],{type:'audio/wav'})}
+async function ostStop(auto){const R=OST.rec;if(!R)return;OST.rec=null;try{R.pr.disconnect();R.src.disconnect();R.z.disconnect();R.ms.getTracks().forEach(t=>t.stop())}catch(e){}setSession('playback');
+  $('#ostRec').disabled=false;$('#ostStop').disabled=true;const st=$('#ostStat');let n=0;R.chunks.forEach(c=>n+=c.length);const dur=n/R.sr,pk=20*Math.log10(R.peakRef()+1e-9),c=OST.cfg.recording||{};
+  if(dur<30){st.innerHTML=`<span style="color:var(--warn)">${ostT(`Kayıt çok kısa (${dur.toFixed(0)} sn). Sinyal yaklaşık 32 saniye; tekrar deneyin.`,`Recording too short (${dur.toFixed(0)} s). The signal is about 32 s; try again.`)}</span>`;return}
+  if(pk>(c.peakClipDbfs||-1)){st.innerHTML=`<span style="color:var(--warn)">${ostTx('texts.levels.clip')}</span>`;return}
+  if(pk<(c.peakLowDbfs||-35)){st.innerHTML=`<span style="color:var(--warn)">${ostTx('texts.levels.low')}</span>`;return}
+  const wav=ostWav(R.chunks,R.sr);if(wav.size>(c.maxMB||90)*1048576){st.textContent=ostT('Kayıt çok büyük.','Recording too large.');return}
+  ostUpload(wav)}
+function ostUpload(wav){const st=$('#ostStat'),c=OST.cfg,fd=new FormData(),opts={range:(document.querySelector('input[name=ostRange]:checked')||{}).value||'low'};
+  $$('#ostBody [data-tone]').forEach(b=>opts[b.dataset.tone]=b.checked);
+  const usb=$('#ostMic').value==='usb';
+  fd.append('file',wav,'kayit.wav');fd.append('kind','capture');fd.append('layout',$('#ostLayout').value);fd.append('mode','stereo');fd.append('opts',JSON.stringify(opts));fd.append('source','external');fd.append('device','phone');
+  fd.append('mic',usb?'usb':'phone');fd.append('phoneModel',ostModel()||'unknown');fd.append('micLabel','web-getUserMedia');fd.append('systemType','stereo');fd.append('city',$('#ostCity').value.trim());fd.append('consent','on');
+  if($('#ostNick').value.trim())fd.append('nickname',$('#ostNick').value.trim());if(ostEn())fd.append('lang','en');
+  if(usb&&typeof umikCal!=='undefined'&&umikCal){const t=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([t],{type:'text/plain'}),'cal.txt')}
+  const x=new XMLHttpRequest();x.open('POST',OST.API+'/analyze');x.setRequestHeader('x-rew-session',OST.sess);
+  x.upload.onprogress=e=>{if(e.lengthComputable)st.textContent=ostT('Yükleniyor… ','Uploading… ')+Math.round(e.loaded/e.total*100)+'%'};
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
+    if(x.status===200&&j.ok){OST.id=j.id;st.textContent=ostT('Analiz ediliyor (genelde 1–3 dakika)…','Analysing (usually 1–3 minutes)…');ostPoll()}
+    else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${j.error||ostT('Oturum kapandı, tekrar giriş yapın.','Session expired, sign in again.')}</span>`}
+    else if(x.status===402){st.innerHTML=`<span style="color:var(--warn)">${j.error||''}</span> <a class="btn sm" href="${OST.B}/hesaplama-araclari/rew-olcum-analizi/" target="_blank" rel="noopener">${ostT('Hak al','Get credits')}</a>`}
+    else st.innerHTML=`<span style="color:var(--warn)">${j.error||('HTTP '+x.status)}</span>`};
+  x.onerror=()=>{st.innerHTML=`<span style="color:var(--warn)">${ostT('Yükleme başarısız. İnternet bağlantınızı kontrol edin.','Upload failed. Check your connection.')}</span>`};x.send(fd)}
+function ostPoll(){clearInterval(OST.poll);const st=$('#ostStat');OST.poll=setInterval(async()=>{try{const r=await fetch(`${OST.API}/analysis/${OST.id}`,{headers:{'x-rew-session':OST.sess}}),j=await r.json();
+    if(j.status==='processing')return;clearInterval(OST.poll);
+    if(j.status==='failed'){st.innerHTML=`<span style="color:var(--warn)">${j.error||ostT('Analiz başarısız.','Analysis failed.')}</span>`;return}
+    st.textContent=j.status==='review'?ostT('Sonuç hazır (inceleme notları var).','Result ready (with review notes).'):ostT('Sonuç hazır.','Result ready.');ostResult(j)}catch(e){}},5000)}
+function ostResult(j){const s=(j.result&&j.result.stereo)||{},c=OST.cfg,rep=((ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.endpoints&&c.i18n.en.endpoints.report)||c.endpoints.report).replace('{id}',OST.id);
+  const notes=(s.notes||[]).map(n=>`<li>${typeof n==='string'?n:(n.text||JSON.stringify(n))}</li>`).join('');
+  const vars=(s.variants||[]).map(v=>`<div class="row" style="margin:4px 0"><b style="min-width:150px">${v.no} · ${v.label}</b>${v.preamp!=null?`<span class="muted">${ostT('ön kazanç','preamp')} ${v.preamp} dB</span>`:''}<button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-f="${v.no}.txt">EQ .txt</button></div>`).join('');
+  $('#ostRes').innerHTML=`${notes?`<ul>${notes}</ul>`:''}${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep.startsWith('http')?rep:OST.B+rep}" target="_blank" rel="noopener">${ostT('Raporu ve Roon kurulum adımlarını aç','Open report and Roon setup steps')}</a></div>
+    <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>`;
+  $$('#ostRes [data-f]').forEach(b=>b.onclick=async()=>{try{const u=c.endpoints.file.replace('{id}',OST.id).replace('{file}',b.dataset.f);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);const bl=await r.blob();
+      const f=new File([bl],`OST_${OST.id}_${b.dataset.f}`);if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click()}}catch(e){$('#ostStat').textContent=ostT('Dosya alınamadı: ','Could not get file: ')+e.message}})}
+setTimeout(()=>{const m=$('#ostMic');if(m)m.onchange=ostLoadCfg;ostLoadCfg()},0);
+
 </script>
 </body>
 </html>
