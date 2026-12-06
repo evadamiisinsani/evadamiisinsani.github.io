@@ -133,13 +133,22 @@ details.info summary{cursor:pointer;font-weight:600}details.info details{margin:
 details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padding-left:18px;line-height:1.5}details.info p{margin:6px 0}
 .mchip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;cursor:pointer}
 .mchip.raw{background:rgba(251,191,36,.15);color:#fbbf24}.mchip.profile{background:rgba(56,189,248,.15);color:#38bdf8}.mchip.umik,.mchip.file{background:rgba(74,222,128,.15);color:#4ade80}.mchip.ext{background:rgba(251,146,60,.15);color:#fb923c}
+.hbtn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:8px;font-size:12px;font-weight:700;padding:4px 8px;margin-left:6px}
+#hdrPro{color:#fbbf24;border-color:rgba(251,191,36,.4)}
+.ovl{position:fixed;inset:0;z-index:200;background:rgba(5,8,18,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px}
+.ovl[hidden]{display:none}
+.ovl .box{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:420px;width:100%;padding:20px;position:relative;max-height:90vh;overflow:auto}
+.ovl h2{margin:0 0 6px;font-size:20px}.ovl .x{position:absolute;top:10px;right:10px;border:0;background:none;color:var(--mut);font-size:20px}
+.ovl ul{padding-left:18px;margin:8px 0;line-height:1.6}.ovl .big{width:100%;padding:13px;font-size:16px;font-weight:800;border-radius:12px;border:0;margin-top:8px}
+.langbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:17px;font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.06a</span>
+    <span class="badge">ÖNİZLEME · v2026.12.06b</span>
+    <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
@@ -181,6 +190,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="card">
       <h2>Uzamsal demo <span class="badge pro">PRO</span></h2>
       <p class="muted" style="margin-top:0">Seçtiğiniz ses, seçili hoparlör düzeni üzerinden odada dolaşır; 3D görüntüdeki top sesin olduğu yerdedir ve o an çalan hoparlörler yanar. Kulaklıkta her sanal hoparlör ayrı HRTF ile çalınır. “2.0 ile karşılaştır” ile farkı duyun.</p>
+      <div class="note" style="margin:0 0 10px;font-size:12.5px">🔜 <b>Tavan hoparlörlerinde hareketli demo yakında.</b> Arı, helikopter, kuş gibi seslerin tavan kanallarından da dolaştığı Atmos uyumlu demo dosyaları hazırlanıyor; Apple TV uygulamasına güncelleme olarak gelecek. Şimdilik bu demo kulaklıkta 3D, hoparlörde yatay kanallarda (5.1/7.1) çalışır. Tavan kanallarını tek tek denemek için Apple TV uygulamasındaki Atmos uyumlu kanal testlerini kullanın.</div>
       <label class="f" style="margin-top:2px">Ses</label><div class="pgrid" id="sndSeg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"></div>
       <label class="f">Hareket</label><div class="pgrid" id="pathSeg"></div>
       <div id="sp3d"><div class="hint">Sürükleyerek döndürün · iki parmakla yakınlaştırın</div></div>
@@ -333,6 +343,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
       <div style="display:none"><label class="f">Sesi çalan cihaz</label><select id="msPlay"><option value="local">Bu cihaz</option><option value="remote">Eşli TV / bilgisayar</option></select></div>
       <div><label class="f">Zaman referansı</label><select id="msRef"></select></div>
       <div id="msPairBox" style="display:none;grid-column:span 2"><label class="f">Eşleştirme kodu (oynatıcı ekranındaki 6 hane)</label>
+        <div id="tvBox" hidden style="margin-bottom:8px"><label class="f">Apple TV</label><div class="row" id="tvList"><span class="muted" id="tvHint">Aynı Wi-Fi ağındaki Objective Audio Lab Apple TV uygulaması aranıyor…</span></div></div>
         <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Bağlan</button><span id="msPairSt" class="muted"></span></div></div>
     </div>
     <p class="muted" id="msPairHelp" style="display:none;margin:6px 0 0;font-size:12px">Amfiye HDMI ile bağlı bilgisayarda (veya tarayıcılı TV'de) bu sayfayı açıp aşağıdaki <b>📺 Bu cihazı oynatıcı yap</b> düğmesine basın. Telefon kumanda ve mikrofon olur; ses oradan çalar. Kanallar arası gecikme, “Zaman referansı” kanalından çalınan kısa bir referans sesine göre ölçülür.</p>
@@ -384,7 +395,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.06a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.06b</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -489,6 +500,19 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div id="pvLog" class="muted" style="margin-top:8px;font-size:13px;line-height:1.6"></div>
   </div>
 </div>
+<div class="ovl" id="langPick" hidden data-free><div class="box">
+  <h2>🌐 Dil / Language</h2><p class="muted" style="margin:0">Uygulama dilini seçin · Choose the app language</p>
+  <button class="langbtn" data-lang="tr">🇹🇷 Türkçe</button><button class="langbtn" data-lang="en">🇬🇧 English</button>
+  <p class="muted" style="font-size:12px;margin:10px 0 0">Sonra üstteki 🌐 düğmesinden değiştirebilirsiniz · You can change it later with the 🌐 button at the top.</p>
+</div></div>
+<div class="ovl" id="paywall" hidden data-free><div class="box">
+  <button class="x" id="pwClose" aria-label="Kapat">✕</button>
+  <h2 id="pwT">⭐ Objective Audio Lab Pro</h2><p class="muted" id="pwS" style="margin:0"></p>
+  <ul id="pwL"></ul>
+  <button class="big" id="pwBuy" style="background:var(--acc);color:#04111f"></button>
+  <button class="btn" id="pwRestore" style="width:100%;margin-top:8px"></button>
+  <p class="muted" id="pwN" style="font-size:11.5px;margin:10px 0 0"></p>
+</div></div>
 <nav class="tabs" id="tabs">
   <button data-t="t-ch" class="on"><span class="i">◎</span>Kanallar</button>
   <button data-t="t-lfe"><span class="i">〰</span>LFE</button>
@@ -500,7 +524,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.06a';
+const APPVER='2026.12.06b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -509,6 +533,37 @@ const APPVER='2026.12.06a';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const D2R=Math.PI/180, C_SOUND=343;
 const store={get(k,d){try{const v=localStorage.getItem('oal_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('oal_'+k,JSON.stringify(v))}catch(e){}}};
+/* ---- Dil (TR/EN) ve Pro kilidi ---- */
+window.LANG=document.documentElement.lang==='en'?'en':'tr';
+const L=(tr,en)=>window.LANG==='en'?en:tr;
+const LANGKEY='oal-lang';
+function langFile(l){const d=location.pathname.replace(/[^/]*$/,'');return d+(l==='en'?'en.html':'')+location.search+location.hash}
+function setLang(l){try{localStorage.setItem(LANGKEY,l)}catch(e){}if(window.OALNative&&OALNative.post)OALNative.post({cmd:'lang',lang:l});if(l!==window.LANG)location.replace(langFile(l));else $('#langPick').hidden=true}
+(function(){let l=null;try{l=localStorage.getItem(LANGKEY)}catch(e){}
+  if(l&&l!==window.LANG&&!/[?&](oynatici|eslestir)/.test(location.search)){location.replace(langFile(l));return}
+  document.addEventListener('DOMContentLoaded',()=>{$('#hdrLang').textContent='🌐 '+window.LANG.toUpperCase();
+    if(!l&&!/[?&](oynatici|eslestir)/.test(location.search))$('#langPick').hidden=false})})();
+const PRO_PRICE_DEFAULT='9,99 $';
+function isPro(){if(window.OAL_PLAYER)return true;if(window.OALNative)return!!OALNative.pro;return!/[?&]paywall=1/.test(location.search)}
+function showPaywall(){const p=(window.OALNative&&OALNative.price)||L(PRO_PRICE_DEFAULT,'$9.99');
+  $('#pwS').textContent=L('Bütün ekranları ücretsiz inceleyebilirsiniz. Test sesleri, ölçüm ve araçları kullanmak için Pro\'ya geçin. Tek seferlik ödeme, abonelik yok.','You can browse every screen for free. Upgrade to Pro to use the test signals, measurements and tools. One-time purchase, no subscription.');
+  $('#pwL').innerHTML=L(['Kanal, LFE ve uzamsal (3D) test sesleri','Sinyal üreteci, faz ve polarite testleri','EQ-DSP: telefonla/UMIK ile ölçüm, analiz, REW/Audyssey dosyaları','Stereo EQ → Roon (Objective Stereo Tune), giriş gerekmeden','Apple TV ile eşleşip çok kanallı ölçüm','Kamerayla hoparlör yerleşimi ve 14 hesaplama aracı'],['Channel, LFE and spatial (3D) test sounds','Signal generator, phase and polarity tests','EQ-DSP: phone/UMIK measurement, analysis, REW/Audyssey files','Stereo EQ → Roon (Objective Stereo Tune), no sign-in needed','Pair with Apple TV for multichannel measurement','Camera speaker placement and 14 calculators']).map(x=>'<li>'+x+'</li>').join('');
+  $('#pwBuy').textContent=L('Pro\'ya geç — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');
+  $('#pwN').textContent=window.OALNative?'':L('Önizleme sürümünde satın alma yoktur; uygulama App Store\'dan yüklendiğinde çalışır.','Purchases are not available in the preview; they work in the App Store app.');
+  $('#paywall').hidden=false}
+window.oalProChanged=(on,price)=>{if(window.OALNative){OALNative.pro=!!on;if(price)OALNative.price=price}if(on)$('#paywall').hidden=true;updProUi()};
+function updProUi(){const b=$('#hdrPro');if(b)b.hidden=isPro()}
+document.addEventListener('DOMContentLoaded',()=>{updProUi();
+  $('#hdrLang').onclick=()=>$('#langPick').hidden=false;$('#hdrPro').onclick=showPaywall;
+  $$('#langPick [data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+  $('#pwClose').onclick=()=>$('#paywall').hidden=true;
+  $('#pwBuy').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'buy'})};
+  $('#pwRestore').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'restore'})}});
+/* Ücretsiz kullanıcı her ekranı görür; bir şeyi çalıştıran dokunuş Pro penceresini açar */
+window.addEventListener('error',e=>{if(e.message&&/\bpro$/.test(e.message))e.preventDefault()});window.addEventListener('unhandledrejection',e=>{if(e.reason&&e.reason.message==='pro')e.preventDefault()});
+const FREE_SEL='nav.tabs button,.pgrid button,#mmGrid button,summary,.seg button,select,[data-free],[data-free] *,a[target=_blank],#playerView *';
+document.addEventListener('click',e=>{if(isPro())return;const t=e.target.closest('button,.btn,label,input[type=file],input[type=checkbox],input[type=radio],[data-k],[data-spk]');
+  if(!t||t.closest(FREE_SEL))return;e.preventDefault();e.stopImmediatePropagation();showPaywall()},true);
 
 /* ---------------- tabs ---------------- */
 $$('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t!=='t-meas'&&mic&&!xoOn)stopMic();$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));window.scrollTo(0,0);if(b.dataset.t==='t-place')arResize();if(b.dataset.t==='t-meas'){rtaResize();drawMs()}});
@@ -570,6 +625,7 @@ function rebuildAudio(){try{stopSeq();stopAll();stopObj();lfeStop();genStop()}ca
   try{ctx&&ctx.close()}catch(e){}ctx=null;merger=null;mcGain=null;an=null;corrBin=null;ensureCtx();
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.2,ctx.currentTime+.02);g.gain.linearRampToValueAtTime(0,ctx.currentTime+.25);o.connect(g);g.connect(master);o.start();o.stop(ctx.currentTime+.3)}
 function ensureCtx(){
+  if(!isPro()){showPaywall();throw new Error('pro')}
   if(ctx&&(ctx.state==='closed'||(needRebuild&&ctx.state!=='running'))){needRebuild=false;$('#fixAudio').classList.remove('stop');const nm=!!mic;try{ctx.close()}catch(e){}ctx=null;merger=null;mcGain=null;if(nm){try{stopMic()}catch(e){}}}
   if(!ctx){if(!mic)setSession('playback');iosUnlock();ctx=new AC({latencyHint:'interactive'});
     master=ctx.createGain();master.gain.value=dbg(volDb);
@@ -1222,6 +1278,16 @@ async function pairConnect(code){code=(code||'').replace(/\D/g,'');const ps=$('#
     c.on('data',m=>{if(m&&m.id&&pending[m.id]){const f=pending[m.id];delete pending[m.id];f(m)}else if(m&&m.t==='hello'){ps.innerHTML=`<span style="color:#4ade80">✓ Bağlandı</span> · oynatıcı: ${m.mode==='mc'?m.mcN+' kanal':m.mode==='st'?'stereo':'kulaklık modu (değiştirin)'}${m.ready?'':' · <b>oynatıcıda “Sesi etkinleştir”e basın</b>'}`}});
     c.on('close',()=>{if(conn===c){conn=null;ps.innerHTML='<span style="color:var(--warn)">Bağlantı koptu.</span>'}})})}
 $('#msPairGo').onclick=()=>pairConnect($('#msPairCode').value);
+/* iOS uygulamasında: Apple TV uygulamasıyla yerel ağ üzerinden (Bonjour + WebSocket, yerel kod) eşleşme */
+function onPairData(m){const ps=$('#msPairSt');if(m&&m.id&&pending[m.id]){const f=pending[m.id];delete pending[m.id];f(m)}else if(m&&m.t==='hello'){ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Bağlandı','Connected')}</span> · ${m.name||'Apple TV'}: ${m.mcN} ${L('kanal','channels')}`}}
+window.oalTvList=list=>{const box=$('#tvBox'),el=$('#tvList');if(!box)return;box.hidden=false;
+  el.innerHTML=list.length?list.map(t=>`<button class="btn sm" data-tv="${t.id}">📺 ${t.name.replace(/[<>&]/g,'')}</button>`).join(''):`<span class="muted">${L('Apple TV bulunamadı. TV\'de Objective Audio Lab → “Telefonla ölçüm”ü açın; telefon ve TV aynı Wi-Fi ağında olsun.','No Apple TV found. On the TV open Objective Audio Lab → “Measure with phone”; the phone and TV must be on the same Wi-Fi.')}</span>`;
+  $$('#tvList [data-tv]').forEach(b=>b.onclick=()=>{$('#msPairSt').textContent=L('Bağlanıyor…','Connecting…');OALNative.post({cmd:'tvConnect',id:b.dataset.tv})})};
+window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
+  if(st==='ready'){conn={open:true,native:true,send:m=>OALNative.post({cmd:'tvSend',msg:m}),close:()=>OALNative.post({cmd:'tvClose'})};ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Bağlandı','Connected')}</span> · ${name||'Apple TV'}`}
+  else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Bağlantı koptu.','Connection lost.')}</span>`}};
+window.oalTvMsg=m=>onPairData(m);
+if(window.OALNative&&OALNative.post){OALNative.post({cmd:'tvBrowse'})}
 /* oynatıcı tarafı */
 function pvLog(t){const el=$('#pvLog');el.innerHTML=`${new Date().toLocaleTimeString('tr-TR')} · ${t}<br>`+el.innerHTML.split('<br>').slice(0,12).join('<br>')}
 function pvStatus(){const ok=ctx&&ctx.state==='running';$('#pvSt').innerHTML=`${ok?'<span style="color:#4ade80">✓ Ses etkin</span>':'<span style="color:#fbbf24">Ses kilitli: “Sesi etkinleştir”e basın</span>'} · çıkış: ${ctx?(mode==='mc'?(mcN>2?mcN+' kanal':'çok kanal desteklenmiyor → stereo'):mode==='st'?'stereo':'kulaklık'):'—'} · ${pvConns.filter(c=>c.open).length?'<span style="color:#4ade80">telefon bağlı</span>':'telefon bekleniyor'}`}
@@ -1236,7 +1302,7 @@ function pvPlay(m){ensureCtx();if(ctx.state!=='running')return{t:'err',msg:'Oyna
   if(!mk(m.spk,m.T,m.f1,m.f2,at)){vs.forEach(v=>v.stop(0));return{t:'err',msg:`${m.spk.id} oynatıcının çıkışında yok${m.spk.g==='height'?' (tavan kanalları Atmos uyumlu test dosyalarıyla ve TV uygulamasıyla gelecek)':''}.`}}
   setTimeout(()=>vs.forEach(v=>v.stop(.05)),(at+m.T-ctx.currentTime+.5)*1000);pvLog(`▶ ${m.ref?m.ref.id+' (referans) → ':''}${m.spk.id} taraması`);
   return{t:'ok',vol:volDb,sr,mode,mcN}}
-async function startPlayer(){$('#playerView').hidden=false;document.body.style.overflow='hidden';if(mode==='hp'){const mb=$('#modeSeg button[data-m="mc"]');mb&&mb.click()}$('#pvMode').value=mode==='st'?'st':'mc';pvStatus();
+async function startPlayer(){window.OAL_PLAYER=true;$('#playerView').hidden=false;document.body.style.overflow='hidden';if(mode==='hp'){const mb=$('#modeSeg button[data-m="mc"]');mb&&mb.click()}$('#pvMode').value=mode==='st'?'st':'mc';pvStatus();
   if(peer&&peer.__player)return;try{await loadJs(PEERJS)}catch(e){$('#pvSt').textContent=e.message;return}
   const go=()=>{const code=String(Math.floor(100000+Math.random()*900000));try{peer&&peer.destroy()}catch(e){}peer=new Peer(pairId(code));peer.__player=true;
     peer.on('open',async()=>{$('#pvCode').textContent=code;const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('eslestir',code);
@@ -1258,8 +1324,8 @@ $('#pvTest').onclick=()=>{const r=pvPlay({ref:null,spk:pickSpk(refSpeaker()),lvl
   else{const c=store.get('pairCode',null);if(c)$('#msPairCode').value=c}})();
 /* ---- EQ-DSP sekmesi: ana seçimler, yalnızca seçilen yolla ilgili ayarlar + kullanım animasyonu ---- */
 const MM={
-  roon:{t:'🎚️ Stereo EQ → Roon',s:'Telefonla ölç, düzeltmeyi Roon\'a gönder',soon:true,
-    steps:['Roon çalan bilgisayarınız ve telefonunuz aynı Wi-Fi ağında olsun.','Telefonu dinleme noktasında, kulak hizasında sabitleyin.','Uygulama sol ve sağ hoparlörü ölçer, düzeltme (EQ) eğrisini hesaplar.','Düzeltmeyi tek dokunuşla Roon\'un DSP ayarlarına gönderin; önce/sonra karşılaştırın.']},
+  roon:{t:'🎚️ Stereo EQ → Roon',s:'Telefonla ölç, düzeltmeyi Roon\'a gönder',
+    steps:['Ölçüm sinyalini (stereo.wav) Roon kitaplığınıza ekleyin; ölçümde Roon DSP kapalı olsun.','Telefonu dinleme koltuğunda, kulak hizasında sabitleyin.','Uygulamada “Kaydı başlat”a basın ve sinyali Roon\'dan çalın.','Hazırlanan Roon Convolution dosyasını (.zip) Roon\'a yükleyin ya da EQ değerlerini elle girin.']},
   phone:{t:'📱 Sadece telefonla ölç',s:'Ses de ölçüm de telefonda',
     steps:['Telefonu amfiye kabloyla, Bluetooth ya da AirPlay ile bağlayın.','Üstten “Stereo amfi” ya da “Çok kanal” seçin.','Telefonu dinleme noktasında, kulak hizasında, ekranı tavana bakacak şekilde sabitleyin.','“Ölç” ile tek kanalı, “Tüm kanalları sırayla ölç” ile hepsini ölçün.']},
   umik:{t:'🎙️ UMIK mikrofonla ölç',s:'En doğru sonuç: kalibre ölçüm mikrofonu',
@@ -1872,7 +1938,7 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
   $('#ostRec').onclick=ostStart;$('#ostStop').onclick=()=>ostStop(false);
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
   ostMe()}
-async function ostMe(){const el=$('#ostLogin');if(!el)return;
+async function ostMe(){const el=$('#ostLogin');if(!el)return;if(!OST.sess&&window.OALNative&&OALNative.rewSession)ostSetSess(OALNative.rewSession);
   if(!OST.sess){el.innerHTML=`<div class="note">${ostT('Ölçüm sonucu sitede hesaplanır; önce Telegram ile giriş yapın.','The result is computed on the site; sign in with Telegram first.')} <button class="btn sm" id="ostLoginBtn">${ostT('Telegram ile giriş','Sign in with Telegram')}</button></div>`;$('#ostLoginBtn').onclick=ostLogin;return}
   try{const r=await fetch(`${OST.API}/me`,{headers:{'x-rew-session':OST.sess}});if(r.status===401){ostSetSess('');return ostMe()}const j=await r.json(),u=j.user||{};
     el.innerHTML=`<div class="muted" style="font-size:12px">✓ ${ostT('Giriş yapıldı','Signed in')}${u.name?' · '+u.name:''} · ${u.unlimited?ostT('sınırsız analiz','unlimited analyses'):u.freeAvailable?ostT('ücretsiz hakkınız var','free credit available'):(u.credits!=null?ostT(`${u.credits} hak`,`${u.credits} credits`):'')} · <a href="#" id="ostOut">${ostT('çıkış','sign out')}</a></div>`;
