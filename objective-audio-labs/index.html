@@ -511,6 +511,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
   <ul id="pwL"></ul>
   <button class="big" id="pwBuy" style="background:var(--acc);color:#04111f"></button>
   <button class="btn" id="pwRestore" style="width:100%;margin-top:8px"></button>
+  <button class="btn" id="pwRedeem" style="width:100%;margin-top:8px" hidden></button>
   <p class="muted" id="pwN" style="font-size:11.5px;margin:10px 0 0"></p>
 </div></div>
 <nav class="tabs" id="tabs">
@@ -549,7 +550,7 @@ function isPro(){if(window.OAL_PLAYER)return true;if(window.OALNative)return!!OA
 function showPaywall(){const p=(window.OALNative&&OALNative.price)||L(PRO_PRICE_DEFAULT,'$9.99');
   $('#pwS').textContent=L('Bütün ekranları ücretsiz inceleyebilirsiniz. Test sesleri, ölçüm ve araçları kullanmak için Pro\'ya geçin. Tek seferlik ödeme, abonelik yok.','You can browse every screen for free. Upgrade to Pro to use the test signals, measurements and tools. One-time purchase, no subscription.');
   $('#pwL').innerHTML=L(['Kanal, LFE ve uzamsal (3D) test sesleri','Sinyal üreteci, faz ve polarite testleri','EQ-DSP: telefonla/UMIK ile ölçüm, analiz, REW/Audyssey dosyaları','Stereo EQ → Roon (Objective Stereo Tune): ayda 10 analiz (ek paket alınabilir), giriş gerekmez','Apple TV ile eşleşip çok kanallı ölçüm','Kamerayla hoparlör yerleşimi ve 14 hesaplama aracı'],['Channel, LFE and spatial (3D) test sounds','Signal generator, phase and polarity tests','EQ-DSP: phone/UMIK measurement, analysis, REW/Audyssey files','Stereo EQ → Roon (Objective Stereo Tune): 10 analyses a month (extra packs available), no sign-in','Pair with Apple TV for multichannel measurement','Camera speaker placement and 14 calculators']).map(x=>'<li>'+x+'</li>').join('');
-  $('#pwBuy').textContent=L('Pro\'ya geç — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');
+  $('#pwBuy').textContent=L('Pro\'ya geç — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');$('#pwRedeem').textContent=L('🎟️ Kodu kullan','🎟️ Redeem code');$('#pwRedeem').hidden=!(window.OALNative&&OALNative.post);
   $('#pwN').textContent=window.OALNative?'':L('Önizleme sürümünde satın alma yoktur; uygulama App Store\'dan yüklendiğinde çalışır.','Purchases are not available in the preview; they work in the App Store app.');
   $('#paywall').hidden=false}
 window.oalProChanged=(on,price)=>{if(window.OALNative){OALNative.pro=!!on;if(price)OALNative.price=price}if(on)$('#paywall').hidden=true;updProUi();if(typeof ostMe==='function'&&document.getElementById('ostLogin'))setTimeout(ostMe,300)};
@@ -559,7 +560,8 @@ document.addEventListener('DOMContentLoaded',()=>{updProUi();
   $$('#langPick [data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
   $('#pwClose').onclick=()=>$('#paywall').hidden=true;
   $('#pwBuy').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'buy'})};
-  $('#pwRestore').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'restore'})}});
+  $('#pwRestore').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'restore'})};
+  $('#pwRedeem').onclick=()=>{if(window.OALNative&&OALNative.post)OALNative.post({cmd:'redeem'})}});
 /* Ücretsiz kullanıcı her ekranı görür; bir şeyi çalıştıran dokunuş Pro penceresini açar */
 window.addEventListener('error',e=>{if(e.message&&/\bpro$/.test(e.message))e.preventDefault()});window.addEventListener('unhandledrejection',e=>{if(e.reason&&e.reason.message==='pro')e.preventDefault()});
 const FREE_SEL='nav.tabs button,.pgrid button,#mmGrid button,summary,.seg button,select,[data-free],[data-free] *,a[target=_blank],#playerView *';
