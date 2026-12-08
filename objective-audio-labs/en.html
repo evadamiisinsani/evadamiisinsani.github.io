@@ -535,6 +535,7 @@ const D2R=Math.PI/180, C_SOUND=343;
 const store={get(k,d){try{const v=localStorage.getItem('oal_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('oal_'+k,JSON.stringify(v))}catch(e){}}};
 /* ---- Dil (TR/EN) ve Pro kilidi ---- */
 window.LANG=document.documentElement.lang==='en'?'en':'tr';
+if(window.OALNative)document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.brand .badge');if(b)b.style.display='none'});
 const L=(tr,en)=>window.LANG==='en'?en:tr;
 const LANGKEY='oal-lang';
 function langFile(l){const d=location.pathname.replace(/[^/]*$/,'');return d+(l==='en'?'en.html':'')+location.search+location.hash}
