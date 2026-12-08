@@ -1948,7 +1948,7 @@ window.oalCreditsPriceChanged=()=>{const b=$('#ostBuy');if(b)b.outerHTML=ostBuyB
 const ostCredDone=new Set();
 window.oalCredits=async(jws,id)=>{if(ostCredDone.has(id))return;const st=$('#ostBuySt')||$('#ostStat');
   try{if(!OST.sess)await ostAppSession();
-    const r=await fetch(`${OST.API}/app/credits`,{method:'POST',headers:{'content-type':'application/json','x-rew-session':OST.sess},body:JSON.stringify({jws,transactionId:id,productId:'com.objectiveaudio.lab.roon10'})});
+    const r=await fetch(`${OST.API}/app/credits`,{method:'POST',headers:{'content-type':'application/json','x-rew-session':OST.sess},body:JSON.stringify({jws,signedTransaction:jws,transactionId:id,productId:'com.objectiveaudio.lab.roon10'})});
     if(r.ok||r.status===409){ostCredDone.add(id);OALNative.post({cmd:'finishTx',id});if(st)st.innerHTML=`<span style="color:#4ade80">✓ ${ostT('10 analiz hakkı eklendi.','10 analyses added.')}</span>`;setTimeout(ostMe,600);return}
     throw new Error('credits '+r.status)}
   catch(e){if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('Satın alma tamam; hak birazdan hesabınıza işlenecek (bağlantı kurulunca otomatik).','Purchase complete; the analyses will be added automatically once the connection is back.')}</span>`}};
@@ -1956,7 +1956,9 @@ window.oalProError=window.oalProError||(m=>{const st=$('#ostBuySt');if(st)st.tex
 /* Uygulamada Telegram yok: Pro satın alımının App Store imzalı kanıtı (JWS) sunucuya gönderilir, sunucu ayda 10 analiz hakkıyla oturum verir */
 const OST_APP=!!window.OALNative;
 async function ostAppSession(){const jws=window.OALNative&&OALNative.proJWS;if(!jws)return false;
-  const r=await fetch(`${OST.API}/app/session`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({platform:OALNative.platform||'ios',bundleId:'com.objectiveaudio.lab',productId:'com.objectiveaudio.lab.pro',jws,appVersion:APPVER})});
+  const body=JSON.stringify({platform:OALNative.platform||'ios',bundleId:'com.objectiveaudio.lab',productId:'com.objectiveaudio.lab.pro',jws,signedTransaction:jws,appVersion:APPVER});
+  const post=u=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body});
+  let r=await post(`${OST.API}/app/session`);if(r.status===404)r=await post(`${OST.API}/app-session`);
   if(!r.ok)throw new Error('app-session '+r.status);const j=await r.json();if(!j.token)throw new Error('token');ostSetSess(j.token);return true}
 function ostQuota(u){if(u.unlimited)return ostT('sınırsız analiz','unlimited analyses');const lim=u.monthlyLimit||u.limit,left=u.remaining!=null?u.remaining:u.credits;
   const ex=u.extra?ostT(` · ek ${u.extra}`,` · extra ${u.extra}`):'';
@@ -2027,7 +2029,7 @@ function ostUpload(wav){const st=$('#ostStat'),c=OST.cfg,fd=new FormData(),opts=
   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
     if(x.status===200&&j.ok){OST.id=j.id;st.textContent=ostT('Analiz ediliyor (genelde 1–3 dakika)…','Analysing (usually 1–3 minutes)…');ostPoll()}
     else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Oturum yenilendi, lütfen “Gönder”e tekrar basın.','Session renewed, please send again.'):(j.error||ostT('Oturum kapandı, tekrar giriş yapın.','Session expired, sign in again.'))}</span>`}
-    else if(x.status===402&&OST_APP){st.innerHTML=`<span style="color:var(--warn)">${ostT('Analiz hakkınız kalmadı. Aylık 10 hak her ay yenilenir; isterseniz ek hak alabilirsiniz.','No analyses left. The monthly 10 renew every month; you can also buy extra.')}${j.resetAt?' ('+new Date(j.resetAt).toLocaleDateString(ostEn()?'en-GB':'tr-TR')+')':''}</span> ${ostBuyBtn()}<div id="ostBuySt" class="muted" style="font-size:12px"></div>`;ostBindBuy()}
+    else if(x.status===402&&OST_APP){st.innerHTML=`<span style="color:var(--warn)">${ostT('Analiz hakkınız kalmadı. Aylık 10 hak her ay yenilenir; isterseniz ek hak alabilirsiniz.','No analyses left. The monthly 10 renew every month; you can also buy extra.')}${(j.resetAt||(j.user&&j.user.resetAt))?' ('+new Date(j.resetAt||j.user.resetAt).toLocaleDateString(ostEn()?'en-GB':'tr-TR')+')':''}</span> ${ostBuyBtn()}<div id="ostBuySt" class="muted" style="font-size:12px"></div>`;ostBindBuy()}
     else if(x.status===402){st.innerHTML=`<span style="color:var(--warn)">${j.error||''}</span> <a class="btn sm" href="${OST.B}/hesaplama-araclari/rew-olcum-analizi/" target="_blank" rel="noopener">${ostT('Hak al','Get credits')}</a>`}
     else st.innerHTML=`<span style="color:var(--warn)">${j.error||('HTTP '+x.status)}</span>`};
   x.onerror=()=>{st.innerHTML=`<span style="color:var(--warn)">${ostT('Yükleme başarısız. İnternet bağlantınızı kontrol edin.','Upload failed. Check your connection.')}</span>`};x.send(fd)}
