@@ -147,7 +147,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.08a</span>
+    <span class="badge">PREVIEW · v2026.12.08b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -395,7 +395,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Make this device the player (TV / computer)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.08a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.08b</div>
     <p class="muted">Comparison: after changing speaker/sub position, phase/distance or calibration, measure again with the same name or load the old file. They overlay on the graph; the “Difference” tab plots the difference between two measurements. Measurements are stored on this device; use ⬇ to download them as files and import them into REW.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -524,9 +524,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.08a';
-/* Uygulama içinde Roon (Objective Stereo Tune) yok: sunucuya kayıt/giriş gerektirdiği için yalnızca web sitesinde */
-const NO_ROON=!!window.OALNative;
+const APPVER='2026.12.08b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -550,11 +548,11 @@ const PRO_PRICE_DEFAULT='9,99 $';
 function isPro(){if(window.OAL_PLAYER)return true;if(window.OALNative)return!!OALNative.pro;return!/[?&]paywall=1/.test(location.search)}
 function showPaywall(){const p=(window.OALNative&&OALNative.price)||L(PRO_PRICE_DEFAULT,'$9.99');
   $('#pwS').textContent=L('Bütün ekranları ücretsiz inceleyebilirsiniz. Test sesleri, ölçüm ve araçları kullanmak için Pro\'ya geçin. Tek seferlik ödeme, abonelik yok.','You can browse every screen for free. Upgrade to Pro to use the test signals, measurements and tools. One-time purchase, no subscription.');
-  $('#pwL').innerHTML=L(['Kanal, LFE ve uzamsal (3D) test sesleri','Sinyal üreteci, faz ve polarite testleri','EQ-DSP: telefonla/UMIK ile ölçüm, analiz, REW/Audyssey dosyaları','Stereo EQ → Roon (Objective Stereo Tune)','Apple TV ile eşleşip çok kanallı ölçüm','Kamerayla hoparlör yerleşimi ve 14 hesaplama aracı'],['Channel, LFE and spatial (3D) test sounds','Signal generator, phase and polarity tests','EQ-DSP: phone/UMIK measurement, analysis, REW/Audyssey files','Stereo EQ → Roon (Objective Stereo Tune)','Pair with Apple TV for multichannel measurement','Camera speaker placement and 14 calculators']).filter(x=>!(NO_ROON&&/Roon/.test(x))).map(x=>'<li>'+x+'</li>').join('');
+  $('#pwL').innerHTML=L(['Kanal, LFE ve uzamsal (3D) test sesleri','Sinyal üreteci, faz ve polarite testleri','EQ-DSP: telefonla/UMIK ile ölçüm, analiz, REW/Audyssey dosyaları','Stereo EQ → Roon (Objective Stereo Tune): ayda 10 analiz, giriş gerekmez','Apple TV ile eşleşip çok kanallı ölçüm','Kamerayla hoparlör yerleşimi ve 14 hesaplama aracı'],['Channel, LFE and spatial (3D) test sounds','Signal generator, phase and polarity tests','EQ-DSP: phone/UMIK measurement, analysis, REW/Audyssey files','Stereo EQ → Roon (Objective Stereo Tune): 10 analyses a month, no sign-in','Pair with Apple TV for multichannel measurement','Camera speaker placement and 14 calculators']).map(x=>'<li>'+x+'</li>').join('');
   $('#pwBuy').textContent=L('Pro\'ya geç — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');
   $('#pwN').textContent=window.OALNative?'':L('Önizleme sürümünde satın alma yoktur; uygulama App Store\'dan yüklendiğinde çalışır.','Purchases are not available in the preview; they work in the App Store app.');
   $('#paywall').hidden=false}
-window.oalProChanged=(on,price)=>{if(window.OALNative){OALNative.pro=!!on;if(price)OALNative.price=price}if(on)$('#paywall').hidden=true;updProUi()};
+window.oalProChanged=(on,price)=>{if(window.OALNative){OALNative.pro=!!on;if(price)OALNative.price=price}if(on)$('#paywall').hidden=true;updProUi();if(typeof ostMe==='function'&&document.getElementById('ostLogin'))setTimeout(ostMe,300)};
 function updProUi(){const b=$('#hdrPro');if(b)b.hidden=isPro()}
 document.addEventListener('DOMContentLoaded',()=>{updProUi();
   $('#hdrLang').onclick=()=>$('#langPick').hidden=false;$('#hdrPro').onclick=showPaywall;
@@ -1366,14 +1364,14 @@ function mmSvg(k){
   return`<svg viewBox="0 0 320 150" width="100%" style="max-width:420px;display:block;margin:6px auto 0" role="img" aria-label="${MM[k].t} usage animation">${b}</svg>`}
 function scenSvg(){const row=(y,ic,t,s,plays,meas,col)=>`<g transform="translate(0,${y})"><rect x="4" y="0" width="312" height="58" rx="10" fill="#0f172a" stroke="${col}"/><text x="16" y="22" font-size="13" fill="#e2e8f0" font-weight="700">${ic} ${t}</text><text x="16" y="40" font-size="10" fill="#94a3b8">${s}</text>
     <text x="300" y="20" text-anchor="end" font-size="9" fill="#38bdf8">Plays: ${plays}</text><text x="300" y="36" text-anchor="end" font-size="9" fill="#4ade80">Measures: ${meas}</text></g>`;
-  return`<svg viewBox="0 0 320 ${NO_ROON?264:330}" width="100%" style="max-width:520px;display:block;margin:8px auto">
+  return`<svg viewBox="0 0 320 330" width="100%" style="max-width:520px;display:block;margin:8px auto">
   ${row(0,'📱','Phone only','Stereo/multichannel; via cable, BT or AirPlay','telefon','phone microphone','#334155')}
   ${row(66,'🎙️','Phone + UMIK','Most accurate frequency and dB values','telefon','UMIK','#334155')}
   ${row(132,'📺','Apple TV / computer + phone','Multichannel and height (Atmos-compatible) channels','TV / computer','phone (or UMIK)','#334155')}
-  ${NO_ROON?'':row(198,'🎚️','Phone → Roon EQ','Sending the stereo correction to Roon','Roon','phone (or UMIK)','#334155')}
-  ${row(NO_ROON?198:264,'🔗','Profile sharing','Measure once with a UMIK; phones of the same model can use it','telefon','phone + UMIK','#334155')}
+  ${row(198,'🎚️','Phone → Roon EQ','Sending the stereo correction to Roon','Roon','phone (or UMIK)','#334155')}
+  ${row(264,'🔗','Profile sharing','Measure once with a UMIK; phones of the same model can use it','telefon','phone + UMIK','#334155')}
   </svg>`}
-function setMeasMode(k){if(!MM[k]||(NO_ROON&&k==='roon'))k='phone';store.set('measMode',k);
+function setMeasMode(k){if(!MM[k])k='phone';store.set('measMode',k);
   $$('#mmGrid button').forEach(b=>b.classList.toggle('on',b.dataset.mm===k));
   $$('#t-meas [data-modes]').forEach(el=>{el.style.display=el.dataset.modes.split(' ').includes(k)?'':'none'});
   const M=MM[k];$('#mmHow').innerHTML=`<div class="mmhow"><div style="font-weight:700">${M.t}${M.soon?' <span class="badge">soon</span>':''}</div>${mmSvg(k)}<ol>${M.steps.map(x=>`<li>${x}</li>`).join('')}</ol>${k==='tv'?'<div class="row"><button class="btn sm" onclick="startPlayer()">📺 Make this device the player</button></div>':''}</div>`;
@@ -1941,7 +1939,24 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
   $('#ostRec').onclick=ostStart;$('#ostStop').onclick=()=>ostStop(false);
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
   ostMe()}
-async function ostMe(){const el=$('#ostLogin');if(!el)return;if(!OST.sess&&window.OALNative&&OALNative.rewSession)ostSetSess(OALNative.rewSession);
+/* Uygulamada Telegram yok: Pro satın alımının App Store imzalı kanıtı (JWS) sunucuya gönderilir, sunucu ayda 10 analiz hakkıyla oturum verir */
+const OST_APP=!!window.OALNative;
+async function ostAppSession(){const jws=window.OALNative&&OALNative.proJWS;if(!jws)return false;
+  const r=await fetch(`${OST.API}/app/session`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({platform:OALNative.platform||'ios',bundleId:'com.objectiveaudio.lab',productId:'com.objectiveaudio.lab.pro',jws,appVersion:APPVER})});
+  if(!r.ok)throw new Error('app-session '+r.status);const j=await r.json();if(!j.token)throw new Error('token');ostSetSess(j.token);return true}
+function ostQuota(u){if(u.unlimited)return ostT('unlimited analyses','unlimited analyses');const lim=u.monthlyLimit||u.limit,left=u.remaining!=null?u.remaining:u.credits;
+  return left!=null?(lim?ostT(`bu ay ${left}/${lim} analiz hakkı kaldı`,`${left}/${lim} analyses left this month`):ostT(`${left} analiz hakkı`,`${left} analyses left`)):(u.freeAvailable?ostT('free credit available','free credit available'):'')}
+async function ostMe(){const el=$('#ostLogin');if(!el)return;
+  if(OST_APP){
+    if(!isPro()){el.innerHTML=`<div class="note">${ostT('Roon için stereo EQ, Pro sürümde ayda 10 analiz hakkıyla gelir; giriş gerekmez.','Stereo EQ for Roon comes with Pro: 10 analyses a month, no sign-in.')} <button class="btn sm pri" data-free onclick="showPaywall()">⭐ Pro</button></div>`;return}
+    if(!OST.sess){el.innerHTML=`<div class="muted" style="font-size:12px">${ostT('Analiz hizmetine bağlanılıyor…','Connecting to the analysis service…')}</div>`;
+      try{if(!await ostAppSession()){el.innerHTML=`<div class="muted" style="font-size:12px">${ostT('Satın alma doğrulanıyor… Birkaç saniye sonra tekrar deneyin.','Verifying your purchase… try again in a few seconds.')} <a href="#" data-free id="ostRetry">${ostT('Tekrar dene','Retry')}</a></div>`;$('#ostRetry').onclick=e=>{e.preventDefault();ostMe()};return}}
+      catch(e){el.innerHTML=`<div class="note" style="color:var(--warn)">${ostT('Analiz hizmetine şu an bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.','Could not reach the analysis service. Check your connection and try again.')} <a href="#" data-free id="ostRetry">${ostT('Tekrar dene','Retry')}</a></div>`;$('#ostRetry').onclick=e=>{e.preventDefault();ostMe()};return}}
+    try{const r=await fetch(`${OST.API}/me`,{headers:{'x-rew-session':OST.sess}});if(r.status===401){ostSetSess('');return ostMe()}const j=await r.json(),u=j.user||{};
+      el.innerHTML=`<div class="muted" style="font-size:12px">✓ Pro · ${ostQuota(u)}</div>`}
+    catch(e){el.innerHTML=''}
+    return}
+  if(!OST.sess&&window.OALNative&&OALNative.rewSession)ostSetSess(OALNative.rewSession);
   if(!OST.sess){el.innerHTML=`<div class="note">${ostT('The result is computed on the site; sign in with Telegram first.','The result is computed on the site; sign in with Telegram first.')} <button class="btn sm" id="ostLoginBtn">${ostT('Sign in with Telegram','Sign in with Telegram')}</button></div>`;$('#ostLoginBtn').onclick=ostLogin;return}
   try{const r=await fetch(`${OST.API}/me`,{headers:{'x-rew-session':OST.sess}});if(r.status===401){ostSetSess('');return ostMe()}const j=await r.json(),u=j.user||{};
     el.innerHTML=`<div class="muted" style="font-size:12px">✓ ${ostT('Signed in','Signed in')}${u.name?' · '+u.name:''} · ${u.unlimited?ostT('unlimited analyses','unlimited analyses'):u.freeAvailable?ostT('free credit available','free credit available'):(u.credits!=null?ostT(`${u.credits} hak`,`${u.credits} credits`):'')} · <a href="#" id="ostOut">${ostT('sign out','sign out')}</a></div>`;
@@ -1958,7 +1973,7 @@ async function ostLogin(){const el=$('#ostLogin');try{const r=await fetch(`${OST
 async function ostStart(){const c=OST.cfg;if(!c)return;const st=$('#ostStat');
   if(!$('#ostCity').value.trim()){st.innerHTML=`<span style="color:var(--warn)">${ostT('City is required.','City is required.')}</span>`;return}
   if(!$('#ostConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Tick the consent box to continue.','Tick the consent box to continue.')}</span>`;return}
-  if(!OST.sess){st.innerHTML=`<span style="color:var(--warn)">${ostT('Sign in first.','Sign in first.')}</span>`;return}
+  if(!OST.sess){if(OST_APP){try{await ostAppSession()}catch(e){}}if(!OST.sess){st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Analiz hizmetine bağlanılamadı; biraz sonra tekrar deneyin.','Could not reach the analysis service; try again shortly.'):ostT('Sign in first.','Sign in first.')}</span>`;return}}
   try{localStorage.setItem('oal-ost-city',$('#ostCity').value.trim())}catch(e){}
   ensureCtx();stopAll&&stopAll();setSession('play-and-record');
   let dev='';if($('#ostMic').value==='usb'){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const u=ds.find(d=>/umik|minidsp|usb/i.test(d.label))||ds.find(d=>d.deviceId&&d.deviceId!=='default'&&!/iphone|built-in|dahili/i.test(d.label));dev=u?u.deviceId:($('#micSel')&&$('#micSel').value)||''}catch(e){}}let ms;
@@ -1995,7 +2010,8 @@ function ostUpload(wav){const st=$('#ostStat'),c=OST.cfg,fd=new FormData(),opts=
   x.upload.onprogress=e=>{if(e.lengthComputable)st.textContent=ostT('Uploading… ','Uploading… ')+Math.round(e.loaded/e.total*100)+'%'};
   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
     if(x.status===200&&j.ok){OST.id=j.id;st.textContent=ostT('Analysing (usually 1–3 minutes)…','Analysing (usually 1–3 minutes)…');ostPoll()}
-    else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${j.error||ostT('Session expired, sign in again.','Session expired, sign in again.')}</span>`}
+    else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Oturum yenilendi, lütfen “Gönder”e tekrar basın.','Session renewed, please send again.'):(j.error||ostT('Session expired, sign in again.','Session expired, sign in again.'))}</span>`}
+    else if(x.status===402&&OST_APP){st.innerHTML=`<span style="color:var(--warn)">${ostT('Bu ayki 10 analiz hakkınız doldu. Haklarınız her ay yenilenir.','You have used this month’s 10 analyses. They renew every month.')}${j.resetAt?' ('+new Date(j.resetAt).toLocaleDateString(ostEn()?'en-GB':'tr-TR')+')':''}</span>`}
     else if(x.status===402){st.innerHTML=`<span style="color:var(--warn)">${j.error||''}</span> <a class="btn sm" href="${OST.B}/hesaplama-araclari/rew-olcum-analizi/" target="_blank" rel="noopener">${ostT('Get credits','Get credits')}</a>`}
     else st.innerHTML=`<span style="color:var(--warn)">${j.error||('HTTP '+x.status)}</span>`};
   x.onerror=()=>{st.innerHTML=`<span style="color:var(--warn)">${ostT('Upload failed. Check your connection.','Upload failed. Check your connection.')}</span>`};x.send(fd)}
@@ -2010,7 +2026,7 @@ function ostResult(j){const s=(j.result&&j.result.stereo)||{},c=OST.cfg,rep=((os
     <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>`;
   $$('#ostRes [data-f]').forEach(b=>b.onclick=async()=>{try{const u=c.endpoints.file.replace('{id}',OST.id).replace('{file}',b.dataset.f);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);const bl=await r.blob();
       const f=new File([bl],`OST_${OST.id}_${b.dataset.f}`);if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=f.name;a.click()}}catch(e){$('#ostStat').textContent=ostT('Could not get file: ','Could not get file: ')+e.message}})}
-setTimeout(()=>{if(NO_ROON){$$('[data-mm=roon],#eqCard').forEach(e=>e.remove());return}const m=$('#ostMic');if(m)m.onchange=ostLoadCfg;ostLoadCfg()},0);
+setTimeout(()=>{const m=$('#ostMic');if(m)m.onchange=ostLoadCfg;ostLoadCfg()},0);
 
 </script>
 </body>
