@@ -190,7 +190,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="card">
       <h2>Spatial demo <span class="badge pro">PRO</span></h2>
       <p class="muted" style="margin-top:0">The selected sound moves around the room through the chosen speaker layout; the ball in the 3D view is where the sound is, and the speakers playing at that moment light up. On headphones, each virtual speaker is rendered with its own HRTF. Use “Compare with 2.0” to hear the difference.</p>
-      <div class="note" style="margin:0 0 10px;font-size:12.5px">🔜 <b>Moving demo through height speakers coming soon.</b> Atmos-compatible demo files where sounds like the bee, helicopter and birds also move through the height channels are in preparation and will arrive as an Apple TV app update. For now this demo works in 3D on headphones and on the horizontal channels (5.1/7.1) on speakers. To test height channels one by one, use the Atmos-compatible channel tests in the Apple TV app.</div>
+      <div class="note" style="margin:0 0 10px;font-size:12.5px">🎬 <b>Moving demo through the height speakers:</b> In the Apple TV app: Channel test → “Atmos-compatible moving demo” (2 min 40 s). The sound travels around the room, mostly overhead; the room map on the TV shows which speaker it should be coming from. The demo on this page plays in 3D on headphones and on the ear-level channels (5.1/7.1) on speakers.<div id="tvDemoRow" class="row" style="margin-top:8px;gap:8px" hidden><button class="btn sm" id="tvDemoBtn">📺 Play demo on Apple TV</button><span id="tvDemoSt" class="muted" style="font-size:12px"></span></div></div>
       <label class="f" style="margin-top:2px">Sound</label><div class="pgrid" id="sndSeg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"></div>
       <label class="f">Motion</label><div class="pgrid" id="pathSeg"></div>
       <div id="sp3d"><div class="hint">Drag to rotate · pinch to zoom</div></div>
@@ -1290,6 +1290,14 @@ window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
   if(st==='ready'){conn={open:true,native:true,send:m=>OALNative.post({cmd:'tvSend',msg:m}),close:()=>OALNative.post({cmd:'tvClose'})};ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Bağlandı','Connected')}</span> · ${name||'Apple TV'}`}
   else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Connection lost.','Connection lost.')}</span>`}};
 window.oalTvMsg=m=>onPairData(m);
+/* Apple TV'deki Atmos uyumlu hareketli demoyu telefondan başlat/durdur */
+let tvDemoOn=false;
+if(window.OALNative&&OALNative.post){const r=$('#tvDemoRow');if(r)r.hidden=false;
+  $('#tvDemoBtn').onclick=()=>{const st=$('#tvDemoSt');
+    if(!(conn&&conn.native&&conn.open)){st.textContent=L('Önce EQ-DSP sekmesinde Apple TV ile eşleştirin.','Pair with the Apple TV first (EQ-DSP tab).');return}
+    tvDemoOn=!tvDemoOn;conn.send({t:'demo',on:tvDemoOn});
+    $('#tvDemoBtn').textContent=tvDemoOn?L('■ Apple TV\'de demoyu durdur','■ Stop demo on Apple TV'):L('📺 Play demo on Apple TV','📺 Play demo on Apple TV');
+    st.textContent=tvDemoOn?L('TV ekranındaki oda haritasını izleyin.','Watch the room map on the TV screen.'):''}}
 if(window.OALNative&&OALNative.post){OALNative.post({cmd:'tvBrowse'})}
 /* oynatıcı tarafı */
 function pvLog(t){const el=$('#pvLog');el.innerHTML=`${new Date().toLocaleTimeString('tr-TR')} · ${t}<br>`+el.innerHTML.split('<br>').slice(0,12).join('<br>')}

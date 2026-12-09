@@ -190,7 +190,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="card">
       <h2>Uzamsal demo <span class="badge pro">PRO</span></h2>
       <p class="muted" style="margin-top:0">Seçtiğiniz ses, seçili hoparlör düzeni üzerinden odada dolaşır; 3D görüntüdeki top sesin olduğu yerdedir ve o an çalan hoparlörler yanar. Kulaklıkta her sanal hoparlör ayrı HRTF ile çalınır. “2.0 ile karşılaştır” ile farkı duyun.</p>
-      <div class="note" style="margin:0 0 10px;font-size:12.5px">🔜 <b>Tavan hoparlörlerinde hareketli demo yakında.</b> Arı, helikopter, kuş gibi seslerin tavan kanallarından da dolaştığı Atmos uyumlu demo dosyaları hazırlanıyor; Apple TV uygulamasına güncelleme olarak gelecek. Şimdilik bu demo kulaklıkta 3D, hoparlörde yatay kanallarda (5.1/7.1) çalışır. Tavan kanallarını tek tek denemek için Apple TV uygulamasındaki Atmos uyumlu kanal testlerini kullanın.</div>
+      <div class="note" style="margin:0 0 10px;font-size:12.5px">🎬 <b>Tavan hoparlörlerinde hareketli demo:</b> Apple TV uygulamasında Kanal testi → “Atmos uyumlu hareketli demo” (2 dk 40 sn). Ses odada, çoğunlukla tavanda dolaşır; TV'deki oda haritası sesin o an hangi hoparlörden gelmesi gerektiğini gösterir. Bu sayfadaki demo kulaklıkta 3D, hoparlörde yatay kanallarda (5.1/7.1) çalışır.<div id="tvDemoRow" class="row" style="margin-top:8px;gap:8px" hidden><button class="btn sm" id="tvDemoBtn">📺 Apple TV'de demoyu çal</button><span id="tvDemoSt" class="muted" style="font-size:12px"></span></div></div>
       <label class="f" style="margin-top:2px">Ses</label><div class="pgrid" id="sndSeg" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px"></div>
       <label class="f">Hareket</label><div class="pgrid" id="pathSeg"></div>
       <div id="sp3d"><div class="hint">Sürükleyerek döndürün · iki parmakla yakınlaştırın</div></div>
@@ -1290,6 +1290,14 @@ window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
   if(st==='ready'){conn={open:true,native:true,send:m=>OALNative.post({cmd:'tvSend',msg:m}),close:()=>OALNative.post({cmd:'tvClose'})};ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Bağlandı','Connected')}</span> · ${name||'Apple TV'}`}
   else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Bağlantı koptu.','Connection lost.')}</span>`}};
 window.oalTvMsg=m=>onPairData(m);
+/* Apple TV'deki Atmos uyumlu hareketli demoyu telefondan başlat/durdur */
+let tvDemoOn=false;
+if(window.OALNative&&OALNative.post){const r=$('#tvDemoRow');if(r)r.hidden=false;
+  $('#tvDemoBtn').onclick=()=>{const st=$('#tvDemoSt');
+    if(!(conn&&conn.native&&conn.open)){st.textContent=L('Önce EQ-DSP sekmesinde Apple TV ile eşleştirin.','Pair with the Apple TV first (EQ-DSP tab).');return}
+    tvDemoOn=!tvDemoOn;conn.send({t:'demo',on:tvDemoOn});
+    $('#tvDemoBtn').textContent=tvDemoOn?L('■ Apple TV\'de demoyu durdur','■ Stop demo on Apple TV'):L('📺 Apple TV\'de demoyu çal','📺 Play demo on Apple TV');
+    st.textContent=tvDemoOn?L('TV ekranındaki oda haritasını izleyin.','Watch the room map on the TV screen.'):''}}
 if(window.OALNative&&OALNative.post){OALNative.post({cmd:'tvBrowse'})}
 /* oynatıcı tarafı */
 function pvLog(t){const el=$('#pvLog');el.innerHTML=`${new Date().toLocaleTimeString('tr-TR')} · ${t}<br>`+el.innerHTML.split('<br>').slice(0,12).join('<br>')}
