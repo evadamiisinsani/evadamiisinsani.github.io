@@ -2,13 +2,14 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a1020"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Objective Audio Lab — Önizleme</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+html,body,button,a,input,select,label,summary{touch-action:manipulation}
 :root{--bg:#0a1020;--card:#111a2e;--card2:#16223b;--line:rgba(148,163,184,.18);--tx:#e5edf7;--mut:#8ea0bb;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
 --front:#22c55e;--wide:#14b8a6;--surr:#a855f7;--rear:#3b82f6;--height:#f59e0b;--sub:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -147,7 +148,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.08b</span>
+    <span class="badge">ÖNİZLEME · v2026.12.10a</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -395,7 +396,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.08b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.10a</div>
     <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -525,7 +526,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.08b';
+const APPVER='2026.12.10a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -916,7 +917,7 @@ $$('#fxReal button').forEach(b=>b.onclick=()=>{lastFx='r'+b.dataset.r;playReal(+
 function newLfeVoice(){lfeStop(true);stopAll();const v=new Voice();lfeV=v;lfeAll.add(v);return v}
 function lfeStop(keepUi){lfeTok++;lfeAll.forEach(v=>{try{const n=ctx.currentTime;v.env.gain.cancelScheduledValues(n);v.env.gain.setValueAtTime(v.env.gain.value,n);v.env.gain.linearRampToValueAtTime(0,n+.04);v.srcs.forEach(s=>{try{s.stop(n+.05)}catch(e){}})}catch(e){}v.stop(.04)});lfeAll.clear();lfeV=null;
   cancelAnimationFrame(lfeRaf);extOn=false;clearTimeout(cutT);if(!keepUi){$$('#fx button,#fxReal button,#cutBtn').forEach(b=>b.classList.remove('on'))}}
-async function getBuf(url){if(bufCache[url])return bufCache[url];const r=await fetch(url,{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);const ab=await r.arrayBuffer();const b=await ctx.decodeAudioData(ab);bufCache[url]=b;return b}
+async function getBuf(url){if(bufCache[url])return bufCache[url];const r=await fetch(url);if(!r.ok&&r.status!==0)throw new Error('HTTP '+r.status);const ab=await r.arrayBuffer();if(!ab.byteLength)throw new Error('boş dosya');const b=await ctx.decodeAudioData(ab);bufCache[url]=b;return b}
 /* kaydın baskın bas frekansı (18–150 Hz) */
 function lowPeak(buf){if(f0Cache.has(buf))return f0Cache.get(buf);const sr=buf.sampleRate,D=Math.max(1,Math.round(sr/1000)),fs=sr/D,ch=[...Array(buf.numberOfChannels)].map((_,i)=>buf.getChannelData(i));
   const N=16384,re=new Float64Array(N),im=new Float64Array(N);let y1=0,y2=0;const a=Math.exp(-2*Math.PI*250/sr);let k=0,acc=0,c=0;
@@ -945,7 +946,7 @@ async function playReal(i){const [file,,label,,full,credit]=REAL[i];ensureCtx();
   const url='sounds/'+file+'.mp3';const cached=bufCache[url];if(!cached)$('#lfeInfo').innerHTML=`<b>${label}</b> yükleniyor…`;
   try{let buf=cached||await getBuf(url);
     if(tok!==lfeTok)return;await playBuffer(buf,label,`Gerçek kayıt: ${credit} (CC0)`,!!full);$$('#fxReal button').forEach(b=>b.classList.toggle('on',+b.dataset.r===i))}
-  catch(e){if(tok!==lfeTok)return;$('#lfeInfo').innerHTML=`<span style="color:var(--warn)">Kayıt yüklenemedi (${e.message||e}). İnternet bağlantınızı kontrol edin.</span>`;$$('#fxReal button').forEach(b=>b.classList.remove('on'))}}
+  catch(e){if(tok!==lfeTok)return;$('#lfeInfo').innerHTML=`<span style="color:var(--warn)">${L('Kayıt açılamadı','Recording could not be opened')} (${e.message||e}).</span>`;$$('#fxReal button').forEach(b=>b.classList.remove('on'))}}
 $('#ownFx').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;ensureCtx();try{ownBuf=await ctx.decodeAudioData(await fl.arrayBuffer());ownName=fl.name;lastFx='own';await playBuffer(ownBuf,fl.name,'Kendi dosyanız',false)}catch(er){$('#lfeInfo').textContent='Dosya çözülemedi: '+er.message}};
 function env(g,t,a,tau,peak=1){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(0,t+a,tau)}
 function osc(v,f,type='sine'){const o=new OscillatorNode(ctx,{type,frequency:f});v.srcs.push(o);return o}
