@@ -150,7 +150,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.11b</span>
+    <span class="badge">PREVIEW · v2026.12.11c</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -225,9 +225,10 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <p class="muted" style="margin:0 0 8px">Real field recordings (Freesound, CC0: free to use). The first tap plays the <b>original</b> recording. If you pick a frequency above, the recording is shifted to that frequency. Pressing the same button again restarts it. “Long thunder” plays 12 seconds, the others 3 seconds. The bass in older film recordings is mostly around 110–150 Hz; shift it down with the 25–40 Hz buttons for a real cinema LFE feel.</p>
     <div class="fx" id="fxReal"></div>
     <div class="row" style="margin-top:8px">
-      <label class="row muted"><input type="checkbox" id="subLayer"> Add sub layer</label>
+      <label class="row muted"><input type="checkbox" id="subLayer"> Add sub layer</label><button class="btn sm" id="subInfoBtn" data-free aria-expanded="false" style="padding:4px 9px">▸</button>
       <label class="btn sm" style="cursor:pointer">📂 Your own recording<input type="file" id="ownFx" accept="audio/*" hidden></label>
     </div>
+    <div class="note" id="subInfo" hidden style="margin-top:8px;font-size:12.5px">Adds a <b>pure low tone</b> (sine) underneath the recording. It plays at the recording's own bass frequency (or the frequency you picked above) and follows the recording's rise and fall, like a cinema “sub drop”. If the recording itself has little deep bass, you'll hear and feel the subwoofer better. Use it to check how your system behaves in the lowest bass and whether it booms.</div>
     <h3>Ringing test</h3>
     <div class="row"><button class="btn pri" id="cutBtn">⏹ Cut-off burst</button><button class="btn" id="cutRep">↻ Repeat continuously</button></div>
     <p class="muted" style="margin:6px 0 0">Plays a short tone at the selected frequency and cuts it off abruptly. If a hum continues after the cut, there is ringing at that frequency.</p>
@@ -398,7 +399,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Make this device the player (TV / computer)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.11b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.11c</div>
     <p class="muted">Comparison: after changing speaker/sub position, phase/distance or calibration, measure again with the same name or load the old file. They overlay on the graph; the “Difference” tab plots the difference between two measurements. Measurements are stored on this device; use ⬇ to download them as files and import them into REW.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -528,7 +529,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.11b';
+const APPVER='2026.12.11c';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -656,7 +657,9 @@ function configureOut(){
 function updateModeMsg(){
   const max=ctx?ctx.destination.maxChannelCount:null;let t='',warn=false,sum='';
   const ios=!!window.OALNative||/iPhone|iPad|iPod/.test(navigator.userAgent);
-  if(mode==='hp'){sum=L('Kulaklık takın; hoparlörler sanal 3D konumlanır. Ayrıntı ›','Put on headphones; speakers are placed in virtual 3D. More ›');t=L('Kulaklık takın (kablolu veya Bluetooth). Hoparlörler HRTF ile sanal olarak 3D konumlanır: ses önden, arkadan, yandan ve tavandan geliyormuş gibi duyulur. Satış, demo ve öğrenmek için.','Put on headphones (wired or Bluetooth). Speakers are placed virtually in 3D with HRTF: sound seems to come from the front, back, sides and ceiling. For demos and learning.')}
+  const tv=(()=>{try{return !!(conn&&conn.native&&conn.open)}catch(e){return false}})();
+  if(tv){sum=L('📺 Apple TV’ye bağlı: çok kanal ve tavan testleri Apple TV’den. Ayrıntı ›','📺 Connected to Apple TV: multichannel and height tests run on the Apple TV. More ›');t=L('Ölçüm sinyalleri ve Atmos uyumlu hareketli demo Apple TV’den HDMI ile amfiye gider: yatay kanallar 5.1/7.1 kanal olarak, tavan kanalları Atmos uyumlu dosyalarla. Bunun için Apple TV’de Ayarlar → Video ve Ses → Ses Biçimi’nde Atmos etkin olmalı ve amfi de desteklemeli. Bu sayfadaki diğer sesler (kanal, LFE, sinyal) telefondan çalar; yukarıdaki düğme yalnızca onlar için geçerlidir.','Measurement signals and the Atmos-compatible moving demo go from the Apple TV to the amplifier over HDMI: ear-level channels as 5.1/7.1, height channels with the Atmos-compatible files. Atmos must be enabled on the Apple TV (Settings → Video and Audio → Audio Format) and supported by the amplifier. Other sounds on this page (channels, LFE, signals) play from the phone; the buttons above apply only to them.')}
+  else if(mode==='hp'){sum=L('Kulaklık takın; hoparlörler sanal 3D konumlanır. Ayrıntı ›','Put on headphones; speakers are placed in virtual 3D. More ›');t=L('Kulaklık takın (kablolu veya Bluetooth). Hoparlörler HRTF ile sanal olarak 3D konumlanır: ses önden, arkadan, yandan ve tavandan geliyormuş gibi duyulur. Satış, demo ve öğrenmek için.','Put on headphones (wired or Bluetooth). Speakers are placed virtually in 3D with HRTF: sound seems to come from the front, back, sides and ceiling. For demos and learning.')}
   else if(mode==='st'){sum=L('Telefonu amfiye bağlayın; sol ve sağ ayrı test edilir. Ayrıntı ›','Connect the phone to the amp; left and right are tested separately. More ›');t=L('Telefonu amfiye bağlayın (kablo, Bluetooth veya AirPlay). Sol taraftaki hoparlörler sol, sağdakiler sağ kanala gider; LFE iki kanala birden. Ölçüm için kablo daha doğrudur (Bluetooth gecikme ekler).','Connect the phone to the amplifier (cable, Bluetooth or AirPlay). Left-side speakers go to the left channel, right-side to the right; LFE to both. A cable is best for measuring (Bluetooth adds delay).')}
   else if(ctx&&mcN>2){sum=L(`✓ ${mcN} kanal çıkış etkin. Ayrıntı ›`,`✓ ${mcN}-channel output active. More ›`);t=L(`✓ Bu çıkış ${max} kanal sunuyor; ${mcN} channels in use (L R C LFE + ${mcN===8?'RL RR SL SR':'SL SR'}). Her hoparlöre ayrı sinyal gider. Kesik çizgili hoparlörler bu çıkışta yok; tavan kanalları için Apple TV uygulamasındaki Atmos uyumlu testleri kullanın.`,`✓ This output offers ${max} channels; ${mcN} are used (L R C LFE + ${mcN===8?'RL RR SL SR':'SL SR'}). Each speaker gets its own signal. Dashed speakers aren't on this output; for the height channels use the Atmos-compatible tests in the Apple TV app.`)}
   else if(ios){warn=true;sum=L('Çok kanal için iPhone → HDMI adaptörü → AV alıcı. Nasıl bağlanır? ›','For multichannel: iPhone → HDMI adapter → AV receiver. How to connect ›');t=L('Çok kanal için iPhone/iPad’i şöyle bağlayın: USB-C (veya Lightning) → HDMI adaptörü (ör. Apple Digital AV) → HDMI kablosu → AV alıcının/amfinin HDMI girişi. Amfide bu HDMI girişini seçin; telefon 5.1/7.1 kanal gönderir. Bağladıktan sonra “Çok kanal”a yeniden dokunun. Bluetooth ve AirPlay yalnızca 2 kanal taşır. Şimdilik stereo çalıyor.','For multichannel, connect the iPhone/iPad like this: USB-C (or Lightning) → HDMI adapter (e.g. Apple Digital AV) → HDMI cable → the AV receiver’s HDMI input. Select that HDMI input on the receiver; the phone then sends 5.1/7.1 channels. After connecting, tap “Multichannel” again. Bluetooth and AirPlay carry only 2 channels. Playing in stereo for now.')}
@@ -923,6 +926,7 @@ const REAL=[['lfe/uzak_patlama_derin','💥','Deep explosion','Distant, very low
 $('#fxReal').innerHTML=REAL.map(([f,e,t,d],i)=>`<button data-r="${i}"><div class="e">${e}</div><div class="t">${t}</div><div class="d">${d}</div></button>`).join('');
 let lastFx=null,ownBuf=null,ownName='';const bufCache={},f0Cache=new WeakMap();
 $$('#fx button').forEach(b=>b.onclick=()=>{lastFx=b.dataset.k;playFx(lastFx)});
+$('#subInfoBtn').onclick=()=>{const i=$('#subInfo');i.hidden=!i.hidden;const b=$('#subInfoBtn');b.textContent=i.hidden?'▸':'▾';b.setAttribute('aria-expanded',String(!i.hidden))};
 $$('#fxReal button').forEach(b=>b.onclick=()=>{lastFx='r'+b.dataset.r;playReal(+b.dataset.r)});
 function newLfeVoice(){lfeStop(true);stopAll();const v=new Voice();lfeV=v;lfeAll.add(v);return v}
 function lfeStop(keepUi){lfeTok++;lfeAll.forEach(v=>{try{const n=ctx.currentTime;v.env.gain.cancelScheduledValues(n);v.env.gain.setValueAtTime(v.env.gain.value,n);v.env.gain.linearRampToValueAtTime(0,n+.04);v.srcs.forEach(s=>{try{s.stop(n+.05)}catch(e){}})}catch(e){}v.stop(.04)});lfeAll.clear();lfeV=null;
@@ -1299,7 +1303,8 @@ window.oalTvList=list=>{const box=$('#tvBox'),el=$('#tvList');if(!box)return;box
   $$('#tvList [data-tv]').forEach(b=>b.onclick=()=>{$('#msPairSt').textContent=L('Connecting…','Connecting…');OALNative.post({cmd:'tvConnect',id:b.dataset.tv})})};
 window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
   if(st==='ready'){conn={open:true,native:true,send:m=>OALNative.post({cmd:'tvSend',msg:m}),close:()=>OALNative.post({cmd:'tvClose'})};ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Bağlandı','Connected')}</span> · ${name||'Apple TV'}`}
-  else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Connection lost.','Connection lost.')}</span>`}};
+  else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Connection lost.','Connection lost.')}</span>`}
+  try{updateModeMsg()}catch(e){}};
 window.oalTvMsg=m=>onPairData(m);
 /* Apple TV'deki Atmos uyumlu hareketli demoyu telefondan başlat/durdur */
 let tvDemoOn=false;
