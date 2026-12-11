@@ -25,6 +25,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(10,16,32,.92);backdrop-f
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seg{display:flex;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{flex:1;border:0;background:transparent;padding:7px 9px;border-radius:9px;font-size:12.5px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg button small{display:block;font-size:10px;font-weight:500;color:var(--mut);margin-top:1px;white-space:nowrap}
+#modeSeg button{padding:6px 4px}
 .seg button.on{background:var(--card2);color:var(--tx);box-shadow:0 0 0 1px var(--line)}
 .vol{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)}
 .vol input{flex:1}
@@ -148,14 +150,14 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.11a</span>
+    <span class="badge">PREVIEW · v2026.12.11b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
-      <button data-m="hp" class="on">🎧 Headphones 3D</button>
-      <button data-m="st">🔈 Stereo amp</button>
-      <button data-m="mc">🔊 Multichannel</button>
+      <button data-m="hp" class="on">🎧 Headphones 3D<small>Virtual 3D on headphones</small></button>
+      <button data-m="st">🔈 Stereo amp<small>Left / right to amp</small></button>
+      <button data-m="mc">🔊 Multichannel<small>Each channel via HDMI</small></button>
     </div>
   </div>
   <div class="vol">🔉 <input id="vol" type="range" min="-50" max="0" step="1" value="-14"><b id="volv" style="width:58px;text-align:right;color:var(--tx)">-14 dB</b></div>
@@ -205,7 +207,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
       <h2>What is this screen for?</h2>
       <p class="muted" style="margin:0">• <b>Headphones 3D:</b> You hear the layout binaurally (HRTF) on headphones. For demos, sales and training.<br>
       • <b>Stereo amp:</b> Phone → cable/Bluetooth/AirPlay → amplifier. Left and right channels are tested separately.<br>
-      • <b>Multichannel:</b> If the browser or OS offers 6–8 channel output (computer + HDMI, USB audio interface), channels are sent separately. Atmos height channels need Dolby encoding.</p>
+      • <b>Multichannel:</b> If the device offers 6–8 channel output, each speaker gets its own channel: iPhone/iPad → HDMI adapter → AV receiver, or computer → HDMI / multichannel USB audio interface. For the height channels use the Atmos-compatible tests in the Apple TV app.</p>
     </div>
   </div>
   </div>
@@ -396,7 +398,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Make this device the player (TV / computer)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.11a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.11b</div>
     <p class="muted">Comparison: after changing speaker/sub position, phase/distance or calibration, measure again with the same name or load the old file. They overlay on the graph; the “Difference” tab plots the difference between two measurements. Measurements are stored on this device; use ⬇ to download them as files and import them into REW.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -526,7 +528,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.11a';
+const APPVER='2026.12.11b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -652,11 +654,17 @@ function configureOut(){
   updateModeMsg();renderDiagram();
 }
 function updateModeMsg(){
-  const max=ctx?ctx.destination.maxChannelCount:null;let t='';
-  if(mode==='hp')t='Put on headphones. Speakers are placed virtually in 3D using HRTF.';
-  else if(mode==='st')t='Connect the phone to your amplifier (cable/Bluetooth/AirPlay). Speakers on the left go to the left channel, those on the right to the right channel.';
-  else t=ctx?(mcN>2?`✓ This device offers ${max} output channels. ${mcN} channels in use (L R C LFE + ${mcN===8?'RL RR SL SR':'SL SR'}). Dashed speakers are not available on this output.`:`✗ This output offers only ${max} channels. Multichannel needs a computer + HDMI or a multichannel USB audio interface. Routing to stereo for now.`):'The number of output channels is detected when a sound plays.';
-  $('#modeMsg').textContent=t;
+  const max=ctx?ctx.destination.maxChannelCount:null;let t='',warn=false,sum='';
+  const ios=!!window.OALNative||/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(mode==='hp'){sum=L('Kulaklık takın; hoparlörler sanal 3D konumlanır. Ayrıntı ›','Put on headphones; speakers are placed in virtual 3D. More ›');t=L('Kulaklık takın (kablolu veya Bluetooth). Hoparlörler HRTF ile sanal olarak 3D konumlanır: ses önden, arkadan, yandan ve tavandan geliyormuş gibi duyulur. Satış, demo ve öğrenmek için.','Put on headphones (wired or Bluetooth). Speakers are placed virtually in 3D with HRTF: sound seems to come from the front, back, sides and ceiling. For demos and learning.')}
+  else if(mode==='st'){sum=L('Telefonu amfiye bağlayın; sol ve sağ ayrı test edilir. Ayrıntı ›','Connect the phone to the amp; left and right are tested separately. More ›');t=L('Telefonu amfiye bağlayın (kablo, Bluetooth veya AirPlay). Sol taraftaki hoparlörler sol, sağdakiler sağ kanala gider; LFE iki kanala birden. Ölçüm için kablo daha doğrudur (Bluetooth gecikme ekler).','Connect the phone to the amplifier (cable, Bluetooth or AirPlay). Left-side speakers go to the left channel, right-side to the right; LFE to both. A cable is best for measuring (Bluetooth adds delay).')}
+  else if(ctx&&mcN>2){sum=L(`✓ ${mcN} kanal çıkış etkin. Ayrıntı ›`,`✓ ${mcN}-channel output active. More ›`);t=L(`✓ Bu çıkış ${max} kanal sunuyor; ${mcN} channels in use (L R C LFE + ${mcN===8?'RL RR SL SR':'SL SR'}). Her hoparlöre ayrı sinyal gider. Kesik çizgili hoparlörler bu çıkışta yok; tavan kanalları için Apple TV uygulamasındaki Atmos uyumlu testleri kullanın.`,`✓ This output offers ${max} channels; ${mcN} are used (L R C LFE + ${mcN===8?'RL RR SL SR':'SL SR'}). Each speaker gets its own signal. Dashed speakers aren't on this output; for the height channels use the Atmos-compatible tests in the Apple TV app.`)}
+  else if(ios){warn=true;sum=L('Çok kanal için iPhone → HDMI adaptörü → AV alıcı. Nasıl bağlanır? ›','For multichannel: iPhone → HDMI adapter → AV receiver. How to connect ›');t=L('Çok kanal için iPhone/iPad’i şöyle bağlayın: USB-C (veya Lightning) → HDMI adaptörü (ör. Apple Digital AV) → HDMI kablosu → AV alıcının/amfinin HDMI girişi. Amfide bu HDMI girişini seçin; telefon 5.1/7.1 kanal gönderir. Bağladıktan sonra “Çok kanal”a yeniden dokunun. Bluetooth ve AirPlay yalnızca 2 kanal taşır. Şimdilik stereo çalıyor.','For multichannel, connect the iPhone/iPad like this: USB-C (or Lightning) → HDMI adapter (e.g. Apple Digital AV) → HDMI cable → the AV receiver’s HDMI input. Select that HDMI input on the receiver; the phone then sends 5.1/7.1 channels. After connecting, tap “Multichannel” again. Bluetooth and AirPlay carry only 2 channels. Playing in stereo for now.')}
+  else if(ctx){warn=true;sum=L(`Bu çıkış yalnızca ${max} kanal veriyor. Nasıl bağlanır? ›`,`This output has only ${max} channels. How to connect ›`);t=L(`Bu çıkış yalnızca ${max} kanal sunuyor. Çok kanal için bilgisayarı HDMI ile AV alıcıya bağlayın (ya da çok kanallı USB ses kartı kullanın) ve işletim sisteminin ses ayarında 5.1/7.1 seçin; sonra “Çok kanal”a yeniden dokunun. Şimdilik stereo çalıyor.`,`This output offers only ${max} channels. For multichannel, connect the computer to the AV receiver over HDMI (or use a multichannel USB audio interface) and choose 5.1/7.1 in the system sound settings; then tap “Multichannel” again. Playing in stereo for now.`)}
+  else t=L('Bir sesi çalınca çıkıştaki kanal sayısı algılanır.','The number of output channels is detected when you play a sound.');
+  const el=$('#modeMsg');el.style.color=warn?'var(--warn)':'';
+  if(sum){el.innerHTML='<details><summary style="cursor:pointer;list-style:none"></summary><div style="margin-top:4px"></div></details>';el.querySelector('summary').textContent=sum;el.querySelector('div').textContent=t}
+  else el.textContent=t;
 }
 function makeBuffers(){
   const sr=ctx.sampleRate,n=sr*8;
