@@ -148,7 +148,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.10a</span>
+    <span class="badge">PREVIEW · v2026.12.11a</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -396,7 +396,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Make this device the player (TV / computer)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.10a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.11a</div>
     <p class="muted">Comparison: after changing speaker/sub position, phase/distance or calibration, measure again with the same name or load the old file. They overlay on the graph; the “Difference” tab plots the difference between two measurements. Measurements are stored on this device; use ⬇ to download them as files and import them into REW.</p>
   </div>
   <div class="card" data-modes="phone umik live">
@@ -526,7 +526,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.10a';
+const APPVER='2026.12.11a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -570,7 +570,9 @@ document.addEventListener('click',e=>{if(isPro())return;const t=e.target.closest
   if(!t||t.closest(FREE_SEL))return;e.preventDefault();e.stopImmediatePropagation();showPaywall()},true);
 
 /* ---------------- tabs ---------------- */
-$$('#tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.t!=='t-meas'&&mic&&!xoOn)stopMic();$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));window.scrollTo(0,0);if(b.dataset.t==='t-place')arResize();if(b.dataset.t==='t-meas'){rtaResize();drawMs()}});
+/* Başka sekmeye geçince o an çalan bütün sesler susar */
+function silenceAll(){for(const f of [stopObj,stopSeq,stopAll,genStop])try{f()}catch(e){}try{cutRep=false;clearTimeout(cutT);lfeStop()}catch(e){}}
+$$('#tabs button').forEach(b=>b.onclick=()=>{const prev=$('#tabs button.on');if(prev!==b)silenceAll();if(b.dataset.t!=='t-meas'&&mic&&!xoOn)stopMic();$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('main section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));window.scrollTo(0,0);if(b.dataset.t==='t-place')arResize();if(b.dataset.t==='t-meas'){rtaResize();drawMs()}});
 function segBind(id,attr,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset[attr],b)});}
 
 /* ---------------- speaker model ---------------- */
