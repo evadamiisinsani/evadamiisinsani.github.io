@@ -157,7 +157,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.13b</span>
+    <span class="badge">ÖNİZLEME · v2026.12.13c</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -419,7 +419,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.13b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.13c</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -618,7 +618,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.13b';
+const APPVER='2026.12.13c';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2093,7 +2093,10 @@ window.oalCreditsPriceChanged=()=>{const b=$('#ostBuy');if(b)b.outerHTML=ostBuyB
 const ostCredDone=new Set();
 window.oalCredits=async(jws,id)=>{if(ostCredDone.has(id))return;const st=$('#ostBuySt')||$('#ostStat');
   try{if(!OST.sess)await ostAppSession();
-    const r=await fetch(`${OST.API}/app/credits`,{method:'POST',headers:{'content-type':'application/json','x-rew-session':OST.sess},body:JSON.stringify({jws,signedTransaction:jws,transactionId:id,productId:'com.objectiveaudio.lab.roon10'})});
+    /* V1.7.4: endpoints.appstorePurchase (eski adı app/credits); oturum yoksa yanıttaki token saklanır */
+    const ep=(OST.cfg&&OST.cfg.endpoints&&OST.cfg.endpoints.appstorePurchase)||'/api/public/rew/app/credits',url=ep.startsWith('http')?ep:OST.B+ep,h={'content-type':'application/json'};if(OST.sess)h['x-rew-session']=OST.sess;
+    const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify({platform:(window.OALNative&&OALNative.platform)||'ios',signedTransaction:jws,jws,transactionId:id,productId:'com.objectiveaudio.lab.roon10'})});
+    if(r.ok){try{const j=await r.clone().json();if(j&&j.token&&!OST.sess)ostSetSess(j.token)}catch(e){}}
     if(r.ok||r.status===409){ostCredDone.add(id);OALNative.post({cmd:'finishTx',id});if(st)st.innerHTML=`<span style="color:#4ade80">✓ ${ostT('10 analiz hakkı eklendi.','10 analyses added.')}</span>`;setTimeout(ostMe,600);return}
     throw new Error('credits '+r.status)}
   catch(e){if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('Satın alma tamam; hak birazdan hesabınıza işlenecek (bağlantı kurulunca otomatik).','Purchase complete; the analyses will be added automatically once the connection is back.')}</span>`}};
@@ -2303,7 +2306,7 @@ function capFinish(r,how,layout){const st=$('#capStat'),sr=ctx.sampleRate,sig=CA
   if(!OST.mdat){OST.src='cap';const rb=document.querySelector('input[name=ostSrc][value=cap]');if(rb)rb.checked=true}}
 function capSrc(){const s=store.get('capSrc','cable');return['cable','computer','wireless','usb'].includes(s)?s:'cable'}
 /* "Telefonla ölç": sesi hangi cihaz çalacak? Her seçenek için kısa tarif; dosya bağlantısı altın renkli düğme */
-function capHelp(){const el=$('#srcHow');if(!el)return;const src=capSrc(),layout=capLayout(),url=`${OST.API}/signal/${layout}.wav`,mc=mode==='mc';
+function capHelp(){const el=$('#srcHow');if(!el)return;const src=capSrc(),layout=capLayout(),url=capSigUrl(layout),mc=mode==='mc';
   const dl=`<div class="row" style="margin-top:6px"><a class="btn sm gold" href="${url}" target="_blank" rel="noopener" download>⬇ ${ostT('Ölçüm dosyasını indir','Download the measurement file')} (${layout}.wav)</a><button class="btn sm" id="capShare" type="button">↗ ${ostT('Bağlantıyı paylaş','Share link')}</button></div>`;
   const rec=ostT('Önce bu telefonda “Kaydı başlat”a basın, sonra 30 saniye içinde dosyayı çalın. Dosya 5 saniyelik hazırlıkla (3 kısa, 1 uzun bip) başlar. Bitince “■ Durdur”a basın.','First press “Start recording” on this phone, then play the file within 30 seconds. It starts with a 5-second count-in (3 short beeps, 1 long). When it ends, press “■ Stop”.');
   const siteMc=`<p>${ostT('Çok kanallı ölçüm dosyası (Dolby TrueHD ya da çok kanallı WAV) ve kaydı sitemizdeki telefonla ölçüm sayfasında; aynı hesap ve haklar geçerli.','The multichannel measurement file (Dolby TrueHD or multichannel WAV) and recording are on our site’s phone measurement page; the same account and analyses apply.')}</p><a class="btn sm gold" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">${ostT('Çok kanallı dosya ve kayıt sayfası','Multichannel file and recording page')} ↗</a>`;
@@ -2358,8 +2361,9 @@ async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'
    Kayıt hem bu uygulamada çözülür (sol/sağ darbe tepkisi → grafik, REW dosyası) hem de olduğu gibi siteye gönderilebilir (rapor, Stereo EQ). ===== */
 const CAP={sig:{},last:null,rec:null,play:null};
 function capLayout(){const s=$('#capLayout');return s&&s.value==='2.1'?'2.1':'stereo'}
+function capSigUrl(layout){const s=OST.cfg&&OST.cfg.signals&&OST.cfg.signals[layout];if(s){const u=typeof s==='string'?s:(s.wav||s.url||'');if(u)return u.startsWith('http')?u:OST.B+u}return `${OST.API}/signal/${encodeURIComponent(layout)}.wav`}
 async function capSignal(layout){layout=layout||'stereo';if(CAP.sig[layout])return CAP.sig[layout];
-  const url=`${OST.API}/signal/${encodeURIComponent(layout)}.wav`;const r=await fetch(url);if(!r.ok)throw new Error(L('Ölçüm sinyali indirilemedi','Could not download the measurement signal')+' ('+r.status+')');
+  const url=capSigUrl(layout);const r=await fetch(url);if(!r.ok)throw new Error(L('Ölçüm sinyali indirilemedi','Could not download the measurement signal')+' ('+r.status+')');
   const ab=await r.arrayBuffer();ensureCtx();const buf=await ctx.decodeAudioData(ab.slice(0));
   return CAP.sig[layout]={layout,url,buf,info:capSegments(buf)}}
 /* sinyalin içindeki taramaları bul: 3 sn'den uzun ses bölgeleri, hangi kanalda çaldıklarıyla */
