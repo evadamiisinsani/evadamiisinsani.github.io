@@ -144,20 +144,21 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 .ovl h2{margin:0 0 6px;font-size:20px}.ovl .x{position:absolute;top:10px;right:10px;border:0;background:none;color:var(--mut);font-size:20px}
 .ovl ul{padding-left:18px;margin:8px 0;line-height:1.6}.ovl .big{width:100%;padding:13px;font-size:16px;font-weight:800;border-radius:12px;border:0;margin-top:8px}
 .langbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:17px;font-weight:700}
+label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .muted{color:rgba(15,23,42,.75)}.flow{margin:6px 0 0;padding-left:20px;line-height:1.6}.flow li{margin:2px 0}#useCard .btn{text-align:left;line-height:1.3;padding:10px 12px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.11c</span>
+    <span class="badge">ÖNİZLEME · v2026.12.13a</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
     <div class="seg" id="modeSeg" style="flex:1">
-      <button data-m="hp" class="on">🎧 Kulaklık 3D<small>Kulaklıkla sanal 3D</small></button>
-      <button data-m="st">🔈 Stereo amfi<small>Amfiye sol / sağ</small></button>
+      <button data-m="st" class="on">🔈 Stereo<small>Amfiye sol / sağ</small></button>
       <button data-m="mc">🔊 Çok kanal<small>HDMI ile her kanala</small></button>
+      <button data-m="hp">🎧 Kulaklık 3D<small>Kulaklıkla sanal 3D</small></button>
     </div>
   </div>
   <div class="vol">🔉 <input id="vol" type="range" min="-50" max="0" step="1" value="-14"><b id="volv" style="width:58px;text-align:right;color:var(--tx)">-14 dB</b></div>
@@ -272,86 +273,94 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <!-- ============ ÖLÇÜM ============ -->
 <section id="t-meas">
-  <div class="card" id="modeCard">
-    <h2>Ne yapmak istiyorsunuz?</h2>
+  <div class="card" data-am="hp">
+    <h2>🎧 Kulaklık modu</h2>
+    <p class="muted" style="margin:0">Kulaklıkta oda ölçümü ve kalibrasyon yapılmaz. Hoparlörlerinizi ölçmek ve düzeltmek için üstten Stereo ya da Çok kanal seçeneğine dokunun. Canlı SPL, RTA ve telefon profili sayfanın en altında.</p>
+  </div>
+  <div class="card" data-am="st mc" id="flowCard">
+    <h2>Önce ölçün, sonra kalibre edin</h2>
+    <ol class="flow">
+      <li><b>Ölçüm al</b> — telefonla ya da TV / bilgisayar çalarken telefonla.</li>
+      <li><b>Ölçümü kullan</b> — REW dosyası olarak indirin ya da analiz raporu alın.</li>
+      <li><b>Kalibrasyon</b> — <span data-am="st">Stereo EQ: Roon, Eversolo ve REW dosyaları.</span><span data-am="mc">Objective Tune: Audyssey (.ady) dosyaları.</span></li>
+    </ol>
+  </div>
+
+  <!-- ① ÖLÇÜM AL -->
+  <div class="card" id="modeCard" data-am="st mc">
+    <h2>① Ölçüm al</h2>
     <div class="mgrid" id="mmGrid">
-      <button data-mm="roon"><b>🎚️ Stereo EQ → Roon</b><span>Telefonla ölç, düzeltmeyi Roon'a gönder</span></button>
-      <button data-mm="phone"><b>📱 Sadece telefonla ölç</b><span>Ses de ölçüm de telefonda</span></button>
-      <button data-mm="umik"><b>🎙️ UMIK mikrofonla ölç</b><span>En doğru sonuç</span></button>
-      <button data-mm="tv"><b>📺 TV / bilgisayar çalar, telefon ölçer</b><span>Çok kanallı sistemler</span></button>
-      <button data-mm="live"><b>📊 Canlı SPL / RTA</b><span>Anlık seviye ve frekans</span></button>
-      <button data-mm="profile"><b>🔗 Telefon profili çıkar</b><span>UMIK ile telefonu kalibre et</span></button>
+      <button data-mm="phone"><b>📱 Telefonla ölç</b><span>Sesi de telefon çalar</span></button>
+      <button data-mm="tv"><b>📺 TV / bilgisayar çalar, telefon ölçer</b><span>Apple TV, Android TV ya da bilgisayar</span></button>
     </div>
     <div id="mmHow"></div>
-    <details class="info" style="margin-top:10px"><summary>🗺️ Hangi yol bana uygun? <span class="muted">(şema)</span></summary><div id="scenSvg"></div></details>
-  </div>
-  <div class="card" id="eqCard" data-modes="roon">
-    <h2>Stereo EQ → Roon</h2>
-    <p class="muted" style="margin:0" data-i18n="ost.intro">Objective Stereo Tune: Roon'da ölçüm sinyalini çalarsınız, telefon dinleme koltuğunda kaydeder, site Roon Convolution dosyalarını ve elle girilecek EQ değerlerini üretir.</p>
-    <div style="margin-top:8px"><label class="f" data-i18n="ost.mic">Mikrofon</label><select id="ostMic"><option value="phone" data-i18n="ost.micPhone">Telefonun kendi mikrofonu</option><option value="usb" data-i18n="ost.micUsb">USB ölçüm mikrofonu (UMIK, kalibrasyon dosyasıyla)</option></select></div>
-    <div id="ostBody" style="margin-top:8px"><p class="muted">…</p></div>
-  </div>
-  <div class="card" data-modes="phone umik live">
-    <h2>Canlı SPL metre</h2>
-    <div id="micMsg"></div>
-    <div class="row" style="justify-content:space-between">
-      <div class="seg" id="wSeg"><button data-w="A">dBA</button><button data-w="C" class="on">dBC</button><button data-w="Z">dBZ</button></div>
-      <div class="seg" id="tSeg"><button data-t="F" class="on">Hızlı</button><button data-t="S">Yavaş</button></div>
+    <details class="info" data-mm-show="phone" style="margin-top:8px"><summary>⚠️ Ölçmeden önce okuyun</summary><div class="infobody">
+      <ul>
+        <li data-am="st"><b>Bağlantı:</b> telefonu amfiye kabloyla (kulaklık çıkışı ya da USB-C / Lightning – 3,5 mm adaptörü → amfinin AUX / line girişi; <b>3 kutuplu</b> kablo), AirPlay ya da Bluetooth ile bağlayın. AirPlay kayıpsızdır. Bluetooth da olur; gecikmesi ölçümde otomatik düzeltilir, ama bazı Android telefonlar mikrofon açıkken Bluetooth'u görüşme moduna alır ve tizler kaybolur.</li>
+        <li data-am="mc"><b>Bağlantı:</b> çok kanal için telefon HDMI ile AV alıcıya bağlanmalı (USB-C / Lightning → HDMI adaptörü). Bluetooth ve AirPlay yalnız 2 kanal taşır.</li>
+        <li><b>Amfi:</b> Direct / Pure Direct; oda düzeltmesi (Audyssey, Dirac, Roon DSP vb.), sanal surround ve ses iyileştirmeleri kapalı olsun. Yoksa düzeltilmiş sesi ölçersiniz.</li>
+        <li><b>Telefon:</b> ana dinleme koltuğunda, kulak hizasında, sabit (tripod ya da sehpa); ekran yukarı, alt kenarı (ana mikrofon) hoparlörlerin ortasına baksın. Kılıfı çıkarın, ölçüm sırasında dokunmayın.</li>
+        <li><b>Oda:</b> konuşma, klima, fan sesi olmasın.</li>
+        <li><b>Seviye:</b> normal dinleme seviyesi (koltukta pembe gürültüyle yaklaşık 75–80 dB). Seviye göstergesi yeşilde kalmalı; kırmızıysa sesi kısın.</li>
+      </ul></div></details>
+    <div class="micbox" style="margin-top:10px">
+      <label class="f">Mikrofon</label>
+      <select id="micSel"><option value="">Telefonun kendi mikrofonu</option></select>
+      <p class="muted" style="margin:4px 0 0;font-size:12px">USB ölçüm mikrofonu (UMIK-1 / UMIK-2) iPhone 15 ve sonrasına USB-C ile, Android'e OTG ile takılır. Listede görünmüyorsa bir kez “Ölçümü başlat”a basın; izin verince listelenir.</p>
+      <div id="calBox" class="note" style="margin-top:8px">
+        <b>🎯 USB mikrofon kullanıyorsanız kalibrasyon dosyasını yükleyin.</b>
+        <p class="muted" style="margin:4px 0 6px;font-size:12px">Her UMIK'in seri numarasına özel bir düzeltme dosyası (.txt) vardır; miniDSP sitesinden indirilir. Bu dosya olmadan bas ve tizde birkaç dB hata olur, Stereo EQ'da “Tüm aralık” seçeneği de açılmaz.</p>
+        <div class="row"><button class="btn sm" id="umikPick" type="button">📄 Kalibrasyon dosyası seç (.txt)</button><button class="btn sm" id="umikClear" type="button" hidden>Kaldır</button></div>
+        <input type="file" id="umikFile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+        <div id="umikInfo" class="muted" style="margin-top:6px;font-size:12px"></div>
+        <input type="checkbox" id="umikOn" hidden>
+      </div>
+      <label class="row muted" style="margin-top:8px;font-size:13px;align-items:flex-start;gap:8px"><input type="checkbox" id="pfApply"><span>Telefon mikrofonu kullanılırken telefon modeli profilini uygula (profil en alttaki bölümde çıkarılır ya da içe alınır)</span></label>
     </div>
-    <div class="big" id="splBig" style="margin-top:14px">--<small>dB</small></div>
-    <div class="stats"><div><b id="splMax">--</b><span>Maks</span></div><div><b id="splLeq">--</b><span>Leq</span></div><div><b id="domF">--</b><span>Baskın frekans</span></div></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn pri" id="micBtn">🎙 Mikrofonu başlat</button>
-      <button class="btn" id="splReset">Sıfırla</button>
-    </div>
-    <details style="margin-top:10px"><summary class="muted">Kalibrasyon</summary>
-      <div class="row" style="margin-top:6px"><span class="muted">Ofset</span><input type="range" id="calOff" min="60" max="140" step="0.5" value="104" style="flex:1"><b id="calV" style="width:60px;text-align:right">104</b></div>
-      <div class="row" style="margin-top:6px"><input type="number" id="refDb" placeholder="Gerçek ölçer değeri (dB)" style="flex:1"><button class="btn sm" id="calBtn">Eşitle</button></div>
-      <p class="muted">Seviye ofseti: bilinen bir ölçerle (UMIK + REW, el SPL ölçeri) aynı anda okuyup değeri yazın ve "Eşitle"ye basın. Ofset bu cihazda saklanır.</p>
-    </details>
-  </div>
-  <div class="card" data-modes="phone umik tv profile">
-    <h2 id="micCardH">Mikrofon ve eşleştirme <span class="badge pro">PRO</span></h2>
-    <div data-modes="umik tv profile"><label class="f">Mikrofon</label>
-    <select id="micSel"><option value="">Varsayılan (telefon mikrofonu)</option></select>
-    <p class="muted" style="margin:4px 0 0">UMIK-1/UMIK-2 iPhone 15 ve sonrasına USB-C ile, Android'e OTG ile takılabilir. Listede görünmüyorsa mikrofonu bir kez başlatın.</p></div>
-    <details style="margin-top:8px" data-modes="umik tv profile"><summary style="cursor:pointer">📄 UMIK kalibrasyon dosyası <span class="muted">— yalnızca UMIK kullanıyorsanız</span> <span id="umikInfo" class="muted"></span></summary>
-      <p class="muted" style="margin:6px 0">Her UMIK'in seri numarasına özel bir düzeltme dosyası vardır (miniDSP sitesinden indirilir). Eşleştirmede UMIK referans alındığı için bu dosya yüklenirse hem UMIK ölçümleri hem de telefon profili daha doğru çıkar (fark genelde ±1 dB, 10 kHz üstünde birkaç dB). UMIK'iniz yoksa bu adımı atlayın; paylaşılan profil kodunu kullananların da yüklemesine gerek yok.</p>
-      <label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">Dosya seç (.txt)<input type="file" id="umikFile" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0"></label>
-      <p class="muted" style="margin:6px 0 0">Listeden harici bir mikrofon (UMIK) seçildiğinde otomatik uygulanır.</p><input type="checkbox" id="umikOn" hidden>
-    </details>
-    <div data-modes="profile"><h3>Telefonu UMIK ile eşleştir</h3>
-    <ol class="muted" style="padding-left:18px;margin:0 0 8px;line-height:1.55">
-      <li>Telefonu ve UMIK'i dinleme noktasında, yan yana ve aynı yöne bakacak şekilde sabitleyin (kılıfı çıkarın).</li>
-      <li>Pembe gürültüyü başlatın; seviye 70–80 dB civarında olsun ve ölçüm boyunca değişmesin.</li>
-      <li>Listeden UMIK'i seçip <b>1</b>'e, sonra "Varsayılan (telefon mikrofonu)"nu seçip <b>2</b>'ye basın.</li>
-    </ol>
-    <input type="text" id="pfModel" placeholder="Cihaz modeli (örn. iPhone 17 Pro Max)">
-    <div class="row" style="margin-top:8px"><button class="btn" id="pfPink">▶ Pembe gürültü</button><button class="btn pri" id="pfRef">1 · UMIK'i ölç</button><button class="btn pri" id="pfPhone">2 · Telefonu ölç</button></div>
-    <div class="res" id="pfRes">Henüz profil yok.</div>
-    <canvas id="pfCv" height="120" style="margin-top:8px"></canvas></div>
-    <p class="muted" data-modes="phone" style="margin:0 0 6px">Aynı model telefon için UMIK ile çıkarılmış bir profil kodunuz varsa buraya yapıştırıp içe alın; telefon mikrofonunun ölçümleri çok daha doğru olur.</p>
-    <label class="row muted" style="margin-top:6px"><input type="checkbox" id="pfApply"> Telefon mikrofonu kullanılırken bu profili uygula</label>
-    <div class="row" style="margin-top:8px"><button class="btn sm" id="pfCopy">Profil kodunu kopyala</button><input type="text" id="pfPaste" placeholder="Profil kodunu yapıştırın" style="flex:1;min-width:140px"><button class="btn sm" id="pfImport">İçe al</button></div>
-    <p class="muted">Aynı model telefonu olan biri bu kodu içe alınca, kendisi eşleştirme yapmadan sizin ölçtüğünüz düzeltmeyi kullanır. Uygulama sürümünde bu profiller sunucuda modele göre otomatik dağıtılır.</p>
-  </div>
-  <div class="card" id="mCard" data-modes="phone umik tv roon">
-    <h2>Akustik ölçüm — REW tarzı <span class="badge pro">PRO</span></h2>
-    <p class="muted" style="margin-top:0">Seçili hoparlörden log sinüs taraması çalınır, mikrofonla kaydedilir ve darbe tepkisi çıkarılır. En doğru sonuç için UMIK + kalibrasyon dosyası kullanın (yukarıdaki “Mikrofon ve eşleştirme”). Mod: <b>Stereo amfi</b> veya <b>Çok kanal</b>.</p>
-    <div class="grid g3">
-      <div><label class="f">Hoparlör</label><select id="msCh"></select></div>
-      <div><label class="f">Tarama seviyesi</label><select id="msLvl"><option value="-24">-24 dBFS</option><option value="-18">-18 dBFS</option><option value="-12" selected>-12 dBFS</option><option value="-6">-6 dBFS</option></select></div>
-      <div><label class="f">Ölçüm adı</label><input type="text" id="msName" placeholder="örn. Sub önce"></div>
-    </div>
-    <div class="grid g3" style="margin-top:8px">
-      <div style="display:none"><label class="f">Sesi çalan cihaz</label><select id="msPlay"><option value="local">Bu cihaz</option><option value="remote">Eşli TV / bilgisayar</option></select></div>
-      <div><label class="f">Zaman referansı</label><select id="msRef"></select></div>
-      <div id="msPairBox" style="display:none;grid-column:span 2"><label class="f">Eşleştirme kodu (oynatıcı ekranındaki 6 hane)</label>
+
+    <!-- Stereo: sinyal dosyasıyla ölçüm -->
+    <div id="capBox" data-am="st" style="margin-top:12px">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <div style="min-width:150px"><label class="f">Sistem</label><select id="capLayout"><option value="stereo">Stereo (2.0)</option><option value="2.1">Stereo + subwoofer (2.1)</option></select></div>
+      </div>
+      <div data-mm-show="tv" style="margin-top:8px">
         <div id="tvBox" hidden style="margin-bottom:8px"><label class="f">Apple TV</label><div class="row" id="tvList"><span class="muted" id="tvHint">Aynı Wi-Fi ağındaki Objective Audio Lab Apple TV uygulaması aranıyor…</span></div></div>
-        <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Bağlan</button><span id="msPairSt" class="muted"></span></div></div>
+        <label class="f">Bilgisayar / Android TV: oynatıcı ekranındaki 6 haneli kod</label>
+        <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Bağlan</button><span id="msPairSt" class="muted"></span></div>
+        <p class="muted" id="msPairHelp" style="margin:6px 0 0;font-size:12px">Apple TV: TV'de Objective Audio Lab uygulamasını açın, telefon aynı Wi-Fi ağında olsun; listede görünür. Bilgisayar ya da tarayıcılı TV (Android TV): amfiye HDMI ile bağlı cihazda bu sayfayı açıp “📺 Bu cihazı oynatıcı yap”a basın, ekrandaki kodu girin.</p>
+        <div class="row" style="margin-top:6px"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="capGo">● Ölçümü başlat</button><button class="btn" id="capStop" disabled>■ Durdur</button><span id="capLvl" class="muted" style="font-size:12px"></span></div>
+      <canvas id="capMeter" height="14" style="width:100%;margin-top:6px;border-radius:6px;background:#0b1222"></canvas>
+      <div id="capStat" class="muted" style="margin-top:6px"></div>
+      <details class="info" data-mm-show="tv" style="margin-top:10px"><summary>📁 TV'niz yoksa: ölçüm dosyasını indirip başka bir cihazdan çalın</summary><div class="infobody" id="capFileHelp"></div></details>
     </div>
-    <p class="muted" id="msPairHelp" style="display:none;margin:6px 0 0;font-size:12px">Amfiye HDMI ile bağlı bilgisayarda (veya tarayıcılı TV'de) bu sayfayı açıp aşağıdaki <b>📺 Bu cihazı oynatıcı yap</b> düğmesine basın. Telefon kumanda ve mikrofon olur; ses oradan çalar. Kanallar arası gecikme, “Zaman referansı” kanalından çalınan kısa bir referans sesine göre ölçülür.</p>
-    <div id="msMicState" style="margin-top:10px"></div>
+    <!-- Çok kanal: dosyayla ölçüm sitede -->
+    <details class="info" data-am="mc" data-mm-show="tv" style="margin-top:10px"><summary>📁 TV'niz yoksa: ölçüm dosyasını indirip başka bir cihazdan çalın</summary><div class="infobody">
+      <p>Çok kanallı ölçüm dosyası (Dolby TrueHD ya da çok kanallı WAV) bilgisayardan, medya oynatıcıdan ya da USB bellekten AV alıcıya HDMI / dijital bağlantıyla çalınır. Kayıt ve rapor sitemizdeki telefonla ölçüm sayfasında yapılır; aynı hesap ve haklar geçerlidir.</p>
+      <a class="btn sm" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">Dosyalar ve kayıt sayfası ↗</a></div></details>
+  </div>
+
+  <!-- Ölçüm sonuçları + tek tek kanal ölçümü -->
+  <div class="card" id="mCard" data-am="st mc">
+    <h2>Ölçümler <span class="badge pro">PRO</span></h2>
+    <div id="msMicState"></div>
+    <details id="engBox" class="info" style="margin-top:8px"><summary><span data-am="st">Gelişmiş: kanalları tek tek ölç</span><span data-am="mc">Kanalları ölç: seviye, mesafe, faz</span></summary><div class="infobody">
+      <p class="muted" style="margin-top:0">Seçili hoparlörden log sinüs taraması çalınır, telefon kaydeder ve darbe tepkisi çıkarılır. “Tüm kanalları sırayla ölç” seviye, mesafe ve faz tablosunu verir.</p>
+      <div class="grid g3">
+        <div><label class="f">Hoparlör</label><select id="msCh"></select></div>
+        <div><label class="f">Tarama seviyesi</label><select id="msLvl"><option value="-24">-24 dBFS</option><option value="-18">-18 dBFS</option><option value="-12" selected>-12 dBFS</option><option value="-6">-6 dBFS</option></select></div>
+        <div><label class="f">Ölçüm adı</label><input type="text" id="msName" placeholder="örn. Sub önce"></div>
+      </div>
+      <div class="grid g3" style="margin-top:8px">
+        <div style="display:none"><label class="f">Sesi çalan cihaz</label><select id="msPlay"><option value="local">Bu cihaz</option><option value="remote">Eşli TV / bilgisayar</option></select></div>
+        <div><label class="f">Zaman referansı</label><select id="msRef"></select></div>
+        <div id="msPairBox" style="display:none;grid-column:span 2"><p class="muted" style="margin:18px 0 0;font-size:12px">Ses eşli TV / bilgisayardan çalar (yukarıdaki “TV / bilgisayar” bölümünden bağlanın).</p></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri" id="msGo">▶ Ölç</button><button class="btn" id="msAll">▶▶ Tüm kanalları sırayla ölç</button></div>
+    </div></details>
+    <span id="msStat" class="muted"></span>
+    <div id="msSum" style="margin-top:8px"></div>
     <details class="info" id="msInfo" style="margin-top:6px">
       <summary>ℹ️ Telefon mikrofonuyla neler doğru ölçülür? <span class="muted">(dokunun)</span></summary>
       <div class="infobody">
@@ -374,18 +383,16 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
           <li>Frekans tepkisi yaklaşık <b>30 Hz–12 kHz</b> arasında ±1–2 dB'ye iner (aynı modelin telefonları arasında küçük farklar kalır).</li>
           <li>Mutlak SPL de makul hale gelir: yaklaşık ±1–2 dB.</li>
           <li>25 Hz altı ve 15 kHz üstü yine sınırlıdır; kesin sonuç için UMIK gerekir.</li>
-          <li>Profil, yukarıdaki “Mikrofon ve eşleştirme” bölümünde UMIK ile bir kez çıkarılır ve aynı model telefonu olanlarla kodla paylaşılabilir.</li></ul></details>
+          <li>Profil, en alttaki “Telefon profili” bölümünde UMIK ile bir kez çıkarılır ve aynı model telefonu olanlarla kodla paylaşılabilir.</li></ul></details>
         <details><summary>🎯 UMIK (kalibrasyon dosyasıyla)</summary><ul>
           <li>Frekans tepkisi ve SPL için referans doğruluk: yaklaşık 20 Hz–20 kHz, ±1 dB.</li></ul></details>
         <details><summary>📌 Doğru ölçüm için</summary><ul>
           <li>Telefonu dinleme noktasında, kulak hizasında, <b>tavana bakacak şekilde</b> sehpaya ya da tripoda sabitleyin; bütün kanalları aynı noktada ölçün.</li>
           <li>Kılıfı çıkarın; ölçüm sırasında telefona dokunmayın ve konuşmayın.</li>
           <li>Amfinin oda düzeltmesi (Audyssey, Dirac vb.) açıksa düzeltilmiş sonucu ölçersiniz.</li>
-          <li>Web sürümü iPhone'un ses işlemesini tamamen kapatamaz; uygulama sürümü “ölçüm modu”nu kullanacaktır.</li></ul></details>
+          <li>Web sürümü iPhone'un ses işlemesini tamamen kapatamaz; uygulama sürümü “ölçüm modu”nu kullanır.</li></ul></details>
       </div>
     </details>
-    <div class="row" style="margin-top:10px"><button class="btn pri" id="msGo">▶ Ölç</button><button class="btn" id="msAll">▶▶ Tüm kanalları sırayla ölç</button><span id="msStat" class="muted"></span></div>
-    <div id="msSum" style="margin-top:8px"></div>
     <div class="seg" id="msView" style="margin-top:12px"><button data-v="fr" class="on">Frekans tepkisi</button><button data-v="diff">Fark</button><button data-v="ir">Darbe</button><button data-v="etc">ETC</button><button data-v="wf">Waterfall</button></div>
     <div class="row" style="margin-top:8px">
       <select id="msSm" style="width:auto"><option value="0">Yumuşatma yok</option><option value="48">1/48 oct</option><option value="24">1/24 oct</option><option value="12" selected>1/12 oct</option><option value="6">1/6 oct</option><option value="3">1/3 oct</option></select>
@@ -396,31 +403,99 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
     <div class="row" style="margin-top:8px"><button class="btn" id="msAnaBtn">🔍 Seçili ölçümü analiz et</button></div>
     <div id="msAna" class="res" style="display:none;margin-top:8px;line-height:1.5"></div>
     <div id="msList" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:8px" data-modes="tv"><button class="btn sm" id="playerOpen">📺 Bu cihazı oynatıcı yap (TV / bilgisayar)</button></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.11c</div>
-    <p class="muted">Karşılaştırma: hoparlör/sub yerini, faz/mesafe ayarını veya kalibrasyonu değiştirdikten sonra aynı adla tekrar ölçün ya da eski dosyayı yükleyin. Grafikte üst üste görünürler; “Fark” sekmesi iki ölçümün farkını çizer. Ölçümler bu cihazda saklanır; ⬇ ile dosya olarak indirip REW'e de aktarabilirsiniz.</p>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.13a</div>
   </div>
-  <div class="card" data-modes="phone umik live">
-    <h2>RTA — 1/3 oktav</h2>
-    <canvas id="rta" height="190"></canvas>
-    <div class="row" style="margin-top:8px"><button class="btn sm" id="rtaHold">Tepe tutma: açık</button><button class="btn sm" id="rtaClr">Temizle</button></div>
+
+  <!-- ② ÖLÇÜMÜ KULLAN -->
+  <div class="card" id="useCard" data-am="st mc">
+    <h2>② Ölçümü kullan</h2>
+    <p class="muted" style="margin-top:0" id="useSrc">Henüz ölçüm yok.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+      <button class="btn" id="useRew">⬇ REW için indir<br><span class="muted" style="font-size:11px">Darbe tepkisi (.wav) ve frekans tepkisi (.txt)</span></button>
+      <button class="btn" id="useReport">📊 Analiz raporu al<br><span class="muted" style="font-size:11px">REW analiz programımız: oda modları, yansımalar, RT60…</span></button>
+      <button class="btn pri" id="useEq" data-am="st">🎚️ Stereo EQ'ya gönder<br><span class="muted" style="font-size:11px">Roon, Eversolo ve REW için düzeltme</span></button>
+      <button class="btn" id="useRaw" data-am="st">💾 Ham kaydı indir (.wav)<br><span class="muted" style="font-size:11px">Telefonun kaydettiği ses, olduğu gibi</span></button>
+    </div>
+    <div id="useStat" style="margin-top:8px"></div>
+    <details class="info" style="margin-top:8px"><summary>REW'de nasıl açılır?</summary><div class="infobody"><ol>
+      <li>Zip'i açın. Her kanal için bir <b>_IR.wav</b> (darbe tepkisi) ve bir <b>_FR.txt</b> (frekans tepkisi) vardır.</li>
+      <li>REW: <b>File → Import → Import impulse response</b> ile .wav dosyasını açın. REW sizden bir şey sorarsa varsayılanları kabul edin. Darbe tepkisinden şelale, RT60, faz, ETC dahil her grafiği REW kendisi çıkarır.</li>
+      <li>Yalnız eğriyi görmek için: <b>File → Import → Import frequency response</b> ile .txt dosyasını açın.</li></ol></div></details>
   </div>
-  <div class="card" data-modes="phone umik roon">
+
+  <!-- ③ STEREO EQ -->
+  <div class="card" id="eqCard" data-am="st">
+    <h2>③ Stereo EQ — Roon · Eversolo · REW</h2>
+    <p class="muted" style="margin:0" data-i18n="ost.intro">Objective Stereo Tune: ölçümünüzden sol ve sağ hoparlör için oda düzeltmesi hazırlanır. Çıktılar: Roon Convolution (.zip), Eversolo filtreleri (48 kHz sol / sağ .wav), REW filtre dosyaları ve elle girilecek EQ değerleri.</p>
+    <div style="margin-top:8px;display:none"><label class="f" data-i18n="ost.mic">Mikrofon</label><select id="ostMic"><option value="phone" data-i18n="ost.micPhone">Telefonun kendi mikrofonu</option><option value="usb" data-i18n="ost.micUsb">USB ölçüm mikrofonu (UMIK, kalibrasyon dosyasıyla)</option></select></div>
+    <div id="ostBody" style="margin-top:8px"><p class="muted">…</p></div>
+  </div>
+
+  <!-- ③ OBJECTIVE TUNE -->
+  <div class="card" id="otCard" data-am="mc">
+    <h2>③ Objective Tune — Audyssey kalibrasyonu</h2>
+    <p class="muted" style="margin:0">Denon / Marantz amfinizin <b>Audyssey MultEQ Editor</b> uygulamasında kaydettiğiniz kalibrasyon dosyasını (.ady) yükleyin. Her hoparlöre uygun crossover seçilir, ana koltuğa göre düzeltilmiş dosyalar ve rapor hazırlanır; dosyaları MultEQ Editor ile amfiye geri yüklersiniz.</p>
+    <div id="otBody" style="margin-top:8px"><p class="muted">…</p></div>
+  </div>
+
+  <!-- Diğer araçlar -->
+  <div class="card" data-am="st">
     <h2>Stereo L/R analizi <span class="badge pro">PRO</span></h2>
-    <p class="muted" style="margin-top:0">Dinleme noktasına oturun, telefonu kulak hizasında tutun. Sol ve sağ hoparlörden sırayla kısa bir tarama sinyali çalınır. Uygulama <b>varış zamanı farkını (mesafe)</b>, <b>seviye farkını</b>, <b>göreli polariteyi</b> ve <b>oktav bantlarında tonal farkı</b> hesaplar. Stereo amfi modunda kullanın.</p>
+    <p class="muted" style="margin-top:0">Dinleme noktasına oturun, telefonu kulak hizasında tutun. Sol ve sağ hoparlörden sırayla kısa bir tarama sinyali çalınır. Uygulama <b>varış zamanı farkını (mesafe)</b>, <b>seviye farkını</b>, <b>göreli polariteyi</b> ve <b>oktav bantlarında tonal farkı</b> hesaplar.</p>
     <button class="btn pri" id="lrBtn">▶ Analizi başlat (3 tekrar)</button>
     <div class="res" id="lrRes" style="display:none"></div>
   </div>
-  <div class="card" data-modes="phone umik">
+  <div class="card" data-am="st mc">
     <h2>Subwoofer faz/mesafe hizalama <span class="badge pro">PRO</span></h2>
     <p class="muted" style="margin-top:0">Crossover frekansında ton çalın. AVR'deki subwoofer mesafesini/fazını adım adım değiştirin ve bu frekanstaki seviyenin <b>en yüksek</b> olduğu ayarı bırakın.</p>
     <div class="row"><select id="xoF" style="width:auto"><option>60</option><option selected>80</option><option>100</option><option>120</option></select><span class="muted">Hz</span>
       <button class="btn" id="xoPlay">▶ Ton çal</button><button class="btn sm" id="xoRst">Maks sıfırla</button></div>
     <div class="stats"><div><b id="xoNow">--</b><span>Şimdi (dB)</span></div><div><b id="xoMax">--</b><span>Maks (dB)</span></div><div><b id="xoDiff">--</b><span>Maks'a fark</span></div></div>
   </div>
+  <div class="card">
+    <h2>Canlı SPL metre</h2>
+    <div id="micMsg"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="seg" id="wSeg"><button data-w="A">dBA</button><button data-w="C" class="on">dBC</button><button data-w="Z">dBZ</button></div>
+      <div class="seg" id="tSeg"><button data-t="F" class="on">Hızlı</button><button data-t="S">Yavaş</button></div>
+    </div>
+    <div class="big" id="splBig" style="margin-top:14px">--<small>dB</small></div>
+    <div class="stats"><div><b id="splMax">--</b><span>Maks</span></div><div><b id="splLeq">--</b><span>Leq</span></div><div><b id="domF">--</b><span>Baskın frekans</span></div></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri" id="micBtn">🎙 Mikrofonu başlat</button>
+      <button class="btn" id="splReset">Sıfırla</button>
+    </div>
+    <details style="margin-top:10px"><summary class="muted">Kalibrasyon</summary>
+      <div class="row" style="margin-top:6px"><span class="muted">Ofset</span><input type="range" id="calOff" min="60" max="140" step="0.5" value="104" style="flex:1"><b id="calV" style="width:60px;text-align:right">104</b></div>
+      <div class="row" style="margin-top:6px"><input type="number" id="refDb" placeholder="Gerçek ölçer değeri (dB)" style="flex:1"><button class="btn sm" id="calBtn">Eşitle</button></div>
+      <p class="muted">Seviye ofseti: bilinen bir ölçerle (UMIK + REW, el SPL ölçeri) aynı anda okuyup değeri yazın ve "Eşitle"ye basın. Ofset bu cihazda saklanır.</p>
+    </details>
+  </div>
+  <div class="card">
+    <h2>RTA — 1/3 oktav</h2>
+    <canvas id="rta" height="190"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="rtaHold">Tepe tutma: açık</button><button class="btn sm" id="rtaClr">Temizle</button></div>
+  </div>
+  <div class="card">
+    <h2 id="micCardH">Telefon profili <span class="badge pro">PRO</span></h2>
+    <p class="muted" style="margin-top:0">Telefon mikrofonunun hatasını bir kez UMIK ile ölçüp çıkarırsınız; aynı model telefonu olanlar bu profili kodla kullanır.</p>
+    <details class="info"><summary>🔗 Telefonu UMIK ile eşleştir (profil çıkar)</summary><div class="infobody">
+    <ol class="muted" style="padding-left:18px;margin:0 0 8px;line-height:1.55">
+      <li>Telefonu ve UMIK'i dinleme noktasında, yan yana ve aynı yöne bakacak şekilde sabitleyin (kılıfı çıkarın). UMIK kalibrasyon dosyasını yukarıdaki “Ölçüm al” bölümünden yükleyin.</li>
+      <li>Pembe gürültüyü başlatın; seviye 70–80 dB civarında olsun ve ölçüm boyunca değişmesin.</li>
+      <li>Mikrofon listesinden UMIK'i seçip <b>1</b>'e, sonra “Telefonun kendi mikrofonu”nu seçip <b>2</b>'ye basın.</li>
+    </ol>
+    <input type="text" id="pfModel" placeholder="Cihaz modeli (örn. iPhone 17 Pro Max)">
+    <div class="row" style="margin-top:8px"><button class="btn" id="pfPink">▶ Pembe gürültü</button><button class="btn pri" id="pfRef">1 · UMIK'i ölç</button><button class="btn pri" id="pfPhone">2 · Telefonu ölç</button></div>
+    <div class="res" id="pfRes">Henüz profil yok.</div>
+    <canvas id="pfCv" height="120" style="margin-top:8px"></canvas></div></details>
+    <p class="muted" style="margin:8px 0 6px">Aynı model telefon için UMIK ile çıkarılmış bir profil kodunuz varsa buraya yapıştırıp içe alın; telefon mikrofonunun ölçümleri çok daha doğru olur.</p>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="pfCopy">Profil kodunu kopyala</button><input type="text" id="pfPaste" placeholder="Profil kodunu yapıştırın" style="flex:1;min-width:140px"><button class="btn sm" id="pfImport">İçe al</button></div>
+  </div>
 </section>
+
 
 <!-- ============ YERLEŞİM ============ -->
 <section id="t-place">
@@ -529,7 +604,7 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.12a';
+const APPVER='2026.12.13a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -623,7 +698,7 @@ let speakers=buildLayout(lay);
 
 /* ---------------- audio engine ---------------- */
 const AC=window.AudioContext||window.webkitAudioContext;
-let ctx=null,master,comp,outBus,merger=null,mcGain=null,mode='hp',mcN=2,bufs={};
+let ctx=null,master,comp,outBus,merger=null,mcGain=null,mode=(['st','mc','hp'].includes(store.get('mode','st'))?store.get('mode','st'):'st'),mcN=2,bufs={};
 let volDb=store.get('vol',-14);
 const dbg=d=>Math.pow(10,d/20);
 function setSession(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
@@ -775,7 +850,8 @@ function setLayout(L,fromPreset){lay=L;speakers=buildLayout(lay);$('#cBed').valu
 ['#cBed','#cSub','#cH'].forEach(id=>$(id).onchange=()=>setLayout({bed:+$('#cBed').value,sub:+$('#cSub').value,h:+$('#cH').value}));
 ['#pBed','#pSub','#pH'].forEach(id=>$(id).onchange=()=>setLayout({bed:+$('#pBed').value,sub:+$('#pSub').value,h:+$('#pH').value}));
 $('#fixAudio').onclick=()=>{rebuildAudio();$('#modeMsg').textContent='Ses motoru yeniden kuruldu. Bip sesi duymadıysanız: telefonun sessiz anahtarını kapatın, ses düğmesiyle sesi açın, Bluetooth/AirPlay bağlantısını kontrol edin.'};
-segBind('modeSeg','m',m=>{mode=m;stopSeq();stopAll();stopObj();if(ctx)configureOut();else{updateModeMsg();renderDiagram()}});
+segBind('modeSeg','m',m=>{mode=m;store.set('mode',m);stopSeq();stopAll();stopObj();try{capAbort()}catch(e){}if(ctx)configureOut();else{updateModeMsg();renderDiagram()}try{applyAM()}catch(e){}});
+$$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
 $('#vol').value=volDb;$('#volv').textContent=volDb+' dB';
 $('#vol').oninput=e=>{volDb=+e.target.value;$('#volv').textContent=volDb+' dB';store.set('vol',volDb);if(ctx){master.gain.setTargetAtTime(dbg(volDb),ctx.currentTime,.03);if(mcGain)mcGain.gain.setTargetAtTime(dbg(volDb),ctx.currentTime,.03)}};
 
@@ -1069,13 +1145,21 @@ let lastDb=0,lastT=0,freqData,timeData,xoMaxV=-1e9;
 /* ---- mikrofon seçimi, UMIK kalibrasyonu, telefon profili ---- */
 let corrBin=null,lastBands=null,capt=null,umikCal=store.get('umik',null),profile=store.get('profile',null),refBands=null;
 async function listMics(){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const cur=$('#micSel').value;
-  $('#micSel').innerHTML='<option value="">Varsayılan (telefon mikrofonu)</option>'+ds.filter(d=>d.deviceId&&d.deviceId!=='default').map(d=>`<option value="${d.deviceId}">${d.label||'Mikrofon'}</option>`).join('');$('#micSel').value=cur;
+  $('#micSel').innerHTML=`<option value="">${L('Telefonun kendi mikrofonu','The phone’s own microphone')}</option>`+ds.filter(d=>d.deviceId&&d.deviceId!=='default').map(d=>`<option value="${d.deviceId}">${d.label||'Mikrofon'}</option>`).join('');$('#micSel').value=cur;
   $('#umikOn').checked=!!(umikCal&&$('#micSel').value)}catch(e){}}
 $('#micSel').onchange=async()=>{$('#umikOn').checked=!!(umikCal&&$('#micSel').value);buildCorr();if(mic){stopMic();await startMic()}};
 function parseCal(txt){const f=[],g=[];let sens=null;txt.split(/\r?\n/).forEach(l=>{const m=l.match(/Sens\s*Factor\s*=\s*(-?[\d.]+)/i);if(m){sens=parseFloat(m[1]);return}
   const n=l.trim().replace(/"/g,'').split(/[\s,;]+/).map(Number);if(n.length>=2&&isFinite(n[0])&&isFinite(n[1])&&n[0]>0)(f.push(n[0]),g.push(n[1]))});return f.length>10?{f,g,sens}:null}
-$('#umikFile').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;const c=parseCal(await fl.text());if(!c){$('#umikInfo').textContent='Dosya okunamadı';return}umikCal=c;store.set('umik',c);$('#umikOn').checked=!!$('#micSel').value;showUmik();buildCorr()};
-function showUmik(){$('#umikInfo').textContent=umikCal?`✓ ${umikCal.f.length} nokta${umikCal.sens!=null?', Sens Factor '+umikCal.sens+' dB':''}`:''}
+/* Kalibrasyon dosyası: görünür düğme gizli dosya girişini açar (iOS'ta etiket içindeki saydam giriş bazen dokunuşu almıyordu) */
+$('#umikPick').onclick=()=>{const f=$('#umikFile');f.value='';f.click()};
+$('#umikClear').onclick=()=>{umikCal=null;store.set('umik',null);$('#umikOn').checked=false;showUmik();buildCorr();if(window.updMicState)updMicState()};
+$('#umikFile').onchange=async e=>{const fl=e.target.files&&e.target.files[0];const info=$('#umikInfo');if(!fl){info.textContent=L('Dosya seçilmedi.','No file selected.');return}
+  info.textContent=L('Okunuyor… ','Reading… ')+fl.name;let txt='';
+  try{txt=await fl.text()}catch(er){try{txt=new TextDecoder().decode(await fl.arrayBuffer())}catch(er2){}}
+  if(!txt&&window.FileReader)txt=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result||'');fr.onerror=()=>r('');fr.readAsText(fl)});
+  const c=parseCal(txt||'');if(!c){info.innerHTML=`<span style="color:var(--warn)">${L('Dosya okunamadı. miniDSP’nin UMIK kalibrasyon dosyasını (.txt, satırlarda “frekans  dB”) seçin.','Could not read the file. Pick the miniDSP UMIK calibration file (.txt, lines of “frequency  dB”).')} (${fl.name})</span>`;return}
+  c.name=fl.name;umikCal=c;store.set('umik',c);$('#umikOn').checked=!!$('#micSel').value;showUmik();buildCorr();if(window.updMicState)updMicState()};
+function showUmik(){const i=$('#umikInfo');if(i)i.innerHTML=umikCal?`<span style="color:#4ade80">✓ ${L('Yüklendi','Loaded')}</span>: ${umikCal.name?umikCal.name.replace(/[<>&]/g,'')+' · ':''}${umikCal.f.length} ${L('nokta','points')}${umikCal.sens!=null?', Sens Factor '+umikCal.sens+' dB':''}. ${L('USB mikrofon seçiliyken otomatik uygulanır.','Applied automatically while a USB microphone is selected.')}`:L('Yüklü kalibrasyon dosyası yok.','No calibration file loaded.');const c=$('#umikClear');if(c)c.hidden=!umikCal}
 $('#umikOn').onchange=buildCorr;$('#pfApply').onchange=()=>{store.set('pfApply',$('#pfApply').checked);buildCorr()};
 function interpLog(fs,gs,f){if(f<=fs[0])return gs[0];if(f>=fs[fs.length-1])return gs[gs.length-1];let lo=0,hi=fs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(fs[m]>f)hi=m;else lo=m}const t=Math.log(f/fs[lo])/Math.log(fs[hi]/fs[lo]);return gs[lo]+(gs[hi]-gs[lo])*t}
 function buildCorr(){if(!an){corrBin=null;return}const N=an.frequencyBinCount,sr=ctx.sampleRate;corrBin=new Float32Array(N).fill(1);
@@ -1285,7 +1369,7 @@ let peer=null,conn=null,pending={},pvConns=[];
 const loadJs=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&window.__ld&&window.__ld[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{(window.__ld=window.__ld||{})[src]=1;res()};s.onerror=()=>rej(new Error('Bağlantı kütüphanesi yüklenemedi (internet?)'));document.head.appendChild(s)});
 function remoteCall(msg,ms){return new Promise((res,rej)=>{const id=Math.random().toString(36).slice(2);msg.id=id;pending[id]=res;try{conn.send(msg)}catch(e){delete pending[id];return rej(new Error('Gönderilemedi: bağlantı koptu.'))}
   setTimeout(()=>{if(pending[id]){delete pending[id];rej(new Error('Oynatıcı yanıt vermedi.'))}},ms)})}
-function pairUi(){const r=$('#msPlay').value==='remote';$('#msPairBox').style.display=r?'block':'none';$('#msPairHelp').style.display=r?'block':'none'}
+function pairUi(){const r=$('#msPlay').value==='remote';$('#msPairBox').style.display=r?'block':'none'}
 $('#msPlay').onchange=pairUi;
 async function pairConnect(code){code=(code||'').replace(/\D/g,'');const ps=$('#msPairSt');if(code.length!==6){ps.textContent='6 haneli kodu girin.';return}
   ps.textContent='Bağlanıyor…';try{await loadJs(PEERJS)}catch(e){ps.textContent=e.message;return}
@@ -1329,6 +1413,12 @@ function pvPlay(m){ensureCtx();if(ctx.state!=='running')return{t:'err',msg:'Oyna
   if(!mk(m.spk,m.T,m.f1,m.f2,at)){vs.forEach(v=>v.stop(0));return{t:'err',msg:`${m.spk.id} oynatıcının çıkışında yok${m.spk.g==='height'?' (tavan kanalları Atmos uyumlu test dosyalarıyla ve TV uygulamasıyla gelecek)':''}.`}}
   setTimeout(()=>vs.forEach(v=>v.stop(.05)),(at+m.T-ctx.currentTime+.5)*1000);pvLog(`▶ ${m.ref?m.ref.id+' (referans) → ':''}${m.spk.id} taraması`);
   return{t:'ok',vol:volDb,sr,mode,mcN}}
+/* oynatıcı: sitenin ölçüm sinyalini çal (telefon kaydeder) */
+let pvSigSrc=null;
+async function pvSignal(m){try{ensureCtx();if(ctx.state!=='running')return{t:'err',msg:'Oynatıcıda ses kilitli: TV/bilgisayarda “Sesi etkinleştir”e basın.'};
+  if(mode==='hp')return{t:'err',msg:'Oynatıcı kulaklık modunda: oynatıcıda Stereo seçin.'};stopSeq();stopAll();lfeStop();genStop();stopObj();
+  const sig=await capSignal(m.layout||'stereo');try{pvSigSrc&&pvSigSrc.stop()}catch(e){}const s=new AudioBufferSourceNode(ctx,{buffer:sig.buf}),g=ctx.createGain();g.gain.value=dbg(volDb);s.connect(g);g.connect(outBus);s.start(ctx.currentTime+.2);pvSigSrc=s;
+  pvLog('▶ Ölçüm sinyali');return{t:'ok',dur:sig.buf.duration+.2}}catch(e){return{t:'err',msg:'Oynatıcı sinyali çalamadı: '+e.message}}}
 async function startPlayer(){window.OAL_PLAYER=true;$('#playerView').hidden=false;document.body.style.overflow='hidden';if(mode==='hp'){const mb=$('#modeSeg button[data-m="mc"]');mb&&mb.click()}$('#pvMode').value=mode==='st'?'st':'mc';pvStatus();
   if(peer&&peer.__player)return;try{await loadJs(PEERJS)}catch(e){$('#pvSt').textContent=e.message;return}
   const go=()=>{const code=String(Math.floor(100000+Math.random()*900000));try{peer&&peer.destroy()}catch(e){}peer=new Peer(pairId(code));peer.__player=true;
@@ -1336,7 +1426,7 @@ async function startPlayer(){window.OAL_PLAYER=true;$('#playerView').hidden=fals
       try{await loadJs(QRJS);const q=qrcode(0,'M');q.addData(u.toString());q.make();$('#pvQr').innerHTML=q.createSvgTag({cellSize:5,margin:2})}catch(e){$('#pvQr').textContent=''}pvLog('Hazır, telefon bekleniyor.')});
     peer.on('error',e=>{if(e.type==='unavailable-id')go();else pvLog('Hata: '+(e.type||e.message))});
     peer.on('connection',c=>{pvConns.push(c);c.on('open',()=>{pvLog('📱 Telefon bağlandı');pvHello(c);pvStatus()});
-      c.on('data',m=>{if(!m||!m.t)return;let r;try{r=m.t==='play'?pvPlay(m):m.t==='stop'?(stopAll(),{t:'ok'}):{t:'ok'}}catch(e){r={t:'err',msg:'Oynatıcı hatası: '+e.message}}r.id=m.id;try{c.send(r)}catch(e){}pvStatus()});
+      c.on('data',m=>{if(!m||!m.t)return;if(m.t==='signal'){pvSignal(m).then(r=>{r.id=m.id;try{c.send(r)}catch(e){}pvStatus()});return}let r;try{r=m.t==='play'?pvPlay(m):m.t==='stop'?(stopAll(),(()=>{try{pvSigSrc&&pvSigSrc.stop()}catch(e){}})(),{t:'ok'}):{t:'ok'}}catch(e){r={t:'err',msg:'Oynatıcı hatası: '+e.message}}r.id=m.id;try{c.send(r)}catch(e){}pvStatus()});
       c.on('close',()=>{pvLog('Telefon ayrıldı');pvStatus()})})};
   go()}
 $('#playerOpen').onclick=startPlayer;
@@ -1351,18 +1441,12 @@ $('#pvTest').onclick=()=>{const r=pvPlay({ref:null,spk:pickSpk(refSpeaker()),lvl
   else{const c=store.get('pairCode',null);if(c)$('#msPairCode').value=c}})();
 /* ---- EQ-DSP sekmesi: ana seçimler, yalnızca seçilen yolla ilgili ayarlar + kullanım animasyonu ---- */
 const MM={
-  roon:{t:'🎚️ Stereo EQ → Roon',s:'Telefonla ölç, düzeltmeyi Roon\'a gönder',
-    steps:['Ölçüm sinyalini (stereo.wav) Roon kitaplığınıza ekleyin; ölçümde Roon DSP kapalı olsun.','Telefonu dinleme koltuğunda, kulak hizasında sabitleyin.','Uygulamada “Kaydı başlat”a basın ve sinyali Roon\'dan çalın.','Hazırlanan Roon Convolution dosyasını (.zip) Roon\'a yükleyin ya da EQ değerlerini elle girin.']},
-  phone:{t:'📱 Sadece telefonla ölç',s:'Ses de ölçüm de telefonda',
-    steps:['Telefonu amfiye kabloyla, Bluetooth ya da AirPlay ile bağlayın.','Üstten “Stereo amfi” ya da “Çok kanal” seçin.','Telefonu dinleme noktasında, kulak hizasında, ekranı tavana bakacak şekilde sabitleyin.','“Ölç” ile tek kanalı, “Tüm kanalları sırayla ölç” ile hepsini ölçün.']},
-  umik:{t:'🎙️ UMIK mikrofonla ölç',s:'En doğru sonuç: kalibre ölçüm mikrofonu',
-    steps:['UMIK\'i telefona USB-C (iPhone 15 ve sonrası) ya da OTG (Android) ile takın.','Mikrofon listesinden UMIK\'i seçin ve kalibrasyon dosyasını bir kez yükleyin.','UMIK\'i dinleme noktasında, kulak hizasında, tavana bakacak şekilde sabitleyin.','Ölçümü başlatın; sonuçlar mutlak dB ve tüm frekanslarda güvenilirdir.']},
-  tv:{t:'📺 TV / bilgisayar çalar, telefon ölçer',s:'Çok kanallı sistemler için',
-    steps:['Amfiye HDMI ile bağlı bilgisayarda (yakında Apple TV uygulamasında) bu sayfayı açıp “📺 Bu cihazı oynatıcı yap”a basın.','Telefonla ekrandaki QR kodu okutun ya da 6 haneli kodu girin.','Telefon kumanda ve mikrofon olur; sesler TV/bilgisayardan amfiye çalar.','“Tüm kanalları sırayla ölç” ile seviye, mesafe ve faz tablosunu alın.']},
-  live:{t:'📊 Canlı SPL / RTA',s:'Anlık ses seviyesi ve frekans dağılımı',
-    steps:['“Mikrofonu başlat”a basın ve izin verin.','dBA (genel gürültü), dBC (film/müzik seviyesi) ya da dBZ seçin.','RTA grafiği hangi frekansların baskın olduğunu canlı gösterir.']},
-  profile:{t:'🔗 Telefon profili çıkar',s:'UMIK ile telefon mikrofonunu kalibre edin',
-    steps:['Telefonu ve UMIK\'i yan yana, aynı yöne bakacak şekilde sabitleyin.','Pembe gürültüyü başlatın (70–80 dB).','Önce UMIK\'i (1), sonra telefonu (2) ölçün; fark telefonunuzun profili olur.','Profil kodunu aynı model telefonu olanlarla paylaşın.']}
+  phone:{t:L('📱 Telefonla ölç','📱 Measure with the phone'),
+    st:[L('Telefonu amfiye kabloyla, AirPlay ya da Bluetooth ile bağlayın.','Connect the phone to the amplifier by cable, AirPlay or Bluetooth.'),L('Telefonu dinleme koltuğunda, kulak hizasında sabitleyin.','Fix the phone at the listening seat, at ear height.'),L('“Ölçümü başlat”a basın: telefon ölçüm sinyalini çalar ve aynı anda kaydeder (yaklaşık 35 saniye).','Press “Start measurement”: the phone plays the measurement signal and records it at the same time (about 35 seconds).'),L('Sol ve sağ hoparlörün ölçümü aşağıdaki listeye eklenir; sonra “② Ölçümü kullan”.','The left and right measurements are added to the list below; then “② Use the measurement”.')],
+    mc:[L('Telefonu AV alıcıya HDMI ile bağlayın (USB-C / Lightning → HDMI adaptörü).','Connect the phone to the AV receiver over HDMI (USB-C / Lightning → HDMI adapter).'),L('Telefonu dinleme koltuğunda, kulak hizasında sabitleyin.','Fix the phone at the listening seat, at ear height.'),L('Aşağıda “Kanalları ölç” bölümünü açıp “Tüm kanalları sırayla ölç”e basın.','Open “Measure channels” below and press “Measure all channels in turn”.'),L('Seviye, mesafe ve faz tablosu çıkar; ölçümleri REW için indirebilirsiniz.','You get a level, distance and phase table; you can download the measurements for REW.')]},
+  tv:{t:L('📺 TV / bilgisayar çalar, telefon ölçer','📺 TV / computer plays, the phone measures'),
+    st:[L('Apple TV’de Objective Audio Lab uygulamasını açın (telefonla aynı Wi-Fi). Bilgisayar ya da Android TV için “Bu cihazı oynatıcı yap”.','Open Objective Audio Lab on the Apple TV (same Wi-Fi as the phone). For a computer or Android TV use “Make this device the player”.'),L('Telefonu dinleme koltuğunda, kulak hizasında sabitleyin.','Fix the phone at the listening seat, at ear height.'),L('Listeden Apple TV’ye dokunun ya da kodu girin, sonra “Ölçümü başlat”.','Tap the Apple TV in the list or enter the code, then “Start measurement”.'),L('Ses TV’den amfiye çalar, telefon kaydeder. TV yoksa dosyayı indirip başka bir cihazdan çalabilirsiniz (aşağıda).','Sound plays from the TV to the amplifier, the phone records. No TV? Download the file and play it from another device (below).')],
+    mc:[L('Apple TV’de Objective Audio Lab uygulamasını açın ya da amfiye HDMI ile bağlı bilgisayarda “Bu cihazı oynatıcı yap”a basın.','Open Objective Audio Lab on the Apple TV, or press “Make this device the player” on a computer connected to the receiver over HDMI.'),L('Telefonu dinleme koltuğunda sabitleyin ve TV’ye bağlanın.','Fix the phone at the listening seat and connect to the TV.'),L('“Kanalları ölç” bölümünde “Tüm kanalları sırayla ölç”e basın.','In “Measure channels” press “Measure all channels in turn”.'),L('Sesler TV’den çalar, telefon kumanda ve mikrofon olur.','Sound plays from the TV; the phone is the remote and the microphone.')]}
 };
 function mmSvg(k){
   const spk=(x,y,l)=>`<g transform="translate(${x},${y})"><rect x="-10" y="-16" width="20" height="32" rx="3" fill="#1e293b" stroke="#64748b"/><circle cy="4" r="6" fill="#0f172a" stroke="#94a3b8"/><circle cy="-8" r="2.5" fill="#94a3b8"/><text y="28" text-anchor="middle" font-size="9" fill="#94a3b8">${l}</text></g>`;
@@ -1388,26 +1472,19 @@ function mmSvg(k){
       +waves(250,46,64,92,0)+`<circle r="3.5" fill="#f59e0b"><animateMotion dur="2s" repeatCount="indefinite" path="M62,88 Q100,60 126,46"/></circle><text x="72" y="58" font-size="8" fill="#f59e0b">EQ</text>
       <g transform="translate(125,82)"><rect width="74" height="34" rx="5" fill="#111a2e" stroke="#334155"/><polyline points="6,20 18,14 28,22 40,10 52,18 68,16" fill="none" stroke="#64748b" stroke-width="1.2"/><polyline points="6,17 18,17 28,16 40,17 52,16 68,17" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-dasharray="70" stroke-dashoffset="70"><animate attributeName="stroke-dashoffset" values="70;0;0" dur="2.6s" repeatCount="indefinite"/></polyline><text x="37" y="31" text-anchor="middle" font-size="7.5" fill="#94a3b8">önce / sonra</text></g>`}
   return`<svg viewBox="0 0 320 150" width="100%" style="max-width:420px;display:block;margin:6px auto 0" role="img" aria-label="${MM[k].t} kullanım animasyonu">${b}</svg>`}
-function scenSvg(){const row=(y,ic,t,s,plays,meas,col)=>`<g transform="translate(0,${y})"><rect x="4" y="0" width="312" height="58" rx="10" fill="#0f172a" stroke="${col}"/><text x="16" y="22" font-size="13" fill="#e2e8f0" font-weight="700">${ic} ${t}</text><text x="16" y="40" font-size="10" fill="#94a3b8">${s}</text>
-    <text x="300" y="20" text-anchor="end" font-size="9" fill="#38bdf8">Çalan: ${plays}</text><text x="300" y="36" text-anchor="end" font-size="9" fill="#4ade80">Ölçen: ${meas}</text></g>`;
-  return`<svg viewBox="0 0 320 330" width="100%" style="max-width:520px;display:block;margin:8px auto">
-  ${row(0,'📱','Sadece telefon','Stereo/çok kanal; kablo, BT veya AirPlay ile','telefon','telefon mikrofonu','#334155')}
-  ${row(66,'🎙️','Telefon + UMIK','En doğru frekans ve dB değerleri','telefon','UMIK','#334155')}
-  ${row(132,'📺','Apple TV / bilgisayar + telefon','Çok kanal ve tavan (Atmos uyumlu) kanallar','TV / bilgisayar','telefon (veya UMIK)','#334155')}
-  ${row(198,'🎚️','Telefon → Roon EQ','Stereo düzeltmeyi Roon’a gönderme','Roon','telefon (veya UMIK)','#334155')}
-  ${row(264,'🔗','Profil paylaşımı','Bir kez UMIK ile ölç, aynı model telefonlar kullansın','telefon','telefon + UMIK','#334155')}
-  </svg>`}
-function setMeasMode(k){if(!MM[k])k='phone';store.set('measMode',k);
+function curMM(){const k=store.get('measMode','phone');return MM[k]?k:'phone'}
+/* Üstteki mod (Stereo / Çok kanal / Kulaklık) ve ölçüm yolu (telefon / TV) hangi bölümlerin görüneceğini belirler */
+function applyAM(){const k=curMM();$$('#t-meas [data-am],#t-meas [data-mm-show]').forEach(el=>{const a=el.dataset.am,s=el.dataset.mmShow;el.style.display=((!a||a.split(' ').includes(mode))&&(!s||s.split(' ').includes(k)))?'':'none'});
+  try{updUse();ostMe()}catch(e){}if(mode==='st'&&$('#engBox'))$('#engBox').open=false;if(mode==='mc'&&$('#engBox'))$('#engBox').open=true;try{setMeasMode(k,true)}catch(e){}}
+function setMeasMode(k,quiet){if(!MM[k])k='phone';store.set('measMode',k);
   $$('#mmGrid button').forEach(b=>b.classList.toggle('on',b.dataset.mm===k));
-  $$('#t-meas [data-modes]').forEach(el=>{el.style.display=el.dataset.modes.split(' ').includes(k)?'':'none'});
-  const M=MM[k];$('#mmHow').innerHTML=`<div class="mmhow"><div style="font-weight:700">${M.t}${M.soon?' <span class="badge">yakında</span>':''}</div>${mmSvg(k)}<ol>${M.steps.map(x=>`<li>${x}</li>`).join('')}</ol>${k==='tv'?'<div class="row"><button class="btn sm" onclick="startPlayer()">📺 Bu cihazı oynatıcı yap</button></div>':''}</div>`;
+  const M=MM[k],steps=M[mode==='mc'?'mc':'st'];$('#mmHow').innerHTML=`<div class="mmhow"><div style="font-weight:700">${M.t}</div>${mmSvg(k)}<ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
   const mp=$('#msPlay');if(mp){mp.value=k==='tv'?'remote':'local';pairUi()}
-  const h=$('#micCardH');if(h)h.innerHTML=k==='phone'?'Telefon modeli profili':k==='profile'?'Telefonu UMIK ile eşleştir <span class="badge pro">PRO</span>':'Mikrofon <span class="badge pro">PRO</span>';
-  if(window.updMicState)updMicState()}
+  try{capHelp()}catch(e){}
+  if(!quiet)applyAM();if(window.updMicState)updMicState()}
 $$('#mmGrid button').forEach(b=>b.onclick=()=>{setMeasMode(b.dataset.mm);$('#mmHow').scrollIntoView({behavior:'smooth',block:'nearest'})});
-$('#scenSvg').innerHTML=scenSvg();
-setTimeout(()=>setMeasMode(store.get('measMode','phone')),0);
-function renderMsList(){$('#msList').innerHTML=meas.length?meas.map((m,i)=>`<div class="mrow"><input type="checkbox" data-i="${i}" ${m.on?'checked':''}><i style="background:${m.col}"></i><span class="nm">${m.name}<small>${m.ch||''} · ${new Date(m.date).toLocaleDateString('tr-TR')}${m.ir?'':' · yalnız FR'}${m.ms&&m.ms!=='file'?' · '+MSTATE[m.ms].i+' '+MSTATE[m.ms].t:''}</small></span><button data-dl="${i}" title="İndir">⬇</button><button data-rew="${i}" title="REW için .txt">REW</button><button data-rm="${i}" title="Sil">✕</button></div>`).join(''):'<p class="muted">Henüz ölçüm yok.</p>';
+setTimeout(()=>{applyAM()},0);
+function renderMsList(){try{updUse()}catch(e){}$('#msList').innerHTML=meas.length?meas.map((m,i)=>`<div class="mrow"><input type="checkbox" data-i="${i}" ${m.on?'checked':''}><i style="background:${m.col}"></i><span class="nm">${m.name}<small>${m.ch||''} · ${new Date(m.date).toLocaleDateString('tr-TR')}${m.ir?'':' · yalnız FR'}${m.ms&&m.ms!=='file'?' · '+MSTATE[m.ms].i+' '+MSTATE[m.ms].t:''}</small></span><button data-dl="${i}" title="İndir">⬇</button><button data-rew="${i}" title="REW için .txt">REW</button><button data-rm="${i}" title="Sil">✕</button></div>`).join(''):'<p class="muted">Henüz ölçüm yok.</p>';
   $$('#msList input').forEach(c=>c.onchange=()=>{meas[+c.dataset.i].on=c.checked;msSave();drawMs()});
   $$('#msList [data-rm]').forEach(b=>b.onclick=()=>{meas.splice(+b.dataset.rm,1);msSave();renderMsList();drawMs()});
   $$('#msList [data-dl]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.dl];const o={format:'objective-audio-labs-measurement',v:1,name:m.name,date:m.date,ch:m.ch,mic:m.mic,sr:m.sr,freq:Array.from(LOGF,f=>Math.round(f*100)/100),spl:Array.from(m.db,v=>Math.round(v*100)/100),ir:m.ir?b64f(m.ir):null,ipk:m.ipk,ms:m.ms};
@@ -1941,30 +2018,48 @@ async function ostLoadCfg(){const mic=$('#ostMic').value==='usb'?'usb':'phone';c
   ostRender()}
 function ostList(a){return a&&a.length?`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
 function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
-  if(!c){el.innerHTML=`<p class="muted">${ostT('Ayarlar siteden alınamadı. İnternet bağlantınızı kontrol edin.','Could not load settings from the site. Check your internet connection.')}</p>`;return}
+  if(!c){el.innerHTML=`<p class="muted">${ostT('Ayarlar siteden alınamadı. İnternet bağlantınızı kontrol edin.','Could not load settings from the site. Check your internet connection.')}</p>`;otRender();return}
   const fd=c.forDevice||{},ranges=(c.options&&c.options.range)||[],allowed=fd.ranges||ranges.map(r=>r.value),tones=(c.options&&c.options.tones)||[];
-  const L=(o,k)=>{const e=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.options&&c.i18n.en.options[k]&&c.i18n.en.options[k][o.value||o.key];return e?Object.assign({},o,e):o};
-  const rOpts=ranges.filter(r=>allowed.includes(r.value)).map(r=>{const t=L(r,'range');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="radio" name="ostRange" value="${r.value}" ${r.default||allowed.length===1?'checked':''}><span><b>${t.label}</b><br><span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
-  const tOpts=tones.map(o=>{const t=L(o,'tones');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" data-tone="${o.key}"><span><b>${t.label}</b> <span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
+  const Lx=(o,k)=>{const e=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.options&&c.i18n.en.options[k]&&c.i18n.en.options[k][o.value||o.key];return e?Object.assign({},o,e):o};
+  const prevR=(document.querySelector('input[name=ostRange]:checked')||{}).value,prevT={};$$('#ostBody [data-tone]').forEach(b=>prevT[b.dataset.tone]=b.checked);
+  const rOpts=ranges.filter(r=>allowed.includes(r.value)).map(r=>{const t=Lx(r,'range');const on=prevR?prevR===r.value:(r.default||allowed.length===1);return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="radio" name="ostRange" value="${r.value}" ${on?'checked':''}><span><b>${t.label}</b><br><span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
+  const tOpts=tones.map(o=>{const t=Lx(o,'tones');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" data-tone="${o.key}" ${prevT[o.key]?'checked':''}><span><b>${t.label}</b> <span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
   const minV=c.minAppVersion&&window.APPVER&&c.minAppVersion>APPVER?`<p style="color:var(--warn)">${ostT('Bu özellik için uygulamayı güncelleyin.','Please update the app to use this feature.')}</p>`:'';
+  const src=OST.src||(CAP.last?'cap':'mdat');OST.src=src;
+  const capTxt=CAP.last?`${ostT('Son ölçüm','Latest measurement')}: ${capDesc(CAP.last)}`:ostT('Henüz bu uygulamada ölçüm yok: yukarıda “① Ölçüm al”.','No measurement in this app yet: see “① Take a measurement” above.');
   el.innerHTML=`${minV}
    <div id="ostLogin"></div>
-   <details class="info" open><summary>1 · ${ostT('Sinyali Roon\'a hazırlayın (bir kez)','Prepare the signal in Roon (once)')}</summary><div class="infobody">${ostList(ostTx('texts.measureSetup'))}
-     <div class="row"><a class="btn sm" href="${OST.B}${c.endpoints.signal}" target="_blank" rel="noopener">⬇ stereo.wav</a><button class="btn sm" id="ostShare">${ostT('Bağlantıyı paylaş','Share link')}</button></div></div></details>
-   <details class="info" style="margin-top:8px"><summary>2 · ${ostT('Telefonu yerleştirin','Place the phone')}</summary><div class="infobody">${ostList(ostTx('texts.placement'))}</div></details>
-   <div style="margin-top:10px"><b>${ostT('Seçenekler','Options')}</b>${fd.note?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${rOpts}${tOpts}</div>
-   <div class="grid" style="margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label class="f">${ostT('Sistem','System')}</label><select id="ostLayout"><option value="stereo">${ostT('Stereo','Stereo')}</option><option value="2.1">${ostT('Stereo + subwoofer (2.1)','Stereo + subwoofer (2.1)')}</option></select></div>
-     <div><label class="f">${ostT('Şehir (zorunlu)','City (required)')}</label><input id="ostCity" placeholder="${ostT('ör. Ankara','e.g. Ankara')}"></div>
-     <div><label class="f">${ostT('Rumuz (isteğe bağlı)','Nickname (optional)')}</label><input id="ostNick"></div></div>
+   <div style="margin-top:8px"><b>${ostT('Kaynak','Source')}</b>
+     <label class="row" style="gap:8px;margin:4px 0;align-items:flex-start"><input type="radio" name="ostSrc" value="cap" ${src==='cap'?'checked':''}><span><b>${ostT('Uygulamada aldığım ölçüm','The measurement I took in the app')}</b><br><span class="muted" style="font-size:12px" id="ostCapTxt">${capTxt}</span></span></label>
+     <label class="row" style="gap:8px;margin:4px 0;align-items:flex-start"><input type="radio" name="ostSrc" value="mdat" ${src==='mdat'?'checked':''}><span><b>${ostT('REW ölçüm dosyam (.mdat)','My REW measurement file (.mdat)')}</b><br><span class="muted" style="font-size:12px">${ostT('REW’de sol ve sağ hoparlörü ana koltukta ölçün (L ve R adıyla), File → Save all measurements ile kaydedin. Kalibrasyonlu mikrofon (UMIK) önerilir.','Measure the left and right speaker at the main seat in REW (named L and R) and save with File → Save all measurements. A calibrated microphone (UMIK) is recommended.')}</span>
+       <span class="row" style="margin-top:4px"><button class="btn sm" type="button" id="ostMdatPick">📂 ${ostT('.mdat seç','Choose .mdat')}</button><span id="ostMdatName" class="muted" style="font-size:12px">${OST.mdat?OST.mdat.name.replace(/[<>&]/g,''):''}</span></span></span></label>
+     <input type="file" id="ostMdat" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+   </div>
+   <div style="margin-top:10px"><b>${ostT('Seçenekler','Options')}</b>${fd.note&&src==='cap'?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'&&src==='cap'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${rOpts}${tOpts}</div>
+   <div style="margin-top:8px"><b>${ostT('Kanal dengesi (isteğe bağlı)','Channel balance (optional)')}</b>
+     <div class="row" style="margin-top:4px"><select id="ostBal" style="width:auto">${balOpts(OST.bal)}</select></div>
+     <details class="info" style="margin-top:6px"><summary>${ostT('Bu ne işe yarar?','What is this for?')}</summary><div class="infobody"><p>${ostT('Bazı insanların bir kulağı diğerinden daha az duyar. O zaman ses ortada değil, iyi duyan kulağın tarafında çalıyormuş gibi gelir. Daha az duyan kulağın tarafındaki kanalı 1, 2 ya da 3 dB öne almak sahneyi yeniden ortaya getirir.','Some people hear less with one ear. The sound then seems to come from the side of the better ear instead of the centre. Raising the channel on the weaker ear’s side by 1, 2 or 3 dB brings the image back to the centre.')}</p><p>${ostT('Nasıl seçilir: ortada duran bir vokal çalın. Ses size hangi tarafa kayıyorsa, öbür tarafı seçin; en küçük değerden başlayın. Oda düzeltmesi zaten iki hoparlörü eşitler; bu ayar yalnız sizin kulağınız için. Bozulma olmasın diye artış, öbür kanalı aynı miktar kısarak yapılır.','How to choose: play a vocal that should sit in the centre. If it leans to one side, choose the other side; start with the smallest value. Room correction already matches the two speakers; this is only for your hearing. To avoid clipping, the boost is made by lowering the other channel by the same amount.')}</p></div></details></div>
+   <div class="grid" style="margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+     <div id="ostLayoutBox"><label class="f">${ostT('Sistem','System')}</label><select id="ostLayout"><option value="stereo">Stereo</option><option value="2.1">${ostT('Stereo + subwoofer (2.1)','Stereo + subwoofer (2.1)')}</option></select></div>
+     <div><label class="f">${ostT('Şehir (zorunlu)','City (required)')}</label><input type="text" id="ostCity" placeholder="${ostT('ör. Ankara','e.g. Ankara')}"></div>
+     <div><label class="f">${ostT('Rumuz (isteğe bağlı)','Nickname (optional)')}</label><input type="text" id="ostNick"></div></div>
    <label class="row muted" style="margin-top:8px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="ostConsent"> <span>${ostTx('texts.consent')||''} <a href="${ostTx('texts.consentLink')||OST.B+'/gizlilik-sozlesmesi/'}" target="_blank" rel="noopener">${ostT('Gizlilik','Privacy')}</a></span></label>
-   <div style="margin-top:10px"><b>3 · ${ostT('Ölçün','Measure')}</b>${ostList(ostTx('texts.measure'))}
-     <div class="row"><button class="btn pri" id="ostRec">● ${ostT('Kaydı başlat','Start recording')}</button><button class="btn" id="ostStop" disabled>■ ${ostT('Bitti','Done')}</button><span id="ostLvl" class="muted"></span></div>
-     <canvas id="ostMeter" height="14" style="width:100%;margin-top:6px;border-radius:6px;background:#0b1222"></canvas></div>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="ostSend">🎚️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button><span class="muted" style="font-size:12px">${ostT('1 analiz hakkı kullanır; başarısız olursa iade edilir.','Uses one analysis; refunded if it fails.')}</span></div>
    <div id="ostStat" style="margin-top:8px"></div><div id="ostRes" style="margin-top:8px"></div>`;
-  $('#ostShare').onclick=async()=>{const u=OST.B+c.endpoints.signal;try{if(navigator.share)await navigator.share({title:'Objective Stereo Tune',url:u});else{await navigator.clipboard.writeText(u);$('#ostStat').textContent=ostT('Bağlantı kopyalandı.','Link copied.')}}catch(e){}};
-  $('#ostRec').onclick=ostStart;$('#ostStop').onclick=()=>ostStop(false);
+  $$('input[name=ostSrc]').forEach(r=>r.onchange=()=>{OST.src=r.value;ostSyncMic();ostLoadCfg()});
+  $('#ostMdatPick').onclick=()=>{const f=$('#ostMdat');f.value='';f.click()};
+  $('#ostMdat').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/\.mdat$/i.test(f.name)){$('#ostStat').innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyası seçin.','Choose a REW .mdat file.')}</span>`;return}
+    OST.mdat=f;OST.src='mdat';$('#ostMdatName').textContent=f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;$('#ostStat').textContent='';ostSyncMic()};
+  $('#ostBal').onchange=e=>{OST.bal=e.target.value};
+  $('#ostLayoutBox').style.display=src==='cap'?'none':'';
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
-  ostMe()}
+  $('#ostSend').onclick=ostSendEq;
+  ostMe();otRender()}
+function balOpts(v){v=v||'0';const o=[['0',ostT('Yok (önerilen)','None (recommended)')],['L1',ostT('Sol +1 dB','Left +1 dB')],['L2',ostT('Sol +2 dB','Left +2 dB')],['L3',ostT('Sol +3 dB','Left +3 dB')],['R1',ostT('Sağ +1 dB','Right +1 dB')],['R2',ostT('Sağ +2 dB','Right +2 dB')],['R3',ostT('Sağ +3 dB','Right +3 dB')]];
+  return o.map(([k,t])=>`<option value="${k}" ${k===v?'selected':''}>${t}</option>`).join('')}
+function balParse(v){if(!v||v==='0')return null;return{side:v[0]==='L'?'L':'R',db:+v.slice(1)}}
+/* mikrofon kuralı: uygulamadaki ölçümde seçilen mikrofon; .mdat'ta kalibrasyon dosyanın içinde (USB kabul edilir) */
+function ostSyncMic(){const m=$('#ostMic');if(!m)return;const usb=OST.src==='mdat'||(CAP.last&&CAP.last.usb);m.value=usb?'usb':'phone'}
 /* Ek hak paketi (Apple üzerinden, tüketilebilir): 10 analiz. Sunucu hakkı yazınca işlem bitirilir. */
 function ostBuyBtn(){return window.OALNative&&OALNative.credits?`<button class="btn sm" data-free id="ostBuy">＋10 ${ostT('analiz','analyses')}${OALNative.creditsPrice?' — '+OALNative.creditsPrice:''}</button>`:''}
 function ostBindBuy(){const b=$('#ostBuy');if(b)b.onclick=()=>{const st=$('#ostBuySt')||$('#ostStat');if(st)st.textContent=ostT('App Store açılıyor…','Opening the App Store…');OALNative.post({cmd:'buyCredits'})}}
@@ -1987,7 +2082,7 @@ async function ostAppSession(){const jws=window.OALNative&&OALNative.proJWS;if(!
 function ostQuota(u){if(u.unlimited)return ostT('sınırsız analiz','unlimited analyses');const lim=u.monthlyLimit||u.limit,left=u.remaining!=null?u.remaining:u.credits;
   const ex=u.extra?ostT(` · ek ${u.extra}`,` · extra ${u.extra}`):'';
   return left!=null?(lim?ostT(`bu ay ${left}/${lim} analiz hakkı kaldı`,`${left}/${lim} analyses left this month`):ostT(`${left} analiz hakkı`,`${left} analyses left`))+ex:(u.freeAvailable?ostT('ücretsiz hakkınız var','free credit available'):'')}
-async function ostMe(){const el=$('#ostLogin');if(!el)return;
+async function ostMe(){const el=$(mode==='mc'?'#otLogin':'#ostLogin'),oth=$(mode==='mc'?'#ostLogin':'#otLogin');if(oth)oth.innerHTML='';if(!el)return;
   if(OST_APP){
     if(!isPro()){el.innerHTML=`<div class="note">${ostT('Roon için stereo EQ, Pro sürümde ayda 10 analiz hakkıyla gelir; giriş gerekmez.','Stereo EQ for Roon comes with Pro: 10 analyses a month, no sign-in.')} <button class="btn sm pri" data-free onclick="showPaywall()">⭐ Pro</button></div>`;return}
     if(!OST.sess){el.innerHTML=`<div class="muted" style="font-size:12px">${ostT('Analiz hizmetine bağlanılıyor…','Connecting to the analysis service…')}</div>`;
@@ -2011,66 +2106,262 @@ async function ostLogin(){const el=$('#ostLogin');try{const r=await fetch(`${OST
         if(p.state==='ok'){clearInterval(t);ostSetSess(p.token);ostMe()}
         else if(p.state==='denied'){clearInterval(t);$('#ostLW').innerHTML=(p.reason==='not_member'?ostT('FilmSes Hi-Fi Telegram kanalına üye görünmüyorsunuz.','You do not appear to be a member of the FilmSes Hi-Fi Telegram channel.'):(p.reason||ostT('Giriş onaylanmadı.','Sign-in was not approved.')))+' <a href="https://t.me/FilmSesHifi" target="_blank" rel="noopener">'+ostT('Kanala katılın','Join the channel')+'</a>'}}catch(e){}},2500)}
   catch(e){el.innerHTML=`<span style="color:var(--warn)">${ostT('Giriş başlatılamadı.','Could not start sign-in.')}</span>`}}
-/* kayıt: ses işleme kapalı, ham mono PCM */
-async function ostStart(){const c=OST.cfg;if(!c)return;const st=$('#ostStat');
-  if(!$('#ostCity').value.trim()){st.innerHTML=`<span style="color:var(--warn)">${ostT('Şehir alanı zorunlu.','City is required.')}</span>`;return}
-  if(!$('#ostConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
-  if(!OST.sess){if(OST_APP){try{await ostAppSession()}catch(e){}}if(!OST.sess){st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Analiz hizmetine bağlanılamadı; biraz sonra tekrar deneyin.','Could not reach the analysis service; try again shortly.'):ostT('Önce giriş yapın.','Sign in first.')}</span>`;return}}
-  try{localStorage.setItem('oal-ost-city',$('#ostCity').value.trim())}catch(e){}
-  ensureCtx();stopAll&&stopAll();setSession('play-and-record');
-  let dev='';if($('#ostMic').value==='usb'){try{const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');const u=ds.find(d=>/umik|minidsp|usb/i.test(d.label))||ds.find(d=>d.deviceId&&d.deviceId!=='default'&&!/iphone|built-in|dahili/i.test(d.label));dev=u?u.deviceId:($('#micSel')&&$('#micSel').value)||''}catch(e){}}let ms;
-  try{ms=await navigator.mediaDevices.getUserMedia({audio:Object.assign({echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},dev?{deviceId:{exact:dev}}:{})})}
-  catch(e){st.innerHTML=`<span style="color:var(--warn)">${ostT('Mikrofon açılamadı','Microphone could not be opened')} (${e.name}).</span>`;return}
-  const src=ctx.createMediaStreamSource(ms),pr=ctx.createScriptProcessor(4096,1,1),chunks=[];let peak=0,t0=ctx.currentTime;
-  const R=c.recording||{},ok=R.peakOkDbfs||[-20,-3],clip=R.peakClipDbfs||-1,low=R.peakLowDbfs||-35,maxS=(c.signal&&c.signal.recordMaxS)||120,auto=(c.signal&&c.signal.autoStopS)||45;
-  pr.onaudioprocess=e=>{const d=new Float32Array(e.inputBuffer.getChannelData(0));chunks.push(d);let p=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>p)p=a}peak=Math.max(peak,p);
-    const db=20*Math.log10(p+1e-9),el=ctx.currentTime-t0,cv=$('#ostMeter'),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=28;x.clearRect(0,0,W,H);const f=Math.max(0,Math.min(1,(db+60)/60));
-    x.fillStyle=db>clip?'#ef4444':db>ok[1]?'#f59e0b':db<low?'#64748b':'#4ade80';x.fillRect(0,0,W*f,H);
-    const msg=db>clip?(ostTx('texts.levels.clip')):db<low?(ostTx('texts.levels.low')):(ostTx('texts.levels.ok'));
-    $('#ostLvl').textContent=`${Math.round(el)} sn · ${db.toFixed(0)} dBFS · ${msg||''}`;if(el>Math.min(auto,maxS))ostStop(true)};
-  src.connect(pr);const z=ctx.createGain();z.gain.value=0;pr.connect(z);z.connect(ctx.destination);
-  OST.rec={ms,src,pr,z,chunks,sr:ctx.sampleRate,peakRef:()=>peak,t0};$('#ostRec').disabled=true;$('#ostStop').disabled=false;
-  st.innerHTML=ostT('Kayıt sürüyor: şimdi Roon\'da ölçüm sinyalini çalın (en geç 30 saniye içinde).','Recording: now play the measurement signal in Roon (within 30 seconds).')}
 function ostWav(chunks,sr){let n=0;chunks.forEach(c=>n+=c.length);const b=new ArrayBuffer(44+n*4),v=new DataView(b);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*4,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,3,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,32,true);w(36,'data');v.setUint32(40,n*4,true);
   let o=44;chunks.forEach(c=>{for(let i=0;i<c.length;i++){v.setFloat32(o,c[i],true);o+=4}});return new Blob([b],{type:'audio/wav'})}
-async function ostStop(auto){const R=OST.rec;if(!R)return;OST.rec=null;try{R.pr.disconnect();R.src.disconnect();R.z.disconnect();R.ms.getTracks().forEach(t=>t.stop())}catch(e){}setSession('playback');
-  $('#ostRec').disabled=false;$('#ostStop').disabled=true;const st=$('#ostStat');let n=0;R.chunks.forEach(c=>n+=c.length);const dur=n/R.sr,pk=20*Math.log10(R.peakRef()+1e-9),c=OST.cfg.recording||{};
-  if(dur<30){st.innerHTML=`<span style="color:var(--warn)">${ostT(`Kayıt çok kısa (${dur.toFixed(0)} sn). Sinyal yaklaşık 32 saniye; tekrar deneyin.`,`Recording too short (${dur.toFixed(0)} s). The signal is about 32 s; try again.`)}</span>`;return}
-  if(pk>(c.peakClipDbfs||-1)){st.innerHTML=`<span style="color:var(--warn)">${ostTx('texts.levels.clip')}</span>`;return}
-  if(pk<(c.peakLowDbfs||-35)){st.innerHTML=`<span style="color:var(--warn)">${ostTx('texts.levels.low')}</span>`;return}
-  const wav=ostWav(R.chunks,R.sr);if(wav.size>(c.maxMB||90)*1048576){st.textContent=ostT('Kayıt çok büyük.','Recording too large.');return}
-  ostUpload(wav)}
-function ostUpload(wav){const st=$('#ostStat'),c=OST.cfg,fd=new FormData(),opts={range:(document.querySelector('input[name=ostRange]:checked')||{}).value||'low'};
-  $$('#ostBody [data-tone]').forEach(b=>opts[b.dataset.tone]=b.checked);
-  const usb=$('#ostMic').value==='usb';
-  fd.append('file',wav,'kayit.wav');fd.append('kind','capture');fd.append('layout',$('#ostLayout').value);fd.append('mode','stereo');fd.append('opts',JSON.stringify(opts));fd.append('source','external');fd.append('device','phone');
-  fd.append('mic',usb?'usb':'phone');fd.append('phoneModel',ostModel()||'unknown');fd.append('micLabel','web-getUserMedia');fd.append('systemType','stereo');fd.append('city',$('#ostCity').value.trim());fd.append('consent','on');
-  if($('#ostNick').value.trim())fd.append('nickname',$('#ostNick').value.trim());if(ostEn())fd.append('lang','en');
-  if(usb&&typeof umikCal!=='undefined'&&umikCal){const t=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([t],{type:'text/plain'}),'cal.txt')}
-  const x=new XMLHttpRequest();x.open('POST',OST.API+'/analyze');x.setRequestHeader('x-rew-session',OST.sess);
+/* ---- siteye gönderim (ortak): yükleme ilerlemesi, hata ve hak mesajları, sonuç bekleme ---- */
+async function srvSession(st){if(OST.sess)return true;if(OST_APP){try{await ostAppSession()}catch(e){}}
+  if(!OST.sess){st.innerHTML=`<span style="color:var(--warn)">${OST_APP?(isPro()?ostT('Analiz hizmetine bağlanılamadı; biraz sonra tekrar deneyin.','Could not reach the analysis service; try again shortly.'):ostT('Bu özellik Pro sürümde.','This feature is in Pro.')):ostT('Önce giriş yapın (Telegram).','Sign in first (Telegram).')}</span>`;return false}return true}
+function srvSend(fd,st,onReady){const x=new XMLHttpRequest();x.open('POST',OST.API+'/analyze');x.setRequestHeader('x-rew-session',OST.sess);
   x.upload.onprogress=e=>{if(e.lengthComputable)st.textContent=ostT('Yükleniyor… ','Uploading… ')+Math.round(e.loaded/e.total*100)+'%'};
   x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}
-    if(x.status===200&&j.ok){OST.id=j.id;st.textContent=ostT('Analiz ediliyor (genelde 1–3 dakika)…','Analysing (usually 1–3 minutes)…');ostPoll()}
-    else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Oturum yenilendi, lütfen “Gönder”e tekrar basın.','Session renewed, please send again.'):(j.error||ostT('Oturum kapandı, tekrar giriş yapın.','Session expired, sign in again.'))}</span>`}
-    else if(x.status===402&&OST_APP){st.innerHTML=`<span style="color:var(--warn)">${ostT('Analiz hakkınız kalmadı. Aylık 10 hak her ay yenilenir; isterseniz ek hak alabilirsiniz.','No analyses left. The monthly 10 renew every month; you can also buy extra.')}${(j.resetAt||(j.user&&j.user.resetAt))?' ('+new Date(j.resetAt||j.user.resetAt).toLocaleDateString(ostEn()?'en-GB':'tr-TR')+')':''}</span> ${ostBuyBtn()}<div id="ostBuySt" class="muted" style="font-size:12px"></div>`;ostBindBuy()}
+    if(x.status===200&&j.ok){st.textContent=ostT('Analiz ediliyor (genelde 1–3 dakika)…','Analysing (usually 1–3 minutes)…');srvPoll(j.id,st,onReady)}
+    else if(x.status===401){ostSetSess('');ostMe();st.innerHTML=`<span style="color:var(--warn)">${OST_APP?ostT('Oturum yenilendi, lütfen tekrar gönderin.','Session renewed, please send again.'):(j.error||ostT('Oturum kapandı, tekrar giriş yapın.','Session expired, sign in again.'))}</span>`}
+    else if(x.status===402&&OST_APP){st.innerHTML=`<span style="color:var(--warn)">${ostT('Analiz hakkınız kalmadı. Aylık 10 hak her ay yenilenir; isterseniz ek hak alabilirsiniz.','No analyses left. The monthly 10 renew every month; you can also buy extra.')}${(j.pro&&j.pro.resetsAt)?' ('+new Date(j.pro.resetsAt).toLocaleDateString(ostEn()?'en-GB':'tr-TR')+')':''}</span> ${ostBuyBtn()}<div id="ostBuySt" class="muted" style="font-size:12px"></div>`;ostBindBuy()}
     else if(x.status===402){st.innerHTML=`<span style="color:var(--warn)">${j.error||''}</span> <a class="btn sm" href="${OST.B}/hesaplama-araclari/rew-olcum-analizi/" target="_blank" rel="noopener">${ostT('Hak al','Get credits')}</a>`}
     else st.innerHTML=`<span style="color:var(--warn)">${j.error||('HTTP '+x.status)}</span>`};
   x.onerror=()=>{st.innerHTML=`<span style="color:var(--warn)">${ostT('Yükleme başarısız. İnternet bağlantınızı kontrol edin.','Upload failed. Check your connection.')}</span>`};x.send(fd)}
-function ostPoll(){clearInterval(OST.poll);const st=$('#ostStat');OST.poll=setInterval(async()=>{try{const r=await fetch(`${OST.API}/analysis/${OST.id}`,{headers:{'x-rew-session':OST.sess}}),j=await r.json();
-    if(j.status==='processing')return;clearInterval(OST.poll);
+function srvPoll(id,st,onReady){const t=setInterval(async()=>{try{const r=await fetch(`${OST.API}/analysis/${id}`,{headers:{'x-rew-session':OST.sess}}),j=await r.json();
+    if(j.status==='processing')return;clearInterval(t);
     if(j.status==='failed'){st.innerHTML=`<span style="color:var(--warn)">${j.error||ostT('Analiz başarısız.','Analysis failed.')}</span>`;return}
-    st.textContent=j.status==='review'?ostT('Sonuç hazır (inceleme notları var).','Result ready (with review notes).'):ostT('Sonuç hazır.','Result ready.');ostResult(j)}catch(e){}},5000)}
-function ostResult(j){const s=(j.result&&j.result.stereo)||{},c=OST.cfg,rep=((ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.endpoints&&c.i18n.en.endpoints.report)||c.endpoints.report).replace('{id}',OST.id);
+    st.textContent=j.status==='review'?ostT('Sonuç hazır (inceleme notları var).','Result ready (with review notes).'):ostT('Sonuç hazır.','Result ready.');onReady(id,j);setTimeout(ostMe,500)}catch(e){}},5000)}
+function srvReportUrl(id){const c=OST.cfg||{},e=(c.endpoints&&c.endpoints.report)||'https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/rapor/?id={id}',en=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.endpoints&&c.i18n.en.endpoints.report;const u=(en||e).replace('{id}',id);return u.startsWith('http')?u:OST.B+u}
+function srvCommon(fd,city,nick,consent){fd.append('city',city);fd.append('consent',consent?'on':'');if(nick)fd.append('nickname',nick);if(ostEn())fd.append('lang','en')}
+function capFd(cap){const fd=new FormData();fd.append('file',ostWav([cap.rec],cap.sr),'kayit.wav');fd.append('kind','capture');fd.append('layout',cap.layout);fd.append('source',cap.src==='phone'?'phone':'external');fd.append('device','phone');
+  fd.append('mic',cap.usb?'usb':'phone');fd.append('phoneModel',ostModel()||'unknown');fd.append('micLabel',cap.micLabel||'');fd.append('systemType','stereo');
+  if(cap.usb&&umikCal){const t=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([t],{type:'text/plain'}),'cal.txt')}
+  return fd}
+function capDesc(c){const s={phone:ostT('telefon çaldı','played by the phone'),tv:ostT('TV / bilgisayar çaldı','played by the TV / computer'),file:ostT('başka cihaz çaldı','played by another device')}[c.src]||'';
+  return`${new Date(c.date).toLocaleString(ostEn()?'en-GB':'tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${c.layout==='2.1'?'2.1':'Stereo'} · ${s} · ${c.usb?(umikCal?ostT('USB mikrofon + kalibrasyon','USB mic + calibration'):ostT('USB mikrofon','USB mic')):ostT('telefon mikrofonu','phone mic')}`}
+/* ---- ③ Stereo EQ'ya gönder ---- */
+function ostSendEq(){const st=$('#ostStat'),c=OST.cfg;if(!c)return;
+  const city=$('#ostCity').value.trim();if(!city){st.innerHTML=`<span style="color:var(--warn)">${ostT('Şehir alanı zorunlu.','City is required.')}</span>`;return}
+  if(!$('#ostConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
+  const src=OST.src||'cap';let fd;
+  if(src==='cap'){if(!CAP.last){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce “① Ölçüm al” bölümünde ölçüm alın ya da REW dosyası seçin.','Take a measurement in “① Take a measurement” first, or choose a REW file.')}</span>`;return}fd=capFd(CAP.last);fd.set('layout',CAP.last.layout)}
+  else{if(!OST.mdat){st.innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyasını seçin.','Choose the REW .mdat file.')}</span>`;return}
+    fd=new FormData();fd.append('file',OST.mdat,OST.mdat.name);fd.append('layout',$('#ostLayout').value);fd.append('systemType','stereo')}
+  const opts={range:(document.querySelector('input[name=ostRange]:checked')||{}).value||'low'};$$('#ostBody [data-tone]').forEach(b=>opts[b.dataset.tone]=b.checked);
+  const bal=balParse($('#ostBal').value),srvBal=!!(c.options&&c.options.balance);if(bal&&srvBal)opts.balance=bal;
+  fd.append('mode','stereo');fd.append('opts',JSON.stringify(opts));srvCommon(fd,city,$('#ostNick').value.trim(),true);
+  try{localStorage.setItem('oal-ost-city',city)}catch(e){}
+  srvSession(st).then(ok=>{if(!ok)return;$('#ostRes').innerHTML='';srvSend(fd,st,(id,j)=>{OST.id=id;OST.resBal=srvBal?null:bal;ostResult(j)})})}
+function ostResult(j){const s=(j.result&&j.result.stereo)||{},rep=srvReportUrl(OST.id),bal=OST.resBal;
   const notes=(s.notes||[]).map(n=>`<li>${typeof n==='string'?n:(n.text||JSON.stringify(n))}</li>`).join('');
-  const vars=(s.variants||[]).map(v=>`<div class="row" style="margin:4px 0"><b style="min-width:150px">${v.no} · ${v.label}</b>${v.preamp!=null?`<span class="muted">${ostT('ön kazanç','preamp')} ${v.preamp} dB</span>`:''}<button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-f="${v.no}.txt">EQ .txt</button><button class="btn sm" data-ev="${v.no}">Eversolo .zip</button></div>`).join('');
-  $('#ostRes').innerHTML=`${notes?`<ul>${notes}</ul>`:''}${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep.startsWith('http')?rep:OST.B+rep}" target="_blank" rel="noopener">${ostT('Raporu ve Roon kurulum adımlarını aç','Open report and Roon setup steps')}</a></div>
+  const balNote=bal?`<li>${ostT(`Kanal dengesi: ${bal.side==='L'?'sol':'sağ'} kanal ${bal.db} dB öne alındı (öbür kanal ${bal.db} dB kısıldı). Roon, Eversolo ve REW dosyalarında uygulandı; elle girişte öbür kanalın ön kazancını ${bal.db} dB düşürün.`,`Channel balance: the ${bal.side==='L'?'left':'right'} channel is ${bal.db} dB forward (the other channel lowered by ${bal.db} dB). Applied in the Roon, Eversolo and REW files; for manual entry lower the other channel’s preamp by ${bal.db} dB.`)}</li>`:'';
+  const vars=(s.variants||[]).map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid rgba(148,163,184,.2);border-radius:10px"><div><b>${v.label||v.no}</b>${v.preamp!=null?` <span class="muted">· ${ostT('ön kazanç','preamp')} ${v.preamp} dB</span>`:''}</div>
+    <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-ev="${v.no}">Eversolo .zip</button><button class="btn sm" data-rw="${v.no}">REW ${ostT('filtreleri','filters')}</button><button class="btn sm" data-f="${v.no}.txt">${ostT('Elle giriş .txt','Manual .txt')}</button></div></div>`).join('');
+  $('#ostRes').innerHTML=`${notes||balNote?`<ul>${notes}${balNote}</ul>`:''}${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
     <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>
-    <details class="info" style="margin-top:8px"><summary>Eversolo (T10, T8, DMP)</summary><div class="infobody"><ul>${(ostEn()?['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','For Tidal Connect, Spotify or the Eversolo’s own player, tap “Eversolo .zip”. The app makes 48 kHz left and right filter files from the Roon filter (Eversolo processes DSP at 48 kHz).','Unzip it and copy the L and R .wav files to a USB stick or a network folder the Eversolo can see.','In the Eversolo’s room correction menu, choose importing a custom filter file and pick the L file for the left channel and the R file for the right.','Volume may drop a little after loading: the filter leaves headroom (preamp) so it never clips.']:['Eversolo’yu Roon üzerinden çalıyorsanız (Roon Ready) buna gerek yok: düzeltmeyi Roon zaten uygular. İkisini birden açmayın, yoksa düzeltme iki kez uygulanır.','Tidal Connect, Spotify ya da Eversolo’nun kendi oynatıcısı için “Eversolo .zip”e dokunun. Uygulama Roon filtresinden 48 kHz sol ve sağ filtre dosyası üretir (Eversolo DSP’yi 48 kHz’de işler).','Zip’i açın; L ve R .wav dosyalarını USB belleğe ya da Eversolo’nun gördüğü bir ağ klasörüne kopyalayın.','Eversolo’nun oda düzeltmesi menüsünde özel filtre dosyası içe aktarmayı seçin; sol kanala L, sağ kanala R dosyasını verin.','Yükledikten sonra ses biraz kısılabilir: filtre bozulma olmasın diye pay (ön kazanç) bırakır.']).map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>`;
-  $$('#ostRes [data-f]').forEach(b=>b.onclick=async()=>{try{const bl=await ostGetFile(b.dataset.f);await ostShareFile(bl,`OST_${OST.id}_${b.dataset.f}`)}catch(e){$('#ostStat').textContent=ostT('Dosya alınamadı: ','Could not get file: ')+e.message}});
-  $$('#ostRes [data-ev]').forEach(b=>b.onclick=async()=>{const no=b.dataset.ev,o=b.textContent;b.disabled=true;b.textContent=ostT('Hazırlanıyor…','Preparing…');try{const bl=await ostGetFile(no+'.zip');const ev=await oalEversoloZip(await bl.arrayBuffer(),no);await ostShareFile(ev,`OST_${OST.id}_${no}_Eversolo.zip`);$('#ostStat').textContent=ostT('Eversolo dosyası hazır: 48 kHz sol (L) ve sağ (R) filtre.','Eversolo file ready: 48 kHz left (L) and right (R) filters.')}catch(e){$('#ostStat').textContent=ostT('Eversolo dosyası hazırlanamadı: ','Could not prepare the Eversolo file: ')+(e.message||e)}finally{b.disabled=false;b.textContent=o}})}
+    <details class="info" style="margin-top:8px"><summary>Eversolo (T10, T8, DMP)</summary><div class="infobody"><ul>${(ostEn()?['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','For Tidal Connect, Spotify or the Eversolo’s own player, tap “Eversolo .zip”. The app makes 48 kHz left and right filter files from the Roon filter (Eversolo processes DSP at 48 kHz).','Unzip it and copy the L and R .wav files to a USB stick or a network folder the Eversolo can see.','In the Eversolo’s room correction menu, choose importing a custom filter file and pick the L file for the left channel and the R file for the right.','Volume may drop a little after loading: the filter leaves headroom (preamp) so it never clips.']:['Eversolo’yu Roon üzerinden çalıyorsanız (Roon Ready) buna gerek yok: düzeltmeyi Roon zaten uygular. İkisini birden açmayın, yoksa düzeltme iki kez uygulanır.','Tidal Connect, Spotify ya da Eversolo’nun kendi oynatıcısı için “Eversolo .zip”e dokunun. Uygulama Roon filtresinden 48 kHz sol ve sağ filtre dosyası üretir (Eversolo DSP’yi 48 kHz’de işler).','Zip’i açın; L ve R .wav dosyalarını USB belleğe ya da Eversolo’nun gördüğü bir ağ klasörüne kopyalayın.','Eversolo’nun oda düzeltmesi menüsünde özel filtre dosyası içe aktarmayı seçin; sol kanala L, sağ kanala R dosyasını verin.','Yükledikten sonra ses biraz kısılabilir: filtre bozulma olmasın diye pay (ön kazanç) bırakır.']).map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>
+    <details class="info" style="margin-top:8px"><summary>REW</summary><div class="infobody"><ol>${(ostEn()?['“REW filters” gives one file for the left and one for the right channel.','In REW open EQ, choose Equaliser: Generic, then “Import filter settings” and pick the file; do the same for the other channel. The filters can then be sent to a miniDSP or another DSP, or used to see the predicted response.','The channel level and preamp written in the file header are not filters; set them on your DSP.']:['“REW filtreleri” sol ve sağ kanal için birer dosya verir.','REW’de EQ penceresini açın, Equaliser: Generic seçin, “Import filter settings” ile dosyayı açın; öbür kanal için de aynısını yapın. Filtreleri miniDSP gibi bir DSP’ye gönderebilir ya da öngörülen eğriyi görebilirsiniz.','Dosya başında yazan kanal seviyesi ve ön kazanç filtre değildir; DSP’nizde ayrıca girin.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`;
+  const busy=async(b,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=ostT('Hazırlanıyor…','Preparing…');try{await fn()}catch(e){$('#ostStat').textContent=ostT('Dosya hazırlanamadı: ','Could not prepare the file: ')+(e.message||e)}finally{b.disabled=false;b.textContent=o}};
+  const roonZip=async no=>{const bl=await ostGetFile(no+'.zip');let ab=await bl.arrayBuffer();if(bal)ab=await zipBalance(ab,bal);return ab};
+  $$('#ostRes [data-f]').forEach(b=>b.onclick=()=>busy(b,async()=>{const f=b.dataset.f;if(/\.zip$/.test(f)){const ab=await roonZip(f.replace('.zip',''));await ostShareFile(new Blob([ab],{type:'application/zip'}),`OST_${OST.id}_${f}`)}else{let t=await (await ostGetFile(f)).text();if(bal)t=balTxtNote(bal)+t;await ostShareFile(new Blob([t],{type:'text/plain'}),`OST_${OST.id}_${f}`)}}));
+  $$('#ostRes [data-ev]').forEach(b=>b.onclick=()=>busy(b,async()=>{const no=b.dataset.ev;const ev=await oalEversoloZip(await roonZip(no),no);await ostShareFile(ev,`OST_${OST.id}_${no}_Eversolo.zip`);$('#ostStat').textContent=ostT('Eversolo dosyası hazır: 48 kHz sol (L) ve sağ (R) filtre.','Eversolo file ready: 48 kHz left (L) and right (R) filters.')}));
+  $$('#ostRes [data-rw]').forEach(b=>b.onclick=()=>busy(b,async()=>{const no=b.dataset.rw,v=(s.variants||[]).find(x=>String(x.no)===String(no))||{};const t=await (await ostGetFile(no+'.txt')).text();const R=rewFilters(t,v.label||no,bal);
+    const z=oalZip([{name:`${no}_REW_${ostT('Sol','Left')}.txt`,data:new TextEncoder().encode(R.L)},{name:`${no}_REW_${ostT('Sag','Right')}.txt`,data:new TextEncoder().encode(R.R)}]);await ostShareFile(z,`OST_${OST.id}_${no}_REW.zip`)}))}
+function balTxtNote(bal){return ostT(`KANAL DENGESİ: ${bal.side==='L'?'sol':'sağ'} kanal ${bal.db} dB öne alınmak istendi. ${bal.side==='L'?'SAĞ':'SOL'} kanalın ön kazancını ayrıca ${bal.db} dB düşürün.\n\n`,`CHANNEL BALANCE: the ${bal.side==='L'?'left':'right'} channel should be ${bal.db} dB forward. Lower the ${bal.side==='L'?'RIGHT':'LEFT'} channel’s preamp by another ${bal.db} dB.\n\n`)}
+/* sitenin elle giriş metninden REW "Filter Settings" dosyaları (kanal başına) */
+function rewFilters(txt,label,bal){const out={L:[],R:[]},hd={L:'',R:''};let cur=null;
+  txt.split(/\r?\n/).forEach(l=>{if(/^\s*(SOL|LEFT)(?=[\s(—-]|$)/i.test(l)){cur='L';hd.L=l.trim();return}if(/^\s*(SA[ĞG]|RIGHT)(?=[\s(—-]|$)/i.test(l)){cur='R';hd.R=l.trim();return}
+    const m=l.match(/Filter\s*\d+\s*:\s*(ON|OFF)\s+([A-Z]+)\s+Fc\s+([\d.]+)\s*Hz(?:\s+Gain\s+(-?[\d.]+)\s*dB)?(?:\s+Q\s+([\d.]+))?/i);if(m&&cur){let ty=m[2].toUpperCase();if((ty==='LS'||ty==='HS')&&m[5])ty+='C';out[cur].push({on:m[1].toUpperCase(),ty,fc:+m[3],g:m[4]!=null?+m[4]:null,q:m[5]!=null?+m[5]:null})}});
+  const pre=(txt.match(/(-?[\d.]+)\s*dB/)||[])[1];const d=new Date().toLocaleDateString('en-GB');
+  const mk=k=>{const nm=k==='L'?'Left':'Right';let s=`Filter Settings file\n\nRoom EQ V5.40\nDated: ${d}\n\nNotes:Objective Audio Lab - Objective Stereo Tune - ${label} - ${nm}. ${hd[k]} ${pre?'Preamp '+pre+' dB.':''}${bal&&bal.side!==k?` Channel balance: lower this channel by ${bal.db} dB.`:''}\n\nEqualiser: Generic\n`;
+    out[k].forEach((f,i)=>{s+=`Filter ${String(i+1).padStart(2,' ')}: ${f.on}  ${f.ty.padEnd(4,' ')} Fc ${f.fc.toFixed(1).padStart(8,' ')} Hz${f.g!=null?`  Gain ${f.g.toFixed(1).padStart(5,' ')} dB`:''}${f.q!=null?`  Q ${f.q.toFixed(2).padStart(6,' ')}`:''}\n`});
+    for(let i=out[k].length;i<20;i++)s+=`Filter ${String(i+1).padStart(2,' ')}: OFF None\n`;return s};
+  return{L:mk('L'),R:mk('R')}}
+/* kanal dengesi (sunucu henüz yapmıyorsa): Roon zip'indeki stereo filtrelerde öbür kanal X dB kısılır */
+async function zipBalance(ab,bal){const fl=await oalUnzip(ab),k=Math.pow(10,-bal.db/20),oc=bal.side==='L'?1:0;let n=0;
+  for(const f of fl){if(!/\.wav$/i.test(f.name))continue;const d=f.data,v=new DataView(d.buffer,d.byteOffset,d.byteLength);if(v.getUint32(0)!==0x52494646)continue;
+    let p=12,fmt=null,data=null;while(p+8<=d.length){const id=v.getUint32(p),sz=v.getUint32(p+4,true);if(id===0x666d7420)fmt={tag:v.getUint16(p+8,true),ch:v.getUint16(p+10,true),bits:v.getUint16(p+22,true),sub:v.getUint16(p+8,true)===0xFFFE?v.getUint16(p+32,true):0};if(id===0x64617461){data={o:p+8,n:Math.min(sz,d.length-p-8)};break}p+=8+sz+(sz&1)}
+    if(!fmt||!data||fmt.ch!==2)continue;const flt=fmt.tag===3||fmt.sub===3,B=fmt.bits/8,fr=B*2;
+    for(let o=data.o+oc*B;o+B<=data.o+data.n;o+=fr){if(flt&&B===4)v.setFloat32(o,v.getFloat32(o,true)*k,true);else if(flt&&B===8)v.setFloat64(o,v.getFloat64(o,true)*k,true);
+      else if(B===2)v.setInt16(o,Math.round(v.getInt16(o,true)*k),true);else if(B===4)v.setInt32(o,Math.round(v.getInt32(o,true)*k),true);
+      else if(B===3){let x=(v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getInt8(o+2)<<16));x=Math.round(x*k);v.setUint8(o,x&255);v.setUint8(o+1,(x>>8)&255);v.setUint8(o+2,(x>>16)&255)}}n++}
+  if(!n)throw new Error(ostT('filtrede stereo .wav bulunamadı','no stereo .wav in the filter'));return await oalZip(fl).arrayBuffer()}
+
+/* ---- ③ Objective Tune (çok kanal, Audyssey .ady) ---- */
+const OT={ady:null,mdat:null,id:null};
+function otRender(){const el=$('#otBody');if(!el)return;
+  el.innerHTML=`<div id="otLogin"></div>
+   <details class="info" style="margin-top:6px"><summary>${ostT('Nasıl kullanılır?','How to use it')}</summary><div class="infobody"><ol>${(ostEn()?['Install Audyssey MultEQ Editor on your phone or tablet (App Store / Google Play, paid) and run the calibration from that app, not from the amplifier menu: measure at least 3, ideally 6–8 positions; position 1 is the main seat.','In the app: Files → choose your file → Share / Export, and save the .ady file.','Upload it here; optionally add a REW measurement (.mdat) taken right after the calibration with MultEQ, Dynamic EQ and Dynamic Volume off, microphone at position 1.','You get corrected files (Normal, Hpy and their Bass+ versions) and a report. Start with “1- Normal”.','In MultEQ Editor: Files → Import, check, then Transfer to the amplifier. Keep the sound mode on Audyssey “Reference”.']:['Audyssey MultEQ Editor uygulamasını telefon ya da tablete kurun (App Store / Google Play, ücretli) ve kalibrasyonu amfi menüsünden değil bu uygulamadan yapın: en az 3, tercihen 6–8 konum; 1. konum ana koltuk.','Uygulamada Dosyalar → dosyanızı seçin → Paylaş / Dışa aktar ile .ady dosyasını kaydedin.','Buraya yükleyin; isterseniz kalibrasyondan hemen sonra, MultEQ / Dynamic EQ / Dynamic Volume kapalıyken, mikrofon 1. konumdayken alınmış REW ölçümünü (.mdat) de ekleyin.','Düzeltilmiş dosyalar (Normal, Hpy ve Bass+ sürümleri) ve rapor gelir. Önce “1- Normal” ile başlayın.','MultEQ Editor’de Dosyalar → İçe aktar, kontrol edin, Transfer ile amfiye gönderin. Ses modu Audyssey “Reference” kalsın.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>
+   <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="otAdyPick">📂 ${ostT('Audyssey dosyası (.ady)','Audyssey file (.ady)')}</button><span id="otAdyName" class="muted" style="font-size:12px">${OT.ady?OT.ady.name.replace(/[<>&]/g,''):''}</span></div>
+   <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" type="button" id="otMdatPick">📂 ${ostT('REW ölçümü (.mdat, isteğe bağlı)','REW measurement (.mdat, optional)')}</button><span id="otMdatName" class="muted" style="font-size:12px">${OT.mdat?OT.mdat.name.replace(/[<>&]/g,''):''}</span></div>
+   <input type="file" id="otAdy" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px"><input type="file" id="otMdat" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+   <div style="margin-top:10px"><b>${ostT('Ses tercihleri (isteğe bağlı)','Sound preferences (optional)')}</b>
+     <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otLive"><span><b>Live+</b> <span class="muted" style="font-size:12px">${ostT('Daha canlı, daha önde ses: tizdeki yumuşak düşüşün yaklaşık yarısı geri alınır. 1 hak daha kullanır.','A livelier, more forward sound: about half of the gentle treble roll-off is undone. Uses one more analysis.')}</span></span></label>
+     <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otHear"><span><b>${ostT('İşitme desteği','Hearing support')}</b> <span class="muted" style="font-size:12px">${ostT('Yaşla azalan tiz duyarlılığı ve diyalog anlaşılırlığı için ünsüz bandı ölçülü yükseltilir; merkez kanala tamamı, diğerlerine yarısı. 1 hak daha kullanır.','For age-related treble loss and dialogue clarity the consonant band is raised moderately; fully on the centre, half on the others. Uses one more analysis.')}</span></span></label>
+     <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otDeq"><span><b>Dynamic EQ</b> <span class="muted" style="font-size:12px">${ostT('Dosyalarda açık gelsin (varsayılan: kapalı).','Keep it on in the files (default: off).')}</span></span></label></div>
+   <div style="margin-top:8px"><b>${ostT('Kanal dengesi (isteğe bağlı)','Channel balance (optional)')}</b>
+     <div class="row" style="margin-top:4px"><select id="otBal" style="width:auto">${balOpts('0')}</select><span id="otBalNote" class="muted" style="font-size:12px"></span></div>
+     <p class="muted" style="font-size:12px;margin:4px 0 0">${ostT('Bir kulağı daha az duyanlar için: o taraftaki bütün kanallar (ön, yan, arka, tavan) 1–3 dB öne alınır. Ortada duran bir vokal hangi tarafa kayıyorsa öbür tarafı seçin.','For people who hear less with one ear: every channel on that side (front, side, rear, height) is raised 1–3 dB. If a centred vocal leans to one side, choose the other side.')}</p></div>
+   <div class="grid" style="margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">
+     <div><label class="f">${ostT('Oda uzunluğu (cm)','Room length (cm)')}</label><input type="text" id="otRL" inputmode="numeric"></div><div><label class="f">${ostT('Genişlik (cm)','Width (cm)')}</label><input type="text" id="otRW" inputmode="numeric"></div><div><label class="f">${ostT('Yükseklik (cm)','Height (cm)')}</label><input type="text" id="otRH" inputmode="numeric"></div></div>
+   <div class="grid" style="margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+     <div><label class="f">${ostT('Şehir (zorunlu)','City (required)')}</label><input type="text" id="otCity"></div><div><label class="f">${ostT('Rumuz (isteğe bağlı)','Nickname (optional)')}</label><input type="text" id="otNick"></div></div>
+   <label class="row muted" style="margin-top:8px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="otConsent"> <span>${ostT('Sonucumun kişisel bilgilerim olmadan (şehir, rumuz, ekipman, oda bilgisiyle) Objective Audio, Stereo Türkiye, Home Cinema Türkiye ve FilmSes sitelerinde ve Instagram hesabında örnek olarak yayınlanabileceğini kabul ediyorum.','I agree that my result may be published as an example, without my personal details (with city, nickname, equipment and room details), on the Objective Audio, Stereo Türkiye, Home Cinema Türkiye and FilmSes websites and Instagram account.')} <a href="${OST.B}/gizlilik-sozlesmesi/" target="_blank" rel="noopener">${ostT('Gizlilik','Privacy')}</a></span></label>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="otSend">🎛️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button></div>
+   <div id="otStat" style="margin-top:8px"></div><div id="otRes" style="margin-top:8px"></div>`;
+  const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=()=>{const f=$(inp);f.value='';f.click()};$(inp).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!re.test(f.name)){$('#otStat').innerHTML=`<span style="color:var(--warn)">${err}</span>`;return}OT[key]=f;$(nm).textContent=f.name;$('#otStat').textContent=''}};
+  pick('#otAdyPick','#otAdy',/\.ady$/i,'ady','#otAdyName',ostT('Audyssey .ady dosyası seçin.','Choose an Audyssey .ady file.'));
+  pick('#otMdatPick','#otMdat',/\.mdat$/i,'mdat','#otMdatName',ostT('REW ölçümleri için .mdat dosyası seçin.','Choose a .mdat file for the REW measurements.'));
+  const srvBal=!!(OST.cfg&&OST.cfg.options&&(OST.cfg.options.calBalance||OST.cfg.options.balance));
+  if(!srvBal){$('#otBal').disabled=true;$('#otBalNote').textContent=ostT('yakında: sunucu güncellemesiyle açılacak','coming soon with a server update')}
+  try{$('#otCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
+  $('#otSend').onclick=otSend;if(mode==='mc')ostMe()}
+function otSend(){const st=$('#otStat');if(!OT.ady){st.innerHTML=`<span style="color:var(--warn)">${ostT('Audyssey .ady dosyasını seçin.','Choose the Audyssey .ady file.')}</span>`;return}
+  if(OT.ady.size>60*1048576||(OT.mdat&&OT.mdat.size>60*1048576)){st.textContent=ostT('Dosya en fazla 60 MB olabilir.','Files can be at most 60 MB.');return}
+  const city=$('#otCity').value.trim();if(!city){st.innerHTML=`<span style="color:var(--warn)">${ostT('Şehir alanı zorunlu.','City is required.')}</span>`;return}
+  if(!$('#otConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
+  const fd=new FormData();fd.append('mode','cal');fd.append('systemType','cinema');fd.append('file',OT.ady,OT.ady.name);if(OT.mdat)fd.append('umik',OT.mdat,OT.mdat.name);
+  const hear=$('#otHear').checked,opts={live:$('#otLive').checked&&!hear,hearing:hear,deq_on:$('#otDeq').checked,sub_align:false,sub_invert:false};const bal=balParse($('#otBal').value);if(bal&&!$('#otBal').disabled)opts.balance=bal;
+  fd.append('opts',JSON.stringify(opts));[['roomL','#otRL'],['roomW','#otRW'],['roomH','#otRH']].forEach(([k,s])=>{const v=parseFloat($(s).value);if(v>0)fd.append(k,String(v/100))});
+  srvCommon(fd,city,$('#otNick').value.trim(),true);try{localStorage.setItem('oal-ost-city',city)}catch(e){}
+  srvSession(st).then(ok=>{if(!ok)return;$('#otRes').innerHTML='';srvSend(fd,st,(id,j)=>{OT.id=id;otResult(id,j)})})}
+function otResult(id,j){const fl=j.fileLinks||[];
+  $('#otRes').innerHTML=`${fl.length?fl.map((f,i)=>`<div class="row" style="margin:4px 0"><button class="btn sm" data-ot="${i}">⬇ ${String(f.label||f.no).replace(/[<>&]/g,'')}.ady</button></div>`).join(''):`<p class="muted">${ostT('Dosyalar raporda.','The files are in the report.')}</p>`}
+    <div class="row" style="margin-top:8px"><a class="btn pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
+    <p class="muted" style="font-size:12px">${ostT('Önce “1- Normal”i deneyin. Dosyayı MultEQ Editor’de Dosyalar → İçe aktar ile açıp Transfer ile amfiye gönderin; ses modu Reference kalsın. Orijinal dosyanızı saklayın.','Try “1- Normal” first. Open the file in MultEQ Editor with Files → Import and send it to the amplifier with Transfer; keep the sound mode on Reference. Keep your original file.')}</p>`;
+  $$('#otRes [data-ot]').forEach(b=>b.onclick=async()=>{const f=fl[+b.dataset.ot];const o=b.textContent;b.disabled=true;try{let u=f.url;if(!/^https?:/.test(u))u=OST.B+(u.startsWith('/')?'':'/')+u;const r=await fetch(u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);await ostShareFile(await r.blob(),`${String(f.label||f.no).replace(/[^\wığüşöçİĞÜŞÖÇ +-]/g,'_')}.ady`)}catch(e){$('#otStat').textContent=ostT('Dosya alınamadı: ','Could not get file: ')+(e.message||e)}finally{b.disabled=false;b.textContent=o}})}
+
+/* ---- ① Ölçüm al (stereo): sinyal dosyasıyla kayıt ---- */
+async function capRecord(maxSec,onStart,ab){const sr=ctx.sampleRate,len=Math.round(sr*maxSec),rec=new Float32Array(len);let w=0,peak=0;
+  const sp=ctx.createScriptProcessor(4096,1,1),z=ctx.createGain();z.gain.value=0;micSrc.connect(sp);sp.connect(z);z.connect(ctx.destination);let started=false;const cv=$('#capMeter');
+  await new Promise(res=>{sp.onaudioprocess=e=>{if(!started){started=true;onStart&&onStart()}const d=e.inputBuffer.getChannelData(0);let p=0;for(let i=0;i<d.length&&w<len;i++){rec[w++]=d[i];const a=Math.abs(d[i]);if(a>p)p=a}peak=Math.max(peak,p);
+    const db=20*Math.log10(p+1e-9);if(cv){const x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=28;x.clearRect(0,0,W,H);x.fillStyle=db>-1?'#ef4444':db>-3?'#f59e0b':db<-45?'#64748b':'#4ade80';x.fillRect(0,0,W*Math.max(0,Math.min(1,(db+60)/60)),H)}
+    $('#capLvl').textContent=`${Math.round(w/sr)} ${ostT('sn','s')} · ${db.toFixed(0)} dBFS`;if(w>=len||(ab&&ab.stop))res()}});
+  sp.onaudioprocess=null;sp.disconnect();z.disconnect();return{rec:rec.subarray(0,w),peak:20*Math.log10(peak+1e-9)}}
+function capBusy(b){CAP.busy=b;$('#capGo').disabled=b;$('#capStop').disabled=!b;const f=$('#capFileGo');if(f)f.disabled=b}
+function capAbort(){if(CAP.ab){CAP.ab.stop=true;CAP.ab.user=true}try{CAP.src&&CAP.src.stop()}catch(e){}CAP.src=null;try{if(conn&&conn.open&&CAP.remote)conn.send({t:'stop'})}catch(e){}}
+async function capRun(how){if(CAP.busy)return;const st=$('#capStat'),layout=capLayout();if(mode!=='st'){st.textContent=ostT('Üstten Stereo’yu seçin.','Choose Stereo at the top.');return}
+  const remote=how==='tv';if(remote&&!(conn&&conn.open)){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce Apple TV’ye dokunun ya da oynatıcı kodunu girip “Bağlan”a basın. TV yoksa aşağıdaki “dosyayı indirip çalın” bölümünü kullanın.','First tap the Apple TV or enter the player code and press “Connect”. No TV? Use “download the file and play it” below.')}</span>`;return}
+  if(!(await startMic()))return;try{stopSeq();stopAll();lfeStop();genStop();stopObj()}catch(e){}
+  capBusy(true);const ab={stop:false};CAP.ab=ab;CAP.remote=remote;let sig;
+  try{st.textContent=ostT('Ölçüm sinyali hazırlanıyor…','Preparing the measurement signal…');sig=await capSignal(layout)}catch(e){st.innerHTML=`<span style="color:var(--warn)">${e.message}</span>`;capBusy(false);return}
+  const dur=sig.buf.duration;let r;
+  try{
+    if(how==='phone'){st.textContent=ostT('Ölçülüyor: telefon sinyali çalıyor, sessiz olun… (yaklaşık 35 sn)','Measuring: the phone is playing the signal, keep quiet… (about 35 s)');
+      r=await capRecord(dur+3.6,()=>{const s=new AudioBufferSourceNode(ctx,{buffer:sig.buf}),g=ctx.createGain();g.gain.value=dbg(volDb);s.connect(g);g.connect(outBus);s.start(ctx.currentTime+.5);CAP.src=s},ab)}
+    else if(remote){st.textContent=ostT('Ölçülüyor: sinyal TV / bilgisayarda çalıyor, sessiz olun…','Measuring: the signal is playing on the TV / computer, keep quiet…');let reply=null;
+      r=await capRecord(dur+20,()=>{remoteCall({t:'signal',layout,url:sig.url},20000).then(m=>{reply=m;if(m.t==='err'){ab.stop=true;return}setTimeout(()=>{ab.stop=true},((m.dur||dur)+3.5)*1000)}).catch(e=>{reply={t:'err',msg:e.message};ab.stop=true})},ab);
+      if(!reply||reply.t==='err')throw new Error(reply?reply.msg:ostT('Oynatıcı yanıt vermedi.','The player did not respond.'))}
+    else{st.innerHTML=ostT('<b>Kayıt sürüyor.</b> Şimdi ölçüm dosyasını amfiye bağlı cihazdan çalın (en geç 30 saniye içinde). Dosya bitince “■ Durdur”a basın; 90 saniyede kendiliğinden durur.','<b>Recording.</b> Now play the measurement file on the device connected to the amplifier (within 30 seconds). When it ends press “■ Stop”; it stops by itself after 90 seconds.');
+      r=await capRecord(90,null,ab);ab.user=false}
+  }catch(e){st.innerHTML=`<span style="color:var(--warn)">${e.message}</span>`;capBusy(false);CAP.src=null;return}
+  CAP.src=null;capBusy(false);if(ab.user){st.textContent=ostT('Durduruldu.','Stopped.');return}
+  capFinish(r,how,layout)}
+function capFinish(r,how,layout){const st=$('#capStat'),sr=ctx.sampleRate,sig=CAP.sig[layout];
+  if(r.rec.length<sr*25){st.innerHTML=`<span style="color:var(--warn)">${ostT('Kayıt çok kısa: sinyal yaklaşık 32 saniye. Tekrar deneyin.','Recording too short: the signal is about 32 seconds. Try again.')}</span>`;return}
+  if(r.peak>-1){st.innerHTML=`<span style="color:var(--warn)">${ostT('Kayıt kesildi (clipping). Sesi biraz kısıp yeniden ölçün.','The recording clipped. Turn the volume down a little and measure again.')}</span>`;return}
+  if(r.peak<-50){st.innerHTML=`<span style="color:var(--warn)">${ostT('Kayıtta sinyal yok ya da çok kısık. Sesi açın, bağlantıyı kontrol edip yeniden ölçün.','No signal in the recording, or it is far too quiet. Turn the volume up, check the connection and measure again.')}</span>`;return}
+  let dec;try{dec=capDecode(r.rec,sr,sig)}catch(e){st.innerHTML=`<span style="color:var(--warn)">${e.message}</span>`;return}
+  const good=dec.chans.filter(c=>c.snr>12);if(good.length<2){st.innerHTML=`<span style="color:var(--warn)">${ostT('Sol ve sağ tarama kayıtta bulunamadı. Sinyalin baştan sona çaldığından, sesin yeterli olduğundan ve odanın sessiz olduğundan emin olup tekrar deneyin.','The left and right sweeps were not found in the recording. Make sure the whole signal played, the level was enough and the room was quiet, then try again.')}</span>`;return}
+  const usb=!!$('#micSel').value,capId='c'+Date.now().toString(36);
+  CAP.last={id:capId,rec:r.rec,sr,layout,src:how,usb,micLabel:($('#micSel').selectedOptions[0]||{}).textContent||'',date:new Date().toISOString(),peak:r.peak};
+  const res=capToMeas(dec,{sr,layout,src:{phone:ostT('telefon','phone'),tv:'TV',file:ostT('dosya','file')}[how],vol:how==='phone'?volDb:0,usb,capId,micName:CAP.last.micLabel});
+  const l=res.find(x=>x.m.ch==='L'),rr=res.find(x=>x.m.ch==='R');
+  let msg=`<span style="color:#4ade80">✓ ${ostT('Sol ve sağ hoparlör ölçüldü','Left and right speakers measured')}</span>`;
+  if(l&&rr){const lv=m=>bandAvg(m.db,500,2000),d=lv(rr.m)-lv(l.m),dt=rr.m.dly-l.m.dly;msg+=` · ${ostT('sağ − sol seviye','right − left level')} ${d>=0?'+':''}${d.toFixed(1)} dB · ${ostT('varış farkı','arrival difference')} ${dt>=0?'+':''}${dt.toFixed(2)} ms (${Math.round(dt*34.3)} cm)`;
+    const mn=Math.min(l.snr,rr.snr);if(mn<25)msg+=` <span style="color:var(--warn)">· ${ostT('kayıt gürültülü; mümkünse sesi biraz açıp tekrar ölçün','the recording is noisy; if possible turn up a little and measure again')}</span>`;
+    if(l.m.pol!==rr.m.pol)msg+=` <span style="color:var(--warn)">· ${ostT('sol ve sağ ters fazda görünüyor: hoparlör kablolarının + / − uçlarını kontrol edin','left and right look out of phase: check the + / − ends of the speaker cables')}</span>`}
+  st.innerHTML=msg;renderSummary(res.map(x=>x.m),[]);updUse();const t=$('#ostCapTxt');if(t)t.textContent=ostT('Son ölçüm','Latest measurement')+': '+capDesc(CAP.last);
+  if(!OST.mdat){OST.src='cap';const rb=document.querySelector('input[name=ostSrc][value=cap]');if(rb)rb.checked=true}}
+function capHelp(){const el=$('#capFileHelp');if(!el)return;const layout=capLayout(),url=`${OST.API}/signal/${layout}.wav`;
+  el.innerHTML=`<p>${ostT('Ölçüm dosyası, telefonun kaydettiği sinyalin aynısıdır (WAV, 48 kHz, yaklaşık 32 sn). Amfiye bağlı herhangi bir cihazdan çalabilirsiniz; telefon yalnız kaydeder.','The measurement file is the same signal the phone records (WAV, 48 kHz, about 32 s). Play it from any device connected to the amplifier; the phone only records.')}</p>
+   <div class="row"><a class="btn sm" href="${url}" target="_blank" rel="noopener" download>⬇ ${layout}.wav</a><button class="btn sm" id="capShare" type="button">${ostT('Bağlantıyı paylaş','Share link')}</button></div>
+   <p style="margin-top:8px"><b>${ostT('Nasıl çalınır?','How to play it')}</b></p><ul>
+   <li><b>${ostT('USB bellek','USB stick')}:</b> ${ostT('dosyayı belleğe kopyalayın, amfinin ya da müzik çalarınızın USB girişine takıp çalın (cihaz WAV çalabilmeli).','copy the file to a stick, plug it into the USB input of the amplifier or streamer and play it (the device must play WAV).')}</li>
+   <li><b>${ostT('Bilgisayar','Computer')}:</b> ${ostT('Roon, foobar2000, VLC ya da benzeri bir programla çalın; ekolayzer, ses iyileştirme ve Roon DSP kapalı olsun. Bilgisayar amfiye USB DAC, HDMI ya da dijital çıkışla bağlı olmalı.','play it with Roon, foobar2000, VLC or similar; equaliser, sound enhancements and Roon DSP off. The computer must be connected to the amplifier through a USB DAC, HDMI or a digital output.')}</li>
+   <li><b>${ostT('Başka bir telefon ya da tablet','Another phone or tablet')}:</b> ${ostT('dosyayı açıp AirPlay, Bluetooth ya da kabloyla amfiye çalın. Bluetooth gecikmesi sorun değildir: sinyalin içindeki işaretlerle düzeltilir.','open the file and play it to the amplifier over AirPlay, Bluetooth or a cable. Bluetooth delay is not a problem: it is corrected with the markers in the signal.')}</li>
+   <li><b>${ostT('Streamer / ağ oynatıcı','Streamer / network player')}:</b> ${ostT('dosyayı ağdaki müzik klasörünüze (NAS) koyup oradan çalın.','put the file in your network music folder (NAS) and play it from there.')}</li></ul>
+   <p class="muted" style="font-size:12px">${ostT('Amfiyi Direct / Pure Direct moduna alın; oda düzeltmesi ve sanal surround kapalı olsun. Normal dinleme seviyesi yeterli.','Put the amplifier in Direct / Pure Direct; room correction and virtual surround off. Normal listening level is enough.')}</p>
+   <p><b>${ostT('Ölçüm','Measurement')}:</b> ${ostT('önce aşağıdaki düğmeye basın, sonra 30 saniye içinde dosyayı çalın. Dosya 5 saniyelik hazırlıkla (3 kısa, 1 uzun bip) başlar.','press the button below first, then play the file within 30 seconds. It starts with a 5-second count-in (3 short beeps, 1 long).')}</p>
+   <div class="row"><button class="btn pri" id="capFileGo" type="button">● ${ostT('Kaydı başlat (dosyayı ben çalacağım)','Start recording (I will play the file)')}</button></div>`;
+  $('#capShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Objective Audio Lab',url});else{await navigator.clipboard.writeText(url);$('#capStat').textContent=ostT('Bağlantı kopyalandı.','Link copied.')}}catch(e){}};
+  $('#capFileGo').onclick=()=>capRun('file')}
+$('#capGo').onclick=()=>capRun(curMM()==='tv'?'tv':'phone');
+$('#capStop').onclick=()=>{if(!CAP.ab)return;if(CAP.ab&&!CAP.remote&&!CAP.src){CAP.ab.stop=true}else capAbort()};
+$('#capLayout').onchange=()=>{capHelp()};
+/* ---- ② Ölçümü kullan ---- */
+function useMeas(){if(CAP.last){const a=meas.filter(m=>m.cap===CAP.last.id&&m.ir);if(a.length)return a}const on=meas.filter(m=>m.on&&m.ir);return on.length?on:meas.filter(m=>m.ir).slice(-2)}
+function updUse(){const el=$('#useSrc');if(!el)return;const ms=useMeas();
+  el.innerHTML=CAP.last&&mode==='st'?`${ostT('Son ölçüm','Latest measurement')}: ${capDesc(CAP.last)}`:ms.length?`${ostT('Seçili ölçümler','Selected measurements')}: ${ms.map(m=>m.ch).join(', ')}`:ostT('Henüz ölçüm yok: yukarıda “① Ölçüm al”.','No measurement yet: see “① Take a measurement” above.')}
+$('#useRew').onclick=async()=>{const st=$('#useStat'),ms=useMeas();if(!ms.length){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce ölçüm alın.','Take a measurement first.')}</span>`;return}
+  const files=[],tag=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+  ms.forEach(m=>{const nm=`${m.ch}`.replace(/[^\w-]/g,'_');let t=`* Objective Audio Lab: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic||''}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
+    files.push({name:`${nm}_IR.wav`,data:oalWavF32(m.ir,m.sr)},{name:`${nm}_FR.txt`,data:new TextEncoder().encode(t)})});
+  files.push({name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(ostT(`Objective Audio Lab ölçümü (${tag})\n\n_IR.wav: darbe tepkisi (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frekans tepkisi. REW: File → Import → Import frequency response.\nDarbe tepkisi tepeden 50 ms önce başlar; kanallar arası varış farkı ölçüm listesindeki tabloda.\n`,`Objective Audio Lab measurement (${tag})\n\n_IR.wav: impulse response (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frequency response. REW: File → Import → Import frequency response.\nEach impulse starts 50 ms before its peak; the arrival difference between channels is in the table above the measurement list.\n`))});
+  try{await ostShareFile(oalZip(files),`OAL_REW_${tag}.zip`);st.textContent=ostT('REW dosyaları hazır.','REW files ready.')}catch(e){st.textContent=e.message}};
+$('#useRaw').onclick=async()=>{if(!CAP.last){$('#useStat').innerHTML=`<span style="color:var(--warn)">${ostT('Ham kayıt yalnız “Ölçümü başlat” ile alınan ölçümlerde var.','A raw recording exists only for measurements taken with “Start measurement”.')}</span>`;return}
+  await ostShareFile(ostWav([CAP.last.rec],CAP.last.sr),`OAL_kayit_${CAP.last.id}.wav`)};
+$('#useEq').onclick=()=>{if(!CAP.last){$('#useStat').innerHTML=`<span style="color:var(--warn)">${ostT('Önce “① Ölçüm al” ile ölçüm alın.','Take a measurement with “① Take a measurement” first.')}</span>`;return}
+  OST.src='cap';const r=document.querySelector('input[name=ostSrc][value=cap]');if(r){r.checked=true;r.dispatchEvent(new Event('change'))}$('#eqCard').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#useReport').onclick=()=>{const st=$('#useStat');const irOk=OST.cfg&&OST.cfg.endpoints&&OST.cfg.endpoints.analyzeIr;
+  if(mode==='st'&&!CAP.last){st.innerHTML=`<span style="color:var(--warn)">${ostT('Rapor için “Ölçümü başlat” ile alınmış bir ölçüm gerekir.','The report needs a measurement taken with “Start measurement”.')}</span>`;return}
+  if(mode==='mc'&&!irOk){st.innerHTML=`${ostT('Çok kanallı ölçümlerin buradan rapora gönderilmesi sunucu güncellemesiyle açılacak. Şimdilik dosyayla ölçüm için sitedeki sayfayı kullanabilirsiniz.','Sending multichannel measurements to the report from here will open with a server update. For now you can use the site’s page to measure with a file.')} <a class="btn sm" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">↗</a>`;return}
+  let city='';try{city=localStorage.getItem('oal-ost-city')||''}catch(e){}
+  st.innerHTML=`<div class="note"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><label class="f">${ostT('Şehir (zorunlu)','City (required)')}</label><input type="text" id="repCity" value="${city.replace(/"/g,'')}"></div><div><label class="f">${ostT('Rumuz (isteğe bağlı)','Nickname (optional)')}</label><input type="text" id="repNick"></div></div>
+    <label class="row muted" style="margin-top:6px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="repConsent"> <span>${ostTx('texts.consent')||''}</span></label>
+    <div class="row" style="margin-top:6px"><button class="btn pri sm" id="repGo">📊 ${ostT('Gönder','Send')}</button><span class="muted" style="font-size:12px">${ostT('1 analiz hakkı kullanır.','Uses one analysis.')}</span></div><div id="repStat" style="margin-top:6px"></div></div>`;
+  $('#repGo').onclick=()=>{const rs=$('#repStat'),c=$('#repCity').value.trim();if(!c){rs.innerHTML=`<span style="color:var(--warn)">${ostT('Şehir alanı zorunlu.','City is required.')}</span>`;return}
+    if(!$('#repConsent').checked){rs.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
+    try{localStorage.setItem('oal-ost-city',c)}catch(e){}let fd;
+    if(mode==='st')fd=capFd(CAP.last);
+    else{fd=new FormData();fd.append('kind','ir');fd.append('systemType','cinema');const ms=useMeas();fd.append('channels',JSON.stringify(ms.map(m=>({ch:m.ch,delayMs:m.dly,ref:m.dref,mic:m.ms}))));ms.forEach(m=>fd.append('ir_'+m.ch,new Blob([oalWavF32(m.ir,m.sr)],{type:'audio/wav'}),m.ch+'.wav'))}
+    srvCommon(fd,c,$('#repNick').value.trim(),true);
+    srvSession(rs).then(ok=>{if(!ok)return;srvSend(fd,rs,id=>{rs.innerHTML=`<span style="color:#4ade80">✓ ${ostT('Rapor hazır.','Report ready.')}</span> <a class="btn sm pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a>`})})}};
+
 async function ostGetFile(name){const c=OST.cfg,u=c.endpoints.file.replace('{id}',OST.id).replace('{file}',name);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);return r.blob()}
 async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name!=='AbortError')throw e}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}
+/* ===== Ölçüm kaydı: sitenin ölçüm sinyali (stereo.wav) telefon, Apple TV / bilgisayar ya da başka bir cihazdan çalar, telefon kaydeder.
+   Kayıt hem bu uygulamada çözülür (sol/sağ darbe tepkisi → grafik, REW dosyası) hem de olduğu gibi siteye gönderilebilir (rapor, Stereo EQ). ===== */
+const CAP={sig:{},last:null,rec:null,play:null};
+function capLayout(){const s=$('#capLayout');return s&&s.value==='2.1'?'2.1':'stereo'}
+async function capSignal(layout){layout=layout||'stereo';if(CAP.sig[layout])return CAP.sig[layout];
+  const url=`${OST.API}/signal/${encodeURIComponent(layout)}.wav`;const r=await fetch(url);if(!r.ok)throw new Error(L('Ölçüm sinyali indirilemedi','Could not download the measurement signal')+' ('+r.status+')');
+  const ab=await r.arrayBuffer();ensureCtx();const buf=await ctx.decodeAudioData(ab.slice(0));
+  return CAP.sig[layout]={layout,url,buf,info:capSegments(buf)}}
+/* sinyalin içindeki taramaları bul: 3 sn'den uzun ses bölgeleri, hangi kanalda çaldıklarıyla */
+function capSegments(buf){const sr=buf.sampleRate,nc=buf.numberOfChannels,ch=[];for(let c=0;c<nc;c++)ch.push(buf.getChannelData(c));
+  const fr=Math.round(sr*.01),n=Math.floor(buf.length/fr),act=ch.map(x=>{const a=new Uint8Array(n);for(let k=0;k<n;k++){let m=0;for(let i=k*fr;i<(k+1)*fr;i++){const v=Math.abs(x[i]);if(v>m)m=v}a[k]=m>2e-3?1:0}return a});
+  const env=new Float32Array(n);for(let k=0;k<n;k++){let s=0;for(let c=0;c<nc;c++)for(let i=k*fr;i<(k+1)*fr;i+=2)s+=ch[c][i]*ch[c][i];env[k]=Math.sqrt(s/(fr/2*nc))}
+  const segs=[];let s=-1,mask=0;
+  for(let k=0;k<=n;k++){let m=0;if(k<n)for(let c=0;c<nc;c++)if(act[c][k])m|=1<<c;
+    if(m){if(s<0){s=k;mask=0}mask|=m}else if(s>=0){if((k-s)*fr/sr>3)segs.push({a:s*fr,b:k*fr,mask});s=-1}}
+  segs.forEach(g=>{const c=Math.log2(g.mask&-g.mask)|0,x=ch[c];let i=Math.max(0,g.a-fr);while(i<g.b&&Math.abs(x[i])<2e-3)i++;g.a=i;
+    let j=Math.min(x.length-1,g.b+fr);while(j>g.a&&Math.abs(x[j])<2e-3)j--;g.b=j+1;g.chs=[];for(let q=0;q<nc;q++)if(g.mask&(1<<q))g.chs.push(q)});
+  const one=segs.find(g=>g.chs.length===1);if(!one)throw new Error('sinyal');const tc=ch[one.chs[0]];
+  /* taramayı biraz geniş al: sönümlemenin tamamı şablonda olsun */
+  const tmpl=tc.slice(one.a,one.b);let amp=0;for(let i=0;i<tmpl.length;i++)amp=Math.max(amp,Math.abs(tmpl[i]));
+  return{sr,nc,segs,env,fr,tmpl,amp}}
+/* kaydı sinyale hizala (10 ms zarflarla), sonra her tek kanallı taramayı ayrı ayrı ters evriştir */
+function capDecode(rec,sr,sig){const I=sig.info;if(sr!==I.sr)throw new Error(L('Örnekleme hızı uyuşmuyor','Sample rate mismatch'));
+  const fr=I.fr,n=Math.floor(rec.length/fr),re=new Float32Array(n);for(let k=0;k<n;k++){let s=0;for(let i=k*fr;i<(k+1)*fr;i+=2)s+=rec[i]*rec[i];re[k]=Math.sqrt(s/(fr/2))}
+  /* log zarf, gürültü tabanından kırpılmış: oda yansıması ve seviye farkından az etkilenir */
+  const lg=a=>{const s=Array.from(a).sort((x,y)=>x-y),fl=s[Math.floor(s.length*.2)]+1e-9,o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=Math.max(0,Math.min(40,20*Math.log10((a[i]+1e-12)/fl)));return o};
+  const E=lg(I.env),R=lg(re),m=E.length;let best=-1,lag=0;
+  if(R.length<m*0.8)throw new Error(L('Kayıt çok kısa: sinyalin tamamı kayda girmemiş.','Recording too short: the whole signal is not in it.'));
+  const em=E.reduce((a,b)=>a+b,0)/m;
+  for(let l=-Math.floor(m*.1);l<=R.length-Math.floor(m*.9);l++){let s=0;for(let k=0;k<m;k++){const j=k+l;if(j<0||j>=R.length)continue;s+=(E[k]-em)*R[j]}if(s>best){best=s;lag=l}}
+  const out=[];
+  for(const g of I.segs){if(g.chs.length!==1)continue;const exp=lag*fr+g.a,ws=Math.max(0,exp-Math.round(sr*.5)),we=Math.min(rec.length,exp+(g.b-g.a)+Math.round(sr*1.6));
+    if(we-ws<(g.b-g.a))continue;const D=deconv(rec.subarray(ws,we),I.tmpl,sr,15,Math.min(20000,sr*.46),1.4),pk=D.pk,pi=D.pi,H=D.h;
+    const st0=Math.max(0,pi-Math.round(sr*.05)),irLen=Math.round(sr*.65),ir=new Float32Array(irLen);for(let k=0;k<irLen&&st0+k<H.length;k++)ir[k]=H[st0+k]*I.amp;
+    const tail=ir.slice(Math.round(sr*.45));let tm=1e-12;for(const v of tail)tm=Math.max(tm,Math.abs(v));
+    out.push({c:g.chs[0],ir,ipk:pi-st0,arr:(ws+pi-exp)/sr*1000,pk:pk*I.amp,snr:20*Math.log10(pk*I.amp/tm)})}
+  return{lag:lag*fr/sr,chans:out}}
+const CAP_CH=['L','R','C','SW','SL','SR','BL','BR'];
+/* çözülen kanalları ölçüm listesine ekle (grafik, analiz, REW dışa aktarma bunları kullanır) */
+function capToMeas(dec,meta){const sr=meta.sr,res=[];const a0=dec.chans.length?Math.min(...dec.chans.map(c=>c.arr)):0;
+  const useU=meta.usb&&umikCal,useP=!meta.usb&&$('#pfApply').checked&&profile,Aeff=dbg(meta.vol||0)*(CAP.sig[meta.layout]?CAP.sig[meta.layout].info.amp:1);
+  const tag=new Date().toLocaleTimeString(window.LANG==='en'?'en-GB':'tr-TR',{hour:'2-digit',minute:'2-digit'});
+  for(const c of dec.chans){const ch=CAP_CH[c.c]||('K'+(c.c+1)),fr=frFromIR(c.ir,c.ipk,sr);
+    for(let j=0;j<LOGF.length;j++){const f=LOGF[j];let d=fr[j]+20*Math.log10(Aeff/Math.SQRT2)+calOff;if(useU)d-=interpLog(umikCal.f,umikCal.g,f);if(useP)d+=interpLog(BANDS,profile.b,Math.max(20,Math.min(20000,f)));fr[j]=d}
+    const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:`${ch} · ${meta.src} ${tag}`,date:new Date().toISOString(),ch,mic:meta.micName||'',sr,on:true,col:MCOL[meas.length%MCOL.length],
+      db:fr,ir:c.ir,ipk:c.ipk,dly:c.arr-a0,dref:'L',pol:c.ir[c.ipk]>=0?1:-1,ms:meta.usb?(umikCal?'umik':'ext'):(useP?'profile':'raw'),cap:meta.capId};
+    meas.push(m);res.push({m,snr:c.snr})}
+  msSave();renderMsList();drawMs();return res}
 /* Eversolo: Roon convolution .zip -> 48 kHz mono L/R WAV (32-bit float) in a new .zip */
 async function oalUnzip(ab){const v=new DataView(ab),u=new Uint8Array(ab);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
   if(e<0)throw new Error(ostT('zip okunamadı','could not read zip'));const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out=[];
@@ -2096,7 +2387,7 @@ async function oalEversoloZip(ab,no){const fl=await oalUnzip(ab),wavs={};fl.forE
   const s=sets.find(x=>x.rate===48000)||sets.sort((a,b)=>b.rate-a.rate)[0];const cache=new Map(),get=async p=>{if(!cache.has(p.w))cache.set(p.w,await oalDecode48(p.w.data,p.w));const ch=cache.get(p.w);return ch[Math.min(p.fc,ch.length-1)]};
   const l=await get(s.L),r=await get(s.R);const note=(ostEn()?`Objective Audio Lab - Eversolo room correction filter (${no})\nL = left channel, R = right channel. 48 kHz, 32-bit float, mono.\nSource: Roon filter at ${s.rate} Hz${s.rate===48000?'':' (resampled to 48 kHz)'}.\nIf the Eversolo plays through Roon, do not load this file: Roon already applies the correction.`:`Objective Audio Lab - Eversolo oda düzeltme filtresi (${no})\nL = sol kanal, R = sağ kanal. 48 kHz, 32-bit float, mono.\nKaynak: ${s.rate} Hz Roon filtresi${s.rate===48000?'':' (48 kHz’e dönüştürüldü)'}.\nEversolo Roon üzerinden çalıyorsa bu dosyayı yüklemeyin: düzeltmeyi Roon zaten uygular.`);
   return oalZip([{name:`${no}_Eversolo_48k_L.wav`,data:oalWavF32(l,48000)},{name:`${no}_Eversolo_48k_R.wav`,data:oalWavF32(r,48000)},{name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(note)}])}
-setTimeout(()=>{const m=$('#ostMic');if(m)m.onchange=ostLoadCfg;ostLoadCfg()},0);
+setTimeout(()=>{ostSyncMic();ostLoadCfg();capHelp();updUse()},0);
 
 </script>
 </body>
