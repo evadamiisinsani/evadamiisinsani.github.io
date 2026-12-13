@@ -144,14 +144,20 @@ details.info details summary{font-weight:600}details.info ul{margin:6px 0 0;padd
 .ovl h2{margin:0 0 6px;font-size:20px}.ovl .x{position:absolute;top:10px;right:10px;border:0;background:none;color:var(--mut);font-size:20px}
 .ovl ul{padding-left:18px;margin:8px 0;line-height:1.6}.ovl .big{width:100%;padding:13px;font-size:16px;font-weight:800;border-radius:12px;border:0;margin-top:8px}
 .langbtn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:17px;font-weight:700}
-label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .muted{color:rgba(15,23,42,.75)}.flow{margin:6px 0 0;padding-left:20px;line-height:1.6}.flow li{margin:2px 0}#useCard .btn{text-align:left;line-height:1.3;padding:10px 12px}
+label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .muted{color:rgba(15,23,42,.75)}.srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.srcgrid button{text-align:left;background:#0f172a;border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:10px;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.srcgrid button b{font-size:13px}.srcgrid button span{font-size:11px;color:#94a3b8}.srcgrid button.on{border-color:#e8b730;background:rgba(232,183,48,.12);box-shadow:0 0 0 1px #e8b730 inset}
+.hint{color:#e8b730;font-weight:600;font-size:11.5px;margin-left:4px}
+.btn.gold,a.btn.gold{text-decoration:none;background:#e8b730;color:#141006;border-color:#e8b730;font-weight:700}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23e8b730' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:14px 9px;padding-right:34px!important}
+#micDlg .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;margin:auto}
+.flow{margin:6px 0 0;padding-left:20px;line-height:1.6}.flow li{margin:2px 0}#useCard .btn{text-align:left;line-height:1.3;padding:10px 12px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.13a</span>
+    <span class="badge">PREVIEW · v2026.12.13b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -290,21 +296,41 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
   <div class="card" id="modeCard" data-am="st mc">
     <h2>① Take a measurement</h2>
     <div class="mgrid" id="mmGrid">
-      <button data-mm="phone"><b>📱 Measure with the phone</b><span>The phone plays the sound too</span></button>
-      <button data-mm="tv"><b>📺 TV / computer plays, phone measures</b><span>Apple TV, Android TV ya da bilgisayar</span></button>
+      <button data-mm="phone"><b>📱 Measure with the phone</b><span>The amplifier plays, the phone records</span></button>
+      <button data-mm="tv"><b>📺 Measure with the TV app</b><span>Apple TV’de Objective Audio Lab</span></button>
     </div>
     <div id="mmHow"></div>
-    <details class="info" data-mm-show="phone" style="margin-top:8px"><summary>⚠️ Read before measuring</summary><div class="infobody">
+    <div data-mm-show="phone" style="margin-top:10px">
+      <label class="f">Which device plays the sound? <span class="hint">▼ choose one</span></label>
+      <div class="srcgrid" id="srcGrid">
+        <button data-src="cable"><b>🔌 This phone, by cable</b><span data-am="st">Headphone output or USB-C → 3.5 mm → the amplifier’s AUX input</span><span data-am="mc">USB-C / Lightning → HDMI adapter → AV receiver</span></button>
+        <button data-src="computer"><b>💻 Computer / Android TV</b><span>Plays the file or becomes the player</span></button>
+        <button data-src="wireless"><b>📶 Another phone / tablet</b><span>Over AirPlay or Bluetooth</span></button>
+        <button data-src="usb"><b>💾 USB stick</b><span>The USB input of the amplifier or music player</span></button>
+      </div>
+      <div id="srcHow" class="note" style="margin-top:8px"></div>
+      <div data-src-show="computer" style="margin-top:8px">
+        <label class="f">To make a computer the player: the 6-digit code on the player screen</label>
+        <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Connect</button><button class="btn sm" id="playerOpen">💻 Make this device the player</button></div>
+      </div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">There is no measuring through the phone’s own small speaker: the sound must always play from the amplifier and your speakers.</p>
+    </div>
+    <div data-mm-show="tv" style="margin-top:10px">
+      <div id="tvBox"><label class="f">Apple TV</label><div class="row" id="tvList"><span class="muted" id="tvHint">Looking for the Objective Audio Lab Apple TV app on the same Wi-Fi network…</span></div></div>
+      <p class="muted" id="tvWeb" style="font-size:12px;margin:6px 0 0">The Apple TV link works in the iPhone / iPad app. Keep Objective Audio Lab open on the TV with the phone and TV on the same Wi-Fi; the TV appears in the list, tap it.</p>
+    </div>
+    <div id="msPairSt" class="muted" style="margin-top:6px;font-size:13px"></div>
+    <details class="info" style="margin-top:8px"><summary>⚠️ Read before measuring</summary><div class="infobody">
       <ul>
         <li data-am="st"><b>Connection:</b> connect the phone to the amplifier by cable (headphone output or a USB-C / Lightning – 3.5 mm adapter → the amplifier’s AUX / line input; a <b>3-pole (TRS)</b> cable), AirPlay or Bluetooth. AirPlay is lossless. Bluetooth works too; its delay is corrected automatically, but some Android phones switch Bluetooth to call mode while the microphone is on and the treble is lost.</li>
         <li data-am="mc"><b>Connection:</b> for multichannel the phone must be connected to the AV receiver over HDMI (USB-C / Lightning → HDMI adapter). Bluetooth and AirPlay carry only 2 channels.</li>
-        <li><b>Amfi:</b> Direct / Pure Direct; room correction (Audyssey, Dirac, Roon DSP etc.), virtual surround and sound enhancements off. Otherwise you measure the corrected sound.</li>
-        <li><b>Telefon:</b> at the main listening seat, at ear height, held still (tripod or table); screen up, the bottom edge (main microphone) pointing between the speakers. Remove the case and do not touch it while measuring.</li>
-        <li><b>Oda:</b> no talking, air conditioning or fan noise.</li>
-        <li><b>Seviye:</b> normal listening level (about 75–80 dB at the seat with pink noise). The level meter should stay green; if it turns red, turn down.</li>
+        <li><b>Amplifier:</b> Direct / Pure Direct; room correction (Audyssey, Dirac, Roon DSP etc.), virtual surround and sound enhancements off. Otherwise you measure the corrected sound.</li>
+        <li><b>Phone:</b> at the main listening seat, at ear height, held still (tripod or table); screen up, the bottom edge (main microphone) pointing between the speakers. Remove the case and do not touch it while measuring.</li>
+        <li><b>Room:</b> no talking, air conditioning or fan noise.</li>
+        <li><b>Level:</b> normal listening level (about 75–80 dB at the seat with pink noise). The level meter should stay green; if it turns red, turn down.</li>
       </ul></div></details>
     <div class="micbox" style="margin-top:10px">
-      <label class="f">Microphone</label>
+      <label class="f">Measurement microphone <span class="hint">▼ tap and choose from the list</span></label>
       <select id="micSel"><option value="">The phone’s own microphone</option></select>
       <p class="muted" style="margin:4px 0 0;font-size:12px">A USB measurement microphone (UMIK-1 / UMIK-2) plugs into iPhone 15 and later via USB-C, and into Android via OTG. If it is not in the list, press “Start measurement” once; it is listed after you allow access.</p>
       <div id="calBox" class="note" style="margin-top:8px">
@@ -315,30 +341,50 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
         <div id="umikInfo" class="muted" style="margin-top:6px;font-size:12px"></div>
         <input type="checkbox" id="umikOn" hidden>
       </div>
+    <details class="info" id="msInfo" style="margin-top:8px">
+        <summary>ℹ️ What can a phone microphone measure accurately? <span class="muted">(tap)</span></summary>
+        <div class="infobody">
+          <p>A phone microphone's error affects all channels the same way. So measurements <b>comparing channels with each other</b> are reliable; <b>absolute</b> values (how many dB, how low the bass goes) depend on the microphone.</p>
+          <details><summary>✅ Reliable even on an uncalibrated phone</summary><ul>
+            <li><b>Distance and delay difference:</b> to centimeter precision. This is a timing measurement; microphone quality doesn't affect it.</li>
+            <li><b>Inverted polarity warning:</b> reliable on main speakers.</li>
+            <li><b>Channel level matching:</b> consistent to about ±0.5–1 dB since it uses the 500 Hz–2 kHz band.</li>
+            <li><b>Before/after comparison:</b> as long as the same phone stays in the same place, the “Difference” graph is reliable; it shows the effect of your change.</li>
+            <li><b>Left/right and inter-channel differences:</b> the most important information for stereo.</li>
+            <li><b>Reflection timing</b> and distance to the surface (levels approximate).</li>
+            <li><b>Room mode frequencies and ringing time:</b> down to about 40 Hz.</li></ul></details>
+          <details><summary>⚠️ Misleading on an uncalibrated phone</summary><ul>
+            <li><b>Absolute SPL (dB):</b> can be off by a few dB or more depending on the model.</li>
+            <li><b>Deep bass:</b> Below 50–80 Hz phone microphones are insensitive; bass looks weaker than it is. Don't conclude “the sub is too weak” from this.</li>
+            <li><b>Treble:</b> Above 8–10 kHz the mic port, case and holding angle distort the curve.</li>
+            <li><b>General tilt judgments:</b> such as “too much bass”, “not enough treble”.</li></ul>
+            <p class="muted">These regions are shown in grey on the graph, and the analysis doesn't comment on them.</p></details>
+          <details><summary>📱 With a phone model profile</summary><ul>
+            <li>Frequency response comes down to about <b>30 Hz–12 kHz</b> ±1–2 dB in this range (small differences remain between phones of the same model).</li>
+            <li>Absolute SPL becomes reasonable too: about ±1–2 dB.</li>
+            <li>Below 25 Hz and above 15 kHz are still limited; a UMIK is needed for definitive results.</li>
+            <li>The profile is made once with a UMIK in the “Phone profile” section at the bottom and can be shared by code with owners of the same phone model.</li></ul></details>
+          <details><summary>🎯 UMIK (with calibration file)</summary><ul>
+            <li>Reference accuracy for frequency response and SPL: about 20 Hz–20 kHz, ±1 dB.</li></ul></details>
+          <details><summary>📌 For an accurate measurement</summary><ul>
+            <li>Fix the phone at the listening position, at ear height, <b>facing the ceiling</b> on a table or tripod; measure all channels at the same point.</li>
+            <li>Remove the case; don't touch the phone or talk during the measurement.</li>
+            <li>If the amp's room correction (Audyssey, Dirac, etc.) is on, you'll measure the corrected result.</li>
+            <li>The web version cannot fully switch off the iPhone’s audio processing; the app uses “measurement mode”.</li></ul></details>
+        </div>
+      </details>
       <label class="row muted" style="margin-top:8px;font-size:13px;align-items:flex-start;gap:8px"><input type="checkbox" id="pfApply"><span>Apply the phone model profile when using the phone microphone (the profile is made or imported in the bottom section)</span></label>
     </div>
 
-    <!-- Stereo: sinyal dosyasıyla ölçüm -->
     <div id="capBox" data-am="st" style="margin-top:12px">
       <div class="row" style="gap:8px;flex-wrap:wrap">
-        <div style="min-width:150px"><label class="f">System</label><select id="capLayout"><option value="stereo">Stereo (2.0)</option><option value="2.1">Stereo + subwoofer (2.1)</option></select></div>
-      </div>
-      <div data-mm-show="tv" style="margin-top:8px">
-        <div id="tvBox" hidden style="margin-bottom:8px"><label class="f">Apple TV</label><div class="row" id="tvList"><span class="muted" id="tvHint">Looking for the Objective Audio Lab Apple TV app on the same Wi-Fi network…</span></div></div>
-        <label class="f">Computer / Android TV: the 6-digit code on the player screen</label>
-        <div class="row"><input id="msPairCode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:110px"><button class="btn sm" id="msPairGo">Connect</button><span id="msPairSt" class="muted"></span></div>
-        <p class="muted" id="msPairHelp" style="margin:6px 0 0;font-size:12px">Apple TV: open Objective Audio Lab on the TV with the phone on the same Wi-Fi; it appears in the list. Computer or a TV with a browser (Android TV): open this page on the device connected to the amplifier over HDMI, press “📺 Make this device the player” and enter the code shown.</p>
-        <div class="row" style="margin-top:6px"><button class="btn sm" id="playerOpen">📺 Make this device the player (TV / computer)</button></div>
+        <div style="min-width:150px"><label class="f">System <span class="hint">▼ choose</span></label><select id="capLayout"><option value="stereo">Stereo (2.0)</option><option value="2.1">Stereo + subwoofer (2.1)</option></select></div>
       </div>
       <div class="row" style="margin-top:10px"><button class="btn pri" id="capGo">● Start measurement</button><button class="btn" id="capStop" disabled>■ Stop</button><span id="capLvl" class="muted" style="font-size:12px"></span></div>
       <canvas id="capMeter" height="14" style="width:100%;margin-top:6px;border-radius:6px;background:#0b1222"></canvas>
       <div id="capStat" class="muted" style="margin-top:6px"></div>
-      <details class="info" data-mm-show="tv" style="margin-top:10px"><summary>📁 No TV? Download the measurement file and play it from another device</summary><div class="infobody" id="capFileHelp"></div></details>
     </div>
-    <!-- Çok kanal: dosyayla ölçüm sitede -->
-    <details class="info" data-am="mc" data-mm-show="tv" style="margin-top:10px"><summary>📁 No TV? Download the measurement file and play it from another device</summary><div class="infobody">
-      <p>The multichannel measurement file (Dolby TrueHD or multichannel WAV) is played from a computer, media player or USB stick to the AV receiver over HDMI / digital. Recording and the report are done on our site’s phone measurement page; the same account and analyses apply.</p>
-      <a class="btn sm" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">Files and recording page ↗</a></div></details>
+    <p class="muted" data-am="mc" style="margin:10px 0 0;font-size:13px">In multichannel, measure in <b>Measure channels</b> below: each speaker gets a sweep in turn.</p>
   </div>
 
   <!-- Ölçüm sonuçları + tek tek kanal ölçümü -->
@@ -361,38 +407,6 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
     </div></details>
     <span id="msStat" class="muted"></span>
     <div id="msSum" style="margin-top:8px"></div>
-    <details class="info" id="msInfo" style="margin-top:6px">
-      <summary>ℹ️ What can a phone microphone measure accurately? <span class="muted">(tap)</span></summary>
-      <div class="infobody">
-        <p>A phone microphone's error affects all channels the same way. So measurements <b>comparing channels with each other</b> are reliable; <b>absolute</b> values (how many dB, how low the bass goes) depend on the microphone.</p>
-        <details><summary>✅ Reliable even on an uncalibrated phone</summary><ul>
-          <li><b>Distance and delay difference:</b> to centimeter precision. This is a timing measurement; microphone quality doesn't affect it.</li>
-          <li><b>Inverted polarity warning:</b> reliable on main speakers.</li>
-          <li><b>Channel level matching:</b> consistent to about ±0.5–1 dB since it uses the 500 Hz–2 kHz band.</li>
-          <li><b>Before/after comparison:</b> as long as the same phone stays in the same place, the “Difference” graph is reliable; it shows the effect of your change.</li>
-          <li><b>Left/right and inter-channel differences:</b> the most important information for stereo.</li>
-          <li><b>Reflection timing</b> and distance to the surface (levels approximate).</li>
-          <li><b>Room mode frequencies and ringing time:</b> down to about 40 Hz.</li></ul></details>
-        <details><summary>⚠️ Misleading on an uncalibrated phone</summary><ul>
-          <li><b>Absolute SPL (dB):</b> can be off by a few dB or more depending on the model.</li>
-          <li><b>Deep bass:</b> Below 50–80 Hz phone microphones are insensitive; bass looks weaker than it is. Don't conclude “the sub is too weak” from this.</li>
-          <li><b>Treble:</b> Above 8–10 kHz the mic port, case and holding angle distort the curve.</li>
-          <li><b>General tilt judgments:</b> such as “too much bass”, “not enough treble”.</li></ul>
-          <p class="muted">These regions are shown in grey on the graph, and the analysis doesn't comment on them.</p></details>
-        <details><summary>📱 With a phone model profile</summary><ul>
-          <li>Frequency response comes down to about <b>30 Hz–12 kHz</b> ±1–2 dB in this range (small differences remain between phones of the same model).</li>
-          <li>Absolute SPL becomes reasonable too: about ±1–2 dB.</li>
-          <li>Below 25 Hz and above 15 kHz are still limited; a UMIK is needed for definitive results.</li>
-          <li>The profile is made once with a UMIK in the “Phone profile” section at the bottom and can be shared by code with owners of the same phone model.</li></ul></details>
-        <details><summary>🎯 UMIK (with calibration file)</summary><ul>
-          <li>Reference accuracy for frequency response and SPL: about 20 Hz–20 kHz, ±1 dB.</li></ul></details>
-        <details><summary>📌 For an accurate measurement</summary><ul>
-          <li>Fix the phone at the listening position, at ear height, <b>facing the ceiling</b> on a table or tripod; measure all channels at the same point.</li>
-          <li>Remove the case; don't touch the phone or talk during the measurement.</li>
-          <li>If the amp's room correction (Audyssey, Dirac, etc.) is on, you'll measure the corrected result.</li>
-          <li>The web version cannot fully switch off the iPhone’s audio processing; the app uses “measurement mode”.</li></ul></details>
-      </div>
-    </details>
     <div class="seg" id="msView" style="margin-top:12px"><button data-v="fr" class="on">Frequency response</button><button data-v="diff">Difference</button><button data-v="ir">Impulse</button><button data-v="etc">ETC</button><button data-v="wf">Waterfall</button></div>
     <div class="row" style="margin-top:8px">
       <select id="msSm" style="width:auto"><option value="0">No smoothing</option><option value="48">1/48 oct</option><option value="24">1/24 oct</option><option value="12" selected>1/12 oct</option><option value="6">1/6 oct</option><option value="3">1/3 oct</option></select>
@@ -405,7 +419,7 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.13a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.13b</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -415,7 +429,8 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
       <button class="btn" id="useRew">⬇ Download for REW<br><span class="muted" style="font-size:11px">Impulse response (.wav) and frequency response (.txt)</span></button>
       <button class="btn" id="useReport">📊 Get an analysis report<br><span class="muted" style="font-size:11px">Our REW analysis: room modes, reflections, RT60…</span></button>
-      <button class="btn pri" id="useEq" data-am="st">🎚️ Send to Stereo EQ<br><span class="muted" style="font-size:11px">Correction for Roon, Eversolo and REW</span></button>
+      <button class="btn pri" id="useEq" data-am="st">📤 Send to Stereo EQ<br><span class="muted" style="font-size:11px">Correction for Roon, Eversolo and REW</span></button>
+      <button class="btn pri" id="useOt" data-am="mc">📤 Send to Objective Tune<br><span class="muted" style="font-size:11px">Use your measurements in the Audyssey calibration</span></button>
       <button class="btn" id="useRaw" data-am="st">💾 Download the raw recording (.wav)<br><span class="muted" style="font-size:11px">What the phone recorded, as it is</span></button>
     </div>
     <div id="useStat" style="margin-top:8px"></div>
@@ -441,12 +456,6 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
   </div>
 
   <!-- Diğer araçlar -->
-  <div class="card" data-am="st">
-    <h2>Stereo L/R analysis <span class="badge pro">PRO</span></h2>
-    <p class="muted" style="margin-top:0">Sit at the listening position and hold the phone at ear height. A short sweep is played from the left and right speakers in turn. The app calculates the <b>arrival time difference (distance)</b>, <b>level difference</b>, <b>relative polarity</b> and <b>tonal difference in octave bands</b> .</p>
-    <button class="btn pri" id="lrBtn">▶ Start analysis (3 repeats)</button>
-    <div class="res" id="lrRes" style="display:none"></div>
-  </div>
   <div class="card" data-am="st mc">
     <h2>Subwoofer phase/distance alignment <span class="badge pro">PRO</span></h2>
     <p class="muted" style="margin-top:0">Play a tone at the crossover frequency. Change the subwoofer distance/phase on the AVR step by step and keep the setting where the level at this frequency is <b>highest</b> .</p>
@@ -584,6 +593,11 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
   <button class="langbtn" data-lang="tr">🇹🇷 Türkçe</button><button class="langbtn" data-lang="en">🇬🇧 English</button>
   <p class="muted" style="font-size:12px;margin:10px 0 0">Sonra üstteki 🌐 düğmesinden değiştirebilirsiniz · You can change it later with the 🌐 button at the top.</p>
 </div></div>
+<div class="ovl" id="micDlg" hidden data-free><div class="box" data-free>
+  <h2 style="margin-top:0">🎙️ <span id="micDlgT">Microphone access</span></h2>
+  <p id="micDlgB" class="muted"></p>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn pri" id="micDlgOk" data-free>Continue</button><button class="btn" id="micDlgNo" data-free>Not now</button></div>
+</div></div>
 <div class="ovl" id="paywall" hidden data-free><div class="box">
   <button class="x" id="pwClose" aria-label="Close">✕</button>
   <h2 id="pwT">⭐ Objective Audio Lab Pro</h2><p class="muted" id="pwS" style="margin:0"></p>
@@ -604,7 +618,7 @@ label.row{flex-wrap:nowrap}label.row>span{flex:1;min-width:0}#useCard .btn.pri .
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.13a';
+const APPVER='2026.12.13b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -624,6 +638,15 @@ function setLang(l){try{localStorage.setItem(LANGKEY,l)}catch(e){}if(window.OALN
   if(l&&l!==window.LANG&&!/[?&](oynatici|eslestir)/.test(location.search)){location.replace(langFile(l));return}
   document.addEventListener('DOMContentLoaded',()=>{$('#hdrLang').textContent='🌐 '+window.LANG.toUpperCase();
     if(!l&&!/[?&](oynatici|eslestir)/.test(location.search))$('#langPick').hidden=false})})();
+
+/* Mikrofon izni (uygulama): sistem sorusundan önce kendi açıklamamız; "Şimdi değil" ya da reddedilirse bir sonraki açılışta yeniden sorulur, izin verilince bir daha sorulmaz */
+function micDlg(kind){const d=$('#micDlg');if(!d)return;const den=kind==='denied';
+  $('#micDlgT').textContent=den?L('Mikrofon izni kapalı','Microphone access is off'):L('Microphone access','Microphone access');
+  $('#micDlgB').innerHTML=den?L('Ölçüm, SPL metre ve kalibrasyon için mikrofon gerekiyor. iPhone bu soruyu bir daha göstermiyor: <b>Ayarlar → OA Lab → Mikrofon</b>’u açın.','Measurements, the SPL meter and calibration need the microphone. iPhone will not ask again: turn on <b>Settings → OA Lab → Microphone</b>.'):L('Ölçüm, SPL metre ve kalibrasyon için uygulamanın mikrofonu kullanması gerekiyor. Birazdan iPhone soracak: lütfen <b>“İzin Ver”</b>e basın. Ses kaydı yalnız ölçüm sırasında yapılır.','Measurements, the SPL meter and calibration need the microphone. In a moment iPhone will ask: please tap <b>“Allow”</b>. Audio is recorded only while measuring.');
+  $('#micDlgOk').textContent=den?L('Ayarları aç','Open Settings'):L('Continue','Continue');$('#micDlgNo').textContent=L('Not now','Not now');
+  $('#micDlgOk').onclick=()=>{d.hidden=true;OALNative.post({cmd:den?'openSettings':'micAsk'})};$('#micDlgNo').onclick=()=>{d.hidden=true};d.hidden=false}
+window.oalMicPerm=s=>{if(window.OALNative)OALNative.micPerm=s;if(s==='granted'){const d=$('#micDlg');if(d)d.hidden=true;try{listMics()}catch(e){}}};
+if(window.OALNative&&OALNative.post)document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{const s=OALNative.micPerm;if(s==='undetermined'||s==='denied')micDlg(s)},900));
 const PRO_PRICE_DEFAULT='9,99 $';
 function isPro(){if(window.OAL_PLAYER)return true;if(window.OALNative)return!!OALNative.pro;return!/[?&]paywall=1/.test(location.search)}
 function showPaywall(){const p=(window.OALNative&&OALNative.price)||L(PRO_PRICE_DEFAULT,'$9.99');
@@ -1122,6 +1145,7 @@ function micErr(e){const m=String(e&&e.name||e);const why={NotAllowedError:'Micr
   $('#micMsg').innerHTML=`<div class="note err">Microphone could not be opened (${m}). ${why}</div>`}
 async function startMic(){
   ensureCtx();if(mic)return true;
+  if(window.OALNative&&OALNative.micPerm==='denied'){micDlg('denied');return false}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr('desteklenmiyor');return false}
   try{unlockEl&&unlockEl.pause()}catch(e){}setSession('play-and-record');
   const base={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},dev=$('#micSel').value;
@@ -1231,7 +1255,7 @@ async function lrOnce(chirp){const sr=ctx.sampleRate,recLen=Math.round(sr*1.8),r
   await done;sp.disconnect();z.disconnect();sp.onaudioprocess=null;
   const L=xcorrPeak(rec,chirp,Math.round(sr*.12),Math.round(sr*.8)),R=xcorrPeak(rec,chirp,Math.round(sr*.72),Math.min(recLen-chirp.length-4097,Math.round(sr*1.45)));
   return{q:Math.min(L.q,R.q),dt:((R.i-L.i)/sr-.6)*1000,dl:20*Math.log10(L.m/R.m),pol:Math.sign(L.v)===Math.sign(R.v),bL:bandResp(rec,L.ii,chirp),bR:bandResp(rec,R.ii,chirp),snr:L.m}}
-$('#lrBtn').onclick=async()=>{const box=$('#lrRes');box.style.display='block';if(!(await startMic())){box.innerHTML='Microphone required.';return}
+if($('#lrBtn'))$('#lrBtn').onclick=async()=>{const box=$('#lrRes');box.style.display='block';if(!(await startMic())){box.innerHTML='Microphone required.';return}
   if(mode==='mc'){box.innerHTML='This test uses stereo output. Switch to <b>Stereo amp</b> mode at the top.';}
   const chirp=makeChirp(ctx.sampleRate),rs=[];$('#lrBtn').disabled=true;
   for(let k=0;k<3;k++){box.innerHTML=`Measuring… ${k+1}/3 — stay quiet`;rs.push(await lrOnce(chirp));await new Promise(r=>setTimeout(r,250))}
@@ -1281,7 +1305,7 @@ function micState(){const ext=!!$('#micSel').value;if(ext)return($('#umikOn').ch
 const msOf=m=>MSTATE[m.ms||'file']||MSTATE.file;
 function msChip(k,open){const x=MSTATE[k]||MSTATE.file;return`<span class="mchip ${k}" ${open?'onclick="openMicInfo()"':''} title="Tap to see what it means">${x.i} ${x.t}</span>`}
 function openMicInfo(){const d=$('#msInfo');d.open=true;const k=micState();$$('#msInfo details').forEach((x,i)=>x.open=(k==='raw'||k==='ext')?i<2:k==='profile'?i===2:i===3);d.scrollIntoView({behavior:'smooth',block:'start'})}
-function updMicState(){const el=$('#msMicState');if(!el)return;const k=micState(),x=MSTATE[k];
+function updMicState(){const mi=$('#msInfo');if(mi)mi.style.display=$('#micSel').value?'none':'';const el=$('#msMicState');if(!el)return;const k=micState(),x=MSTATE[k];
   el.innerHTML=`<span class="muted">Microphone status:</span> ${msChip(k,true)} <span class="muted" style="font-size:12px">${x.abs?`Reliable range ≈ ${fmtF(x.lo)}–${fmtF(x.hi)}`:`Comparisons are reliable; absolute dB and ${fmtF(x.lo)} below / ${fmtF(x.hi)} above are approximate`}</span>`}
 setTimeout(()=>{['#micSel','#pfApply','#umikOn'].forEach(id=>{const e=$(id);e&&e.addEventListener('change',updMicState)});updMicState();setInterval(updMicState,3000)},0);
 /* ---- ölçüm çekirdeği: bu cihazdan veya eşli oynatıcıdan (TV/bilgisayar) ---- */
@@ -1292,7 +1316,7 @@ const refSpeaker=()=>{const v=($('#msRef')||{}).value;return(v&&v!=='auto'&&spea
 setTimeout(()=>{const r=$('#msRef');if(r)r.onchange=()=>store.set('msRef',r.value)},0);
 const fmtDly=ms=>`${ms>=0?'+':''}${ms.toFixed(2)} ms (${ms>=0?'+':''}${Math.round(ms*34.3)} cm)`;
 async function measureOne(spk,opts={}){
-  const remote=$('#msPlay').value==='remote',st=opts.status||(t=>{$('#msStat').textContent=t});
+  const remote=playRemote(),st=opts.status||(t=>{$('#msStat').textContent=t});
   const sr=ctx.sampleRate,f1=15,f2=remote?20000:Math.min(22000,sr*.46),T=SWT,L=Math.round(T*sr),sweep=makeSweep(sr,L,f1,f2),lvl=+$('#msLvl').value,A=dbg(lvl);
   let rec,playVol=volDb,refUsed=false,lim=1.6;
   if(!remote){
@@ -1343,7 +1367,7 @@ $('#msGo').onclick=async()=>{if(allRun)return;if(!(await startMic()))return;stop
   msBusy(false);$('#msAll').disabled=false};
 $('#msAll').onclick=async()=>{if(allRun){allRun=false;$('#msStat').textContent='Stopping… (after this channel)';return}
   if(!(await startMic()))return;stopSeq();stopAll();lfeStop();genStop();stopObj();allRun=true;msBusy(true);
-  const remote=$('#msPlay').value==='remote',list=speakers.filter(s=>remote||available(s)),ref=refSpeaker(),tag=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),res=[],errs=[];
+  const remote=playRemote(),list=speakers.filter(s=>remote||available(s)),ref=refSpeaker(),tag=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),res=[],errs=[];
   $('#msSum').innerHTML='';
   for(let i=0;i<list.length&&allRun;i++){const s=list[i];
     try{const r=await measureOne(s,{refSpk:ref,status:t=>{$('#msStat').textContent=`(${i+1}/${list.length}) ${t}`}});r.m.name=`${s.id} · sequential ${tag}`;r.m.on=false;meas.push(r.m);res.push(r.m)}
@@ -1369,14 +1393,15 @@ let peer=null,conn=null,pending={},pvConns=[];
 const loadJs=src=>new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)&&window.__ld&&window.__ld[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{(window.__ld=window.__ld||{})[src]=1;res()};s.onerror=()=>rej(new Error('Connection library could not be loaded (internet?)'));document.head.appendChild(s)});
 function remoteCall(msg,ms){return new Promise((res,rej)=>{const id=Math.random().toString(36).slice(2);msg.id=id;pending[id]=res;try{conn.send(msg)}catch(e){delete pending[id];return rej(new Error('Could not send: connection lost.'))}
   setTimeout(()=>{if(pending[id]){delete pending[id];rej(new Error('The player did not respond.'))}},ms)})}
-function pairUi(){const r=$('#msPlay').value==='remote';$('#msPairBox').style.display=r?'block':'none'}
+function playRemote(){try{return curMM()==='tv'||(store.get('capSrc','cable')==='computer'&&!!(conn&&conn.open))}catch(e){return false}}
+function pairUi(){const r=playRemote();$('#msPairBox').style.display=r?'block':'none'}
 $('#msPlay').onchange=pairUi;
 async function pairConnect(code){code=(code||'').replace(/\D/g,'');const ps=$('#msPairSt');if(code.length!==6){ps.textContent='Enter the 6-digit code.';return}
   ps.textContent='Connecting…';try{await loadJs(PEERJS)}catch(e){ps.textContent=e.message;return}
   try{conn&&conn.close();peer&&peer.destroy()}catch(e){}conn=null;
   peer=new Peer();peer.on('error',e=>{ps.innerHTML=`<span style="color:var(--warn)">${e.type==='peer-unavailable'?'No open player found with this code.':'Connection error: '+(e.type||e.message)}</span>`});
   peer.on('open',()=>{const c=peer.connect(pairId(code),{reliable:true});
-    c.on('open',()=>{conn=c;store.set('pairCode',code);ps.innerHTML='<span style="color:#4ade80">✓ Connected</span>'});
+    c.on('open',()=>{conn=c;store.set('pairCode',code);ps.innerHTML='<span style="color:#4ade80">✓ Connected</span>';try{capHelp()}catch(e){}});
     c.on('data',m=>{if(m&&m.id&&pending[m.id]){const f=pending[m.id];delete pending[m.id];f(m)}else if(m&&m.t==='hello'){ps.innerHTML=`<span style="color:#4ade80">✓ Connected</span> · player: ${m.mode==='mc'?m.mcN+' kanal':m.mode==='st'?'stereo':'headphone mode (change it)'}${m.ready?'':' · <b>press “Enable sound” on the player</b>'}`}});
     c.on('close',()=>{if(conn===c){conn=null;ps.innerHTML='<span style="color:var(--warn)">Connection lost.</span>'}})})}
 $('#msPairGo').onclick=()=>pairConnect($('#msPairCode').value);
@@ -1388,7 +1413,7 @@ window.oalTvList=list=>{const box=$('#tvBox'),el=$('#tvList');if(!box)return;box
 window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
   if(st==='ready'){conn={open:true,native:true,send:m=>OALNative.post({cmd:'tvSend',msg:m}),close:()=>OALNative.post({cmd:'tvClose'})};ps.innerHTML=`<span style="color:#4ade80">✓ ${L('Connected','Connected')}</span> · ${name||'Apple TV'}`}
   else if(conn&&conn.native){conn=null;ps.innerHTML=`<span style="color:var(--warn)">${L('Connection lost.','Connection lost.')}</span>`}
-  try{updateModeMsg()}catch(e){}};
+  try{updateModeMsg();capHelp()}catch(e){}};
 window.oalTvMsg=m=>onPairData(m);
 /* Apple TV'deki Atmos uyumlu hareketli demoyu telefondan başlat/durdur */
 let tvDemoOn=false;
@@ -1442,11 +1467,11 @@ $('#pvTest').onclick=()=>{const r=pvPlay({ref:null,spk:pickSpk(refSpeaker()),lvl
 /* ---- EQ-DSP sekmesi: ana seçimler, yalnızca seçilen yolla ilgili ayarlar + kullanım animasyonu ---- */
 const MM={
   phone:{t:L('📱 Measure with the phone','📱 Measure with the phone'),
-    st:[L('Telefonu amfiye kabloyla, AirPlay ya da Bluetooth ile bağlayın.','Connect the phone to the amplifier by cable, AirPlay or Bluetooth.'),L('Fix the phone at the listening seat, at ear height.','Fix the phone at the listening seat, at ear height.'),L('“Ölçümü başlat”a basın: telefon ölçüm sinyalini çalar ve aynı anda kaydeder (yaklaşık 35 saniye).','Press “Start measurement”: the phone plays the measurement signal and records it at the same time (about 35 seconds).'),L('Sol ve sağ hoparlörün ölçümü aşağıdaki listeye eklenir; sonra “② Ölçümü kullan”.','The left and right measurements are added to the list below; then “② Use the measurement”.')],
-    mc:[L('Telefonu AV alıcıya HDMI ile bağlayın (USB-C / Lightning → HDMI adaptörü).','Connect the phone to the AV receiver over HDMI (USB-C / Lightning → HDMI adapter).'),L('Fix the phone at the listening seat, at ear height.','Fix the phone at the listening seat, at ear height.'),L('Aşağıda “Kanalları ölç” bölümünü açıp “Tüm kanalları sırayla ölç”e basın.','Open “Measure channels” below and press “Measure all channels in turn”.'),L('Seviye, mesafe ve faz tablosu çıkar; ölçümleri REW için indirebilirsiniz.','You get a level, distance and phase table; you can download the measurements for REW.')]},
-  tv:{t:L('📺 TV / computer plays, phone measures','📺 TV / computer plays, the phone measures'),
-    st:[L('Apple TV’de Objective Audio Lab uygulamasını açın (telefonla aynı Wi-Fi). Bilgisayar ya da Android TV için “Bu cihazı oynatıcı yap”.','Open Objective Audio Lab on the Apple TV (same Wi-Fi as the phone). For a computer or Android TV use “Make this device the player”.'),L('Fix the phone at the listening seat, at ear height.','Fix the phone at the listening seat, at ear height.'),L('Listeden Apple TV’ye dokunun ya da kodu girin, sonra “Ölçümü başlat”.','Tap the Apple TV in the list or enter the code, then “Start measurement”.'),L('Ses TV’den amfiye çalar, telefon kaydeder. TV yoksa dosyayı indirip başka bir cihazdan çalabilirsiniz (aşağıda).','Sound plays from the TV to the amplifier, the phone records. No TV? Download the file and play it from another device (below).')],
-    mc:[L('Apple TV’de Objective Audio Lab uygulamasını açın ya da amfiye HDMI ile bağlı bilgisayarda “Bu cihazı oynatıcı yap”a basın.','Open Objective Audio Lab on the Apple TV, or press “Make this device the player” on a computer connected to the receiver over HDMI.'),L('Telefonu dinleme koltuğunda sabitleyin ve TV’ye bağlanın.','Fix the phone at the listening seat and connect to the TV.'),L('“Kanalları ölç” bölümünde “Tüm kanalları sırayla ölç”e basın.','In “Measure channels” press “Measure all channels in turn”.'),L('Sesler TV’den çalar, telefon kumanda ve mikrofon olur.','Sound plays from the TV; the phone is the remote and the microphone.')]}
+    st:[L('Aşağıdan sesi hangi cihazın çalacağını seçin: bu telefon (kabloyla), bilgisayar, başka bir telefon / tablet ya da USB bellek.','Below, choose which device plays the sound: this phone (by cable), a computer, another phone / tablet, or a USB stick.'),L('Fix the phone at the listening seat, at ear height.','Fix the phone at the listening seat, at ear height.'),L('“Ölçümü başlat”a basın. Telefon kendisi çalıyorsa sinyal hemen başlar; başka cihaz çalıyorsa ölçüm dosyasını o cihazda 30 saniye içinde çalın.','Press “Start measurement”. If the phone plays, the signal starts at once; if another device plays, play the measurement file on it within 30 seconds.'),L('Sol ve sağ hoparlörün ölçümü aşağıdaki listeye eklenir; sonra “② Ölçümü kullan”.','The left and right measurements are added to the list below; then “② Use the measurement”.')],
+    mc:[L('Telefonu AV alıcıya HDMI ile bağlayın (USB-C / Lightning → HDMI adaptörü) ya da amfiye HDMI ile bağlı bilgisayarı oynatıcı yapın.','Connect the phone to the AV receiver over HDMI (USB-C / Lightning → HDMI adapter), or make a computer connected over HDMI the player.'),L('Fix the phone at the listening seat, at ear height.','Fix the phone at the listening seat, at ear height.'),L('“Kanalları ölç” bölümünde “Tüm kanalları sırayla ölç”e basın.','In “Measure channels” press “Measure all channels in turn”.'),L('Seviye, mesafe ve faz tablosu çıkar; ölçümleri REW için indirebilir ya da Objective Tune’a gönderebilirsiniz.','You get a level, distance and phase table; you can download the measurements for REW or send them to Objective Tune.')]},
+  tv:{t:L('📺 Measure with the TV app','📺 Measure with the TV app'),
+    st:[L('Apple TV’de Objective Audio Lab uygulamasını açın; telefon ve TV aynı Wi-Fi ağında olsun.','Open Objective Audio Lab on the Apple TV; the phone and the TV must be on the same Wi-Fi.'),L('Aşağıdaki listeden Apple TV’ye dokunun.','Tap the Apple TV in the list below.'),L('Telefonu dinleme koltuğunda sabitleyip “Ölçümü başlat”a basın: sinyal TV’den amfiye çalar, telefon kaydeder.','Fix the phone at the listening seat and press “Start measurement”: the signal plays from the TV to the amplifier, the phone records.')],
+    mc:[L('Apple TV’de Objective Audio Lab uygulamasını açın; telefon ve TV aynı Wi-Fi ağında olsun.','Open Objective Audio Lab on the Apple TV; the phone and the TV must be on the same Wi-Fi.'),L('Aşağıdaki listeden Apple TV’ye dokunun.','Tap the Apple TV in the list below.'),L('“Kanalları ölç” bölümünde “Tüm kanalları sırayla ölç”e basın: her hoparlöre TV’den tarama gider.','In “Measure channels” press “Measure all channels in turn”: each speaker gets a sweep from the TV.')]}
 };
 function mmSvg(k){
   const spk=(x,y,l)=>`<g transform="translate(${x},${y})"><rect x="-10" y="-16" width="20" height="32" rx="3" fill="#1e293b" stroke="#64748b"/><circle cy="4" r="6" fill="#0f172a" stroke="#94a3b8"/><circle cy="-8" r="2.5" fill="#94a3b8"/><text y="28" text-anchor="middle" font-size="9" fill="#94a3b8">${l}</text></g>`;
@@ -1474,7 +1499,8 @@ function mmSvg(k){
   return`<svg viewBox="0 0 320 150" width="100%" style="max-width:420px;display:block;margin:6px auto 0" role="img" aria-label="${MM[k].t} usage animation">${b}</svg>`}
 function curMM(){const k=store.get('measMode','phone');return MM[k]?k:'phone'}
 /* Üstteki mod (Stereo / Çok kanal / Kulaklık) ve ölçüm yolu (telefon / TV) hangi bölümlerin görüneceğini belirler */
-function applyAM(){const k=curMM();$$('#t-meas [data-am],#t-meas [data-mm-show]').forEach(el=>{const a=el.dataset.am,s=el.dataset.mmShow;el.style.display=((!a||a.split(' ').includes(mode))&&(!s||s.split(' ').includes(k)))?'':'none'});
+function applyAM(){const k=curMM(),src=capSrc();$$('#t-meas [data-am],#t-meas [data-mm-show],#t-meas [data-src-show]').forEach(el=>{const a=el.dataset.am,s=el.dataset.mmShow,q=el.dataset.srcShow;el.style.display=((!a||a.split(' ').includes(mode))&&(!s||s.split(' ').includes(k))&&(!q||(k==='phone'&&q.split(' ').includes(src))))?'':'none'});
+  $$('#srcGrid button').forEach(b=>b.classList.toggle('on',b.dataset.src===src));try{capHelp()}catch(e){}
   try{updUse();ostMe()}catch(e){}if(mode==='st'&&$('#engBox'))$('#engBox').open=false;if(mode==='mc'&&$('#engBox'))$('#engBox').open=true;try{setMeasMode(k,true)}catch(e){}}
 function setMeasMode(k,quiet){if(!MM[k])k='phone';store.set('measMode',k);
   $$('#mmGrid button').forEach(b=>b.classList.toggle('on',b.dataset.mm===k));
@@ -2000,7 +2026,7 @@ function posTable(){if(!$('#posTable'))return;let h='<table><tr><th>Channel</th>
  else t='Computer detected. The placement guide is meant for a phone; here you can try it with Simulation.';
  $('#devNote').textContent=t})();
 /* ---------------- init ---------------- */
-fillSel();setLayout(store.get('lay',{bed:7,sub:1,h:4}));posTable();setTimeout(()=>init3D(),400);fillMsCh();renderMsList();fillSeatSpk();renderSeats();showUmik();$('#pfApply').checked=!!store.get('pfApply',false);if(profile)setTimeout(showProfile,100);setLfeF(0);updateModeMsg();rtaResize();
+fillSel();setLayout(store.get('lay',{bed:7,sub:1,h:4}));posTable();setTimeout(()=>init3D(),400);fillMsCh();renderMsList();fillSeatSpk();renderSeats();showUmik();$('#pfApply').checked=true;store.set('pfApply',true);if(profile)setTimeout(showProfile,100);setLfeF(0);updateModeMsg();rtaResize();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopSeq();stopAll();stopObj();lfeStop();genStop()}else if(ctx&&ctx.state!=='running'){ctx.resume().catch(()=>{})}});
 
 /* ---- Objective Stereo Tune: telefonla ölçüm → Roon EQ (site motoru). Belge: /api/public/rew/ost/docs ---- */
@@ -2188,6 +2214,7 @@ function otRender(){const el=$('#otBody');if(!el)return;
    <details class="info" style="margin-top:6px"><summary>${ostT('Nasıl kullanılır?','How to use it')}</summary><div class="infobody"><ol>${(ostEn()?['Install Audyssey MultEQ Editor on your phone or tablet (App Store / Google Play, paid) and run the calibration from that app, not from the amplifier menu: measure at least 3, ideally 6–8 positions; position 1 is the main seat.','In the app: Files → choose your file → Share / Export, and save the .ady file.','Upload it here; optionally add a REW measurement (.mdat) taken right after the calibration with MultEQ, Dynamic EQ and Dynamic Volume off, microphone at position 1.','You get corrected files (Normal, Hpy and their Bass+ versions) and a report. Start with “1- Normal”.','In MultEQ Editor: Files → Import, check, then Transfer to the amplifier. Keep the sound mode on Audyssey “Reference”.']:['Audyssey MultEQ Editor uygulamasını telefon ya da tablete kurun (App Store / Google Play, ücretli) ve kalibrasyonu amfi menüsünden değil bu uygulamadan yapın: en az 3, tercihen 6–8 konum; 1. konum ana koltuk.','Uygulamada Dosyalar → dosyanızı seçin → Paylaş / Dışa aktar ile .ady dosyasını kaydedin.','Buraya yükleyin; isterseniz kalibrasyondan hemen sonra, MultEQ / Dynamic EQ / Dynamic Volume kapalıyken, mikrofon 1. konumdayken alınmış REW ölçümünü (.mdat) de ekleyin.','Düzeltilmiş dosyalar (Normal, Hpy ve Bass+ sürümleri) ve rapor gelir. Önce “1- Normal” ile başlayın.','MultEQ Editor’de Dosyalar → İçe aktar, kontrol edin, Transfer ile amfiye gönderin. Ses modu Audyssey “Reference” kalsın.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>
    <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="otAdyPick">📂 ${ostT('Audyssey dosyası (.ady)','Audyssey file (.ady)')}</button><span id="otAdyName" class="muted" style="font-size:12px">${OT.ady?OT.ady.name.replace(/[<>&]/g,''):''}</span></div>
    <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" type="button" id="otMdatPick">📂 ${ostT('REW ölçümü (.mdat, isteğe bağlı)','REW measurement (.mdat, optional)')}</button><span id="otMdatName" class="muted" style="font-size:12px">${OT.mdat?OT.mdat.name.replace(/[<>&]/g,''):''}</span></div>
+   <label class="row" style="align-items:flex-start;gap:8px;margin:8px 0 0"><input type="checkbox" id="otUseApp"><span><b>${ostT('REW ölçümü yerine uygulamada aldığım ölçümleri kullan','Use the measurements I took in the app instead of a REW file')}</b><br><span class="muted" style="font-size:12px" id="otUseAppNote"></span></span></label>
    <input type="file" id="otAdy" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px"><input type="file" id="otMdat" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
    <div style="margin-top:10px"><b>${ostT('Ses tercihleri (isteğe bağlı)','Sound preferences (optional)')}</b>
      <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otLive"><span><b>Live+</b> <span class="muted" style="font-size:12px">${ostT('Daha canlı, daha önde ses: tizdeki yumuşak düşüşün yaklaşık yarısı geri alınır. 1 hak daha kullanır.','A livelier, more forward sound: about half of the gentle treble roll-off is undone. Uses one more analysis.')}</span></span></label>
@@ -2206,6 +2233,9 @@ function otRender(){const el=$('#otBody');if(!el)return;
   const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=()=>{const f=$(inp);f.value='';f.click()};$(inp).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!re.test(f.name)){$('#otStat').innerHTML=`<span style="color:var(--warn)">${err}</span>`;return}OT[key]=f;$(nm).textContent=f.name;$('#otStat').textContent=''}};
   pick('#otAdyPick','#otAdy',/\.ady$/i,'ady','#otAdyName',ostT('Audyssey .ady dosyası seçin.','Choose an Audyssey .ady file.'));
   pick('#otMdatPick','#otMdat',/\.mdat$/i,'mdat','#otMdatName',ostT('REW ölçümleri için .mdat dosyası seçin.','Choose a .mdat file for the REW measurements.'));
+  const srvIr=!!(OST.cfg&&((OST.cfg.options&&OST.cfg.options.calIr)||(OST.cfg.endpoints&&OST.cfg.endpoints.analyzeIr)));
+  const ms=meas.filter(m=>m.ir);$('#otUseAppNote').innerHTML=(srvIr?'':`<b style="color:var(--warn)">${ostT('Yakında: sunucu güncellemesiyle açılacak.','Coming soon with a server update.')}</b> `)+ostT('Ölçümleri Audyssey kalibrasyonu amfide yüklüyken, yalnız MultEQ / Dynamic EQ / Dynamic Volume kapalıyken ve telefon Audyssey’nin 1. konumundayken alın (“Kanalları ölç → Tüm kanalları sırayla ölç”).','Take the measurements with the Audyssey calibration loaded in the amplifier, only MultEQ / Dynamic EQ / Dynamic Volume off, and the phone at Audyssey position 1 (“Measure channels → Measure all channels in turn”).')+(ms.length?` ${ostT('Listede','In the list')}: ${[...new Set(ms.map(m=>m.ch))].join(', ')}.`:'');
+  if(!srvIr)$('#otUseApp').disabled=true;
   const srvBal=!!(OST.cfg&&OST.cfg.options&&(OST.cfg.options.calBalance||OST.cfg.options.balance));
   if(!srvBal){$('#otBal').disabled=true;$('#otBalNote').textContent=ostT('yakında: sunucu güncellemesiyle açılacak','coming soon with a server update')}
   try{$('#otCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
@@ -2214,7 +2244,11 @@ function otSend(){const st=$('#otStat');if(!OT.ady){st.innerHTML=`<span style="c
   if(OT.ady.size>60*1048576||(OT.mdat&&OT.mdat.size>60*1048576)){st.textContent=ostT('Dosya en fazla 60 MB olabilir.','Files can be at most 60 MB.');return}
   const city=$('#otCity').value.trim();if(!city){st.innerHTML=`<span style="color:var(--warn)">${ostT('City is required.','City is required.')}</span>`;return}
   if(!$('#otConsent').checked){st.innerHTML=`<span style="color:var(--warn)">${ostT('Tick the consent box to continue.','Tick the consent box to continue.')}</span>`;return}
-  const fd=new FormData();fd.append('mode','cal');fd.append('systemType','cinema');fd.append('file',OT.ady,OT.ady.name);if(OT.mdat)fd.append('umik',OT.mdat,OT.mdat.name);
+  const fd=new FormData();fd.append('mode','cal');fd.append('systemType','cinema');fd.append('file',OT.ady,OT.ady.name);
+  if($('#otUseApp').checked&&!$('#otUseApp').disabled){const ms=useMeas();if(!ms.length){st.innerHTML=`<span style="color:var(--warn)">${ostT('Listede ölçüm yok: önce “Kanalları ölç”.','No measurements in the list: use “Measure channels” first.')}</span>`;return}
+    fd.append('irSource','app');fd.append('channels',JSON.stringify(ms.map(m=>({ch:m.ch,delayMs:m.dly,ref:m.dref,mic:m.ms}))));ms.forEach(m=>fd.append('ir_'+m.ch,new Blob([oalWavF32(m.ir,m.sr)],{type:'audio/wav'}),m.ch+'.wav'));fd.append('phoneModel',ostModel()||'unknown');
+    if(umikCal&&ms.some(m=>m.ms==='umik')){const tx=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([tx],{type:'text/plain'}),'cal.txt')}}
+  else if(OT.mdat)fd.append('umik',OT.mdat,OT.mdat.name);
   const hear=$('#otHear').checked,opts={live:$('#otLive').checked&&!hear,hearing:hear,deq_on:$('#otDeq').checked,sub_align:false,sub_invert:false};const bal=balParse($('#otBal').value);if(bal&&!$('#otBal').disabled)opts.balance=bal;
   fd.append('opts',JSON.stringify(opts));[['roomL','#otRL'],['roomW','#otRW'],['roomH','#otRH']].forEach(([k,s])=>{const v=parseFloat($(s).value);if(v>0)fd.append(k,String(v/100))});
   srvCommon(fd,city,$('#otNick').value.trim(),true);try{localStorage.setItem('oal-ost-city',city)}catch(e){}
@@ -2235,7 +2269,7 @@ async function capRecord(maxSec,onStart,ab){const sr=ctx.sampleRate,len=Math.rou
 function capBusy(b){CAP.busy=b;$('#capGo').disabled=b;$('#capStop').disabled=!b;const f=$('#capFileGo');if(f)f.disabled=b}
 function capAbort(){if(CAP.ab){CAP.ab.stop=true;CAP.ab.user=true}try{CAP.src&&CAP.src.stop()}catch(e){}CAP.src=null;try{if(conn&&conn.open&&CAP.remote)conn.send({t:'stop'})}catch(e){}}
 async function capRun(how){if(CAP.busy)return;const st=$('#capStat'),layout=capLayout();if(mode!=='st'){st.textContent=ostT('Üstten Stereo’yu seçin.','Choose Stereo at the top.');return}
-  const remote=how==='tv';if(remote&&!(conn&&conn.open)){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce Apple TV’ye dokunun ya da oynatıcı kodunu girip “Bağlan”a basın. TV yoksa aşağıdaki “dosyayı indirip çalın” bölümünü kullanın.','First tap the Apple TV or enter the player code and press “Connect”. No TV? Use “download the file and play it” below.')}</span>`;return}
+  const remote=how==='tv';if(remote&&!(conn&&conn.open)){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce listeden Apple TV’ye dokunun (ya da bilgisayar oynatıcısının kodunu girip “Bağlan”a basın). TV yoksa “Telefonla ölç” bölümünden bilgisayar, USB bellek ya da başka bir cihazla ölçün.','First tap the Apple TV in the list (or enter the computer player’s code and press “Connect”). No TV? Use “Measure with the phone” with a computer, USB stick or another device.')}</span>`;return}
   if(!(await startMic()))return;try{stopSeq();stopAll();lfeStop();genStop();stopObj()}catch(e){}
   capBusy(true);const ab={stop:false};CAP.ab=ab;CAP.remote=remote;let sig;
   try{st.textContent=ostT('Ölçüm sinyali hazırlanıyor…','Preparing the measurement signal…');sig=await capSignal(layout)}catch(e){st.innerHTML=`<span style="color:var(--warn)">${e.message}</span>`;capBusy(false);return}
@@ -2267,20 +2301,25 @@ function capFinish(r,how,layout){const st=$('#capStat'),sr=ctx.sampleRate,sig=CA
     if(l.m.pol!==rr.m.pol)msg+=` <span style="color:var(--warn)">· ${ostT('sol ve sağ ters fazda görünüyor: hoparlör kablolarının + / − uçlarını kontrol edin','left and right look out of phase: check the + / − ends of the speaker cables')}</span>`}
   st.innerHTML=msg;renderSummary(res.map(x=>x.m),[]);updUse();const t=$('#ostCapTxt');if(t)t.textContent=ostT('Son ölçüm','Latest measurement')+': '+capDesc(CAP.last);
   if(!OST.mdat){OST.src='cap';const rb=document.querySelector('input[name=ostSrc][value=cap]');if(rb)rb.checked=true}}
-function capHelp(){const el=$('#capFileHelp');if(!el)return;const layout=capLayout(),url=`${OST.API}/signal/${layout}.wav`;
-  el.innerHTML=`<p>${ostT('Ölçüm dosyası, telefonun kaydettiği sinyalin aynısıdır (WAV, 48 kHz, yaklaşık 32 sn). Amfiye bağlı herhangi bir cihazdan çalabilirsiniz; telefon yalnız kaydeder.','The measurement file is the same signal the phone records (WAV, 48 kHz, about 32 s). Play it from any device connected to the amplifier; the phone only records.')}</p>
-   <div class="row"><a class="btn sm" href="${url}" target="_blank" rel="noopener" download>⬇ ${layout}.wav</a><button class="btn sm" id="capShare" type="button">${ostT('Share link','Share link')}</button></div>
-   <p style="margin-top:8px"><b>${ostT('Nasıl çalınır?','How to play it')}</b></p><ul>
-   <li><b>${ostT('USB bellek','USB stick')}:</b> ${ostT('dosyayı belleğe kopyalayın, amfinin ya da müzik çalarınızın USB girişine takıp çalın (cihaz WAV çalabilmeli).','copy the file to a stick, plug it into the USB input of the amplifier or streamer and play it (the device must play WAV).')}</li>
-   <li><b>${ostT('Bilgisayar','Computer')}:</b> ${ostT('Roon, foobar2000, VLC ya da benzeri bir programla çalın; ekolayzer, ses iyileştirme ve Roon DSP kapalı olsun. Bilgisayar amfiye USB DAC, HDMI ya da dijital çıkışla bağlı olmalı.','play it with Roon, foobar2000, VLC or similar; equaliser, sound enhancements and Roon DSP off. The computer must be connected to the amplifier through a USB DAC, HDMI or a digital output.')}</li>
-   <li><b>${ostT('Başka bir telefon ya da tablet','Another phone or tablet')}:</b> ${ostT('dosyayı açıp AirPlay, Bluetooth ya da kabloyla amfiye çalın. Bluetooth gecikmesi sorun değildir: sinyalin içindeki işaretlerle düzeltilir.','open the file and play it to the amplifier over AirPlay, Bluetooth or a cable. Bluetooth delay is not a problem: it is corrected with the markers in the signal.')}</li>
-   <li><b>${ostT('Streamer / ağ oynatıcı','Streamer / network player')}:</b> ${ostT('dosyayı ağdaki müzik klasörünüze (NAS) koyup oradan çalın.','put the file in your network music folder (NAS) and play it from there.')}</li></ul>
-   <p class="muted" style="font-size:12px">${ostT('Amfiyi Direct / Pure Direct moduna alın; oda düzeltmesi ve sanal surround kapalı olsun. Normal dinleme seviyesi yeterli.','Put the amplifier in Direct / Pure Direct; room correction and virtual surround off. Normal listening level is enough.')}</p>
-   <p><b>${ostT('Measurement','Measurement')}:</b> ${ostT('önce aşağıdaki düğmeye basın, sonra 30 saniye içinde dosyayı çalın. Dosya 5 saniyelik hazırlıkla (3 kısa, 1 uzun bip) başlar.','press the button below first, then play the file within 30 seconds. It starts with a 5-second count-in (3 short beeps, 1 long).')}</p>
-   <div class="row"><button class="btn pri" id="capFileGo" type="button">● ${ostT('Kaydı başlat (dosyayı ben çalacağım)','Start recording (I will play the file)')}</button></div>`;
-  $('#capShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Objective Audio Lab',url});else{await navigator.clipboard.writeText(url);$('#capStat').textContent=ostT('Link copied.','Link copied.')}}catch(e){}};
-  $('#capFileGo').onclick=()=>capRun('file')}
-$('#capGo').onclick=()=>capRun(curMM()==='tv'?'tv':'phone');
+function capSrc(){const s=store.get('capSrc','cable');return['cable','computer','wireless','usb'].includes(s)?s:'cable'}
+/* "Telefonla ölç": sesi hangi cihaz çalacak? Her seçenek için kısa tarif; dosya bağlantısı altın renkli düğme */
+function capHelp(){const el=$('#srcHow');if(!el)return;const src=capSrc(),layout=capLayout(),url=`${OST.API}/signal/${layout}.wav`,mc=mode==='mc';
+  const dl=`<div class="row" style="margin-top:6px"><a class="btn sm gold" href="${url}" target="_blank" rel="noopener" download>⬇ ${ostT('Ölçüm dosyasını indir','Download the measurement file')} (${layout}.wav)</a><button class="btn sm" id="capShare" type="button">↗ ${ostT('Share link','Share link')}</button></div>`;
+  const rec=ostT('Önce bu telefonda “Kaydı başlat”a basın, sonra 30 saniye içinde dosyayı çalın. Dosya 5 saniyelik hazırlıkla (3 kısa, 1 uzun bip) başlar. Bitince “■ Durdur”a basın.','First press “Start recording” on this phone, then play the file within 30 seconds. It starts with a 5-second count-in (3 short beeps, 1 long). When it ends, press “■ Stop”.');
+  const siteMc=`<p>${ostT('Çok kanallı ölçüm dosyası (Dolby TrueHD ya da çok kanallı WAV) ve kaydı sitemizdeki telefonla ölçüm sayfasında; aynı hesap ve haklar geçerli.','The multichannel measurement file (Dolby TrueHD or multichannel WAV) and recording are on our site’s phone measurement page; the same account and analyses apply.')}</p><a class="btn sm gold" href="https://objectiveaudio.com.tr/hesaplama-araclari/rew-olcum-analizi/telefon/" target="_blank" rel="noopener">${ostT('Çok kanallı dosya ve kayıt sayfası','Multichannel file and recording page')} ↗</a>`;
+  let h='';
+  if(src==='cable')h=mc?`<p>${ostT('Telefonu USB-C (ya da Lightning) → HDMI adaptörü (ör. Apple Digital AV) ve HDMI kablosuyla AV alıcının HDMI girişine bağlayın; amfide o girişi seçin. Telefon 5.1 / 7.1 kanal gönderir. Sonra aşağıda “Kanalları ölç”.','Connect the phone to the AV receiver’s HDMI input with a USB-C (or Lightning) → HDMI adapter (e.g. Apple Digital AV) and an HDMI cable; select that input on the receiver. The phone sends 5.1 / 7.1 channels. Then use “Measure channels” below.')}</p>`
+      :`<p>${ostT('Telefonun kulaklık çıkışından (ya da USB-C / Lightning – 3,5 mm adaptöründen) amfinin AUX / line girişine 3,5 mm – 2×RCA kablo takın. <b>3 kutuplu (TRS)</b> kablo kullanın; mikrofonlu (4 kutuplu) kablo telefonun mikrofonunu kapatabilir. Telefonun sesini sonuna kadar açın, seviyeyi amfiden ayarlayın.','Connect a 3.5 mm – 2×RCA cable from the phone’s headphone output (or a USB-C / Lightning – 3.5 mm adapter) to the amplifier’s AUX / line input. Use a <b>3-pole (TRS)</b> cable; a 4-pole cable with a microphone can switch off the phone’s microphone. Turn the phone volume all the way up and set the level on the amplifier.')}</p><p>${ostT('“Ölçümü başlat”a basınca telefon sinyali kabloyla amfiye çalar ve aynı anda kaydeder.','When you press “Start measurement” the phone plays the signal to the amplifier through the cable and records at the same time.')}</p>`;
+  else if(src==='computer')h=mc?`<p>${ostT('Amfiye HDMI ile bağlı bilgisayarda (ya da tarayıcılı Android TV’de) bu sayfayı açıp “💻 Bu cihazı oynatıcı yap”a basın, ekrandaki kodu aşağıya girin; sonra “Kanalları ölç”.','On a computer connected to the receiver over HDMI (or an Android TV with a browser), open this page and press “💻 Make this device the player”, enter the code below; then use “Measure channels”.')}</p>${siteMc}`
+      :`<p><b>A)</b> ${ostT('Dosyayı bilgisayarda çalın: indirin, Roon, foobar2000, VLC ya da benzeri bir programla çalın (ekolayzer, ses iyileştirme ve Roon DSP kapalı). Bilgisayar amfiye USB DAC, HDMI ya da dijital çıkışla bağlı olmalı.','Play the file on the computer: download it and play it with Roon, foobar2000, VLC or similar (equaliser, enhancements and Roon DSP off). The computer must be connected to the amplifier through a USB DAC, HDMI or a digital output.')}</p>${dl}<p class="muted" style="font-size:12px">${rec}</p><p><b>B)</b> ${ostT('Ya da bilgisayarı oynatıcı yapın: bilgisayarda (ya da tarayıcılı Android TV’de) bu sayfayı açıp “💻 Bu cihazı oynatıcı yap”a basın, ekrandaki kodu aşağıya girip “Bağlan”a basın. Sonra “Ölçümü başlat”: sinyali telefon başlatır.','Or make the computer the player: open this page on it (or on an Android TV with a browser), press “💻 Make this device the player”, enter the code below and press “Connect”. Then “Start measurement”: the phone starts the signal.')}</p>`;
+  else if(src==='wireless')h=mc?`<p>${ostT('AirPlay ve Bluetooth yalnız 2 kanal taşır; çok kanal için HDMI kullanın.','AirPlay and Bluetooth carry only 2 channels; use HDMI for multichannel.')}</p>`
+      :`<p>${ostT('The file <b>başka bir telefon, tablet ya da bilgisayara</b> gönderin (aşağıdaki bağlantıyı paylaşın) ve o cihazdan AirPlay ya da Bluetooth ile amfiye çalın. Bu telefon yalnız kaydeder.','Send the file to <b>another phone, tablet or computer</b> (share the link below) and play it from that device to the amplifier over AirPlay or Bluetooth. This phone only records.')}</p>${dl}<p class="muted" style="font-size:12px">${rec}</p><p class="muted" style="font-size:12px">${ostT('Neden başka cihaz? Mikrofon açıkken telefonlar kablosuz çıkışı güvenilir tutamıyor: iPhone sesi kendi hoparlörüne alabiliyor, Android Bluetooth’u görüşme moduna geçirip tizi kesiyor. Bluetooth gecikmesi sorun değil, sinyaldeki işaretlerle düzeltilir.','Why another device? With the microphone on, phones cannot keep a wireless output reliably: an iPhone may switch the sound to its own speaker, Android switches Bluetooth to call mode and cuts the treble. Bluetooth delay is not a problem; it is corrected with the markers in the signal.')}</p>`;
+  else h=mc?siteMc:`<p>${ostT('Dosyayı indirip bir USB belleğe kopyalayın (bilgisayarla ya da telefonun Dosyalar uygulamasıyla), belleği amfinin ya da müzik çalarınızın USB girişine takın. Cihaz WAV çalabilmeli.','Download the file and copy it to a USB stick (with a computer or the phone’s Files app), then plug the stick into the USB input of the amplifier or music player. The device must play WAV.')}</p>${dl}<p class="muted" style="font-size:12px">${rec}</p>`;
+  el.innerHTML=h;const sh=$('#capShare');if(sh)sh.onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Objective Audio Lab',url});else{await navigator.clipboard.writeText(url);$('#capStat').textContent=ostT('Link copied.','Link copied.')}}catch(e){}};
+  const g=$('#capGo');if(g&&!CAP.busy){const self=curMM()==='tv'||src==='cable'||(src==='computer'&&!!(conn&&conn.open));g.textContent=self?'● '+ostT('Start measurement','Start measurement'):'● '+ostT('Kaydı başlat, sonra dosyayı çalın','Start recording, then play the file')}
+  try{pairUi()}catch(e){}}
+$$('#srcGrid button').forEach(b=>b.onclick=()=>{store.set('capSrc',b.dataset.src);applyAM()});
+$('#capGo').onclick=()=>{const k=curMM(),src=capSrc();if(k==='tv')return capRun('tv');if(src==='cable')return capRun('phone');if(src==='computer'&&conn&&conn.open)return capRun('tv');capRun('file')};
 $('#capStop').onclick=()=>{if(!CAP.ab)return;if(CAP.ab&&!CAP.remote&&!CAP.src){CAP.ab.stop=true}else capAbort()};
 $('#capLayout').onchange=()=>{capHelp()};
 /* ---- ② Ölçümü kullan ---- */
@@ -2293,6 +2332,7 @@ $('#useRew').onclick=async()=>{const st=$('#useStat'),ms=useMeas();if(!ms.length
     files.push({name:`${nm}_IR.wav`,data:oalWavF32(m.ir,m.sr)},{name:`${nm}_FR.txt`,data:new TextEncoder().encode(t)})});
   files.push({name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(ostT(`Objective Audio Lab ölçümü (${tag})\n\n_IR.wav: darbe tepkisi (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frekans tepkisi. REW: File → Import → Import frequency response.\nDarbe tepkisi tepeden 50 ms önce başlar; kanallar arası varış farkı ölçüm listesindeki tabloda.\n`,`Objective Audio Lab measurement (${tag})\n\n_IR.wav: impulse response (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frequency response. REW: File → Import → Import frequency response.\nEach impulse starts 50 ms before its peak; the arrival difference between channels is in the table above the measurement list.\n`))});
   try{await ostShareFile(oalZip(files),`OAL_REW_${tag}.zip`);st.textContent=ostT('REW dosyaları hazır.','REW files ready.')}catch(e){st.textContent=e.message}};
+$('#useOt').onclick=()=>{const c=$('#otUseApp');if(c&&!c.disabled)c.checked=true;else $('#useStat').innerHTML=`<span class="muted">${ostT('Ölçümlerin Objective Tune’a gönderilmesi sunucu güncellemesiyle açılacak; şimdilik REW .mdat dosyasıyla kullanabilirsiniz.','Sending measurements to Objective Tune will open with a server update; for now you can use a REW .mdat file.')}</span>`;$('#otCard').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#useRaw').onclick=async()=>{if(!CAP.last){$('#useStat').innerHTML=`<span style="color:var(--warn)">${ostT('Ham kayıt yalnız “Ölçümü başlat” ile alınan ölçümlerde var.','A raw recording exists only for measurements taken with “Start measurement”.')}</span>`;return}
   await ostShareFile(ostWav([CAP.last.rec],CAP.last.sr),`OAL_kayit_${CAP.last.id}.wav`)};
 $('#useEq').onclick=()=>{if(!CAP.last){$('#useStat').innerHTML=`<span style="color:var(--warn)">${ostT('Önce “① Ölçüm al” ile ölçüm alın.','Take a measurement with “① Take a measurement” first.')}</span>`;return}
