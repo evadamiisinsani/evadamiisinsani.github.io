@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.13e</span>
+    <span class="badge">ÖNİZLEME · v2026.12.13f</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -395,6 +395,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   <div class="card" id="mCard" data-am="st mc">
     <h2>Ölçümler <span class="badge pro">PRO</span></h2>
     <div id="msMicState"></div>
+    <div data-am="mc" style="margin-top:8px"><div class="grid g3"><div><label class="f">Kulak hizası</label><select id="mBed"></select></div><div><label class="f">Tavan</label><select id="mH"></select></div><div><label class="f">Subwoofer</label><select id="mSub"></select></div></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">Hoparlör listesi ve ölçüm sırası bu düzene göre kurulur (Kanallar sekmesindeki düzenle aynı).</p></div>
     <details id="engBox" class="info" style="margin-top:8px"><summary><span data-am="st">Gelişmiş: kanalları tek tek ölç</span><span data-am="mc">Kanalları ölç: seviye, mesafe, faz</span></summary><div class="infobody">
       <p class="muted" style="margin-top:0">Seçili hoparlörden log sinüs taraması çalınır, telefon kaydeder ve darbe tepkisi çıkarılır. “Tüm kanalları sırayla ölç” seviye, mesafe ve faz tablosunu verir.</p>
       <div class="grid g3">
@@ -423,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.13e</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.13f</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -431,10 +433,10 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <h2>② Ölçümü kullan</h2>
     <p class="muted" style="margin-top:0" id="useSrc">Henüz ölçüm yok.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
-      <button class="btn" id="useRew">⬇ REW için indir<br><span class="muted" style="font-size:11px">Darbe tepkisi (.wav) ve frekans tepkisi (.txt)</span></button>
+      <button class="btn" id="useRew">⬇ REW için indir — tüm kanallar, tek dosya<br><span class="muted" style="font-size:11px">Darbe tepkisi (.wav) ve frekans tepkisi (.txt); sitedeki Objective Tune’a da yüklenebilir</span></button>
       <button class="btn" id="useReport">📊 Analiz raporu al<br><span class="muted" style="font-size:11px">REW analiz programımız: oda modları, yansımalar, RT60…</span></button>
       <button class="btn pri" id="useEq" data-am="st">📤 Stereo EQ'ya gönder<br><span class="muted" style="font-size:11px">Roon, Eversolo ve REW için düzeltme</span></button>
-      <button class="btn pri" id="useOt" data-am="mc">📤 Objective Tune'a gönder<br><span class="muted" style="font-size:11px">Audyssey kalibrasyonunda ölçümlerinizi kullanın</span></button>
+      <button class="btn pri" id="useOt" data-am="mc">📤 Objective Tune'a gönder<br><span class="muted" style="font-size:11px">.ady dosyanızla birlikte: Audyssey kalibrasyonunda ölçümlerinizi kullanın</span></button>
       <button class="btn" id="useRaw" data-am="st">💾 Ham kaydı indir (.wav)<br><span class="muted" style="font-size:11px">Telefonun kaydettiği ses, olduğu gibi</span></button>
     </div>
     <div id="useStat" style="margin-top:8px"></div>
@@ -622,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.13e';
+const APPVER='2026.12.13f';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -868,14 +870,15 @@ function fillSel(){
   $('#cBed').innerHTML=[2,3,4,5,7,9,11].map(v=>`<option>${v}</option>`).join('');
   $('#cSub').innerHTML=[0,1,2,3,4,5,6,7,8].map(v=>`<option>${v}</option>`).join('');
   $('#cH').innerHTML=[0,2,4,6,8].map(v=>`<option>${v}</option>`).join('');
-  $('#pPreset').innerHTML=$('#preset').innerHTML;$('#pBed').innerHTML=$('#cBed').innerHTML;$('#pSub').innerHTML=$('#cSub').innerHTML;$('#pH').innerHTML=$('#cH').innerHTML;
+  $('#pPreset').innerHTML=$('#preset').innerHTML;$('#pBed').innerHTML=$('#mBed').innerHTML=$('#cBed').innerHTML;$('#pSub').innerHTML=$('#mSub').innerHTML=$('#cSub').innerHTML;$('#pH').innerHTML=$('#mH').innerHTML=$('#cH').innerHTML;
 }
-function setLayout(L,fromPreset){lay=L;speakers=buildLayout(lay);$('#cBed').value=$('#pBed').value=L.bed;$('#cSub').value=$('#pSub').value=L.sub;$('#cH').value=$('#pH').value=L.h;
+function setLayout(L,fromPreset){lay=L;speakers=buildLayout(lay);$('#cBed').value=$('#pBed').value=$('#mBed').value=L.bed;$('#cSub').value=$('#pSub').value=$('#mSub').value=L.sub;$('#cH').value=$('#pH').value=$('#mH').value=L.h;
   const nm=layoutName(L);$('#preset').value=$('#pPreset').value=PRESETS.includes(nm)||PRESETS.includes(L.bed+'.'+L.sub)?(L.h?nm:L.bed+'.'+L.sub):'custom';
   stopSeq();stopAll();renderDiagram();if(tgt)tgt=speakers.find(x=>x.id===tgt.id)||null;arChips();posTable();if(window.fillMsCh&&$('#msCh')){fillMsCh();fillSeatSpk()}store.set('lay',L);if(objOn)rebuildObj();else if(T3){build3DSpeakers();draw3D()}}
 ['#preset','#pPreset'].forEach(id=>$(id).onchange=e=>{if(e.target.value==='custom')return;const p=e.target.value.split('.').map(Number);setLayout({bed:p[0],sub:p[1],h:p[2]||0})});
 ['#cBed','#cSub','#cH'].forEach(id=>$(id).onchange=()=>setLayout({bed:+$('#cBed').value,sub:+$('#cSub').value,h:+$('#cH').value}));
 ['#pBed','#pSub','#pH'].forEach(id=>$(id).onchange=()=>setLayout({bed:+$('#pBed').value,sub:+$('#pSub').value,h:+$('#pH').value}));
+['#mBed','#mSub','#mH'].forEach(id=>$(id).onchange=()=>setLayout({bed:+$('#mBed').value,sub:+$('#mSub').value,h:+$('#mH').value}));
 $('#fixAudio').onclick=()=>{rebuildAudio();$('#modeMsg').textContent='Ses motoru yeniden kuruldu. Bip sesi duymadıysanız: telefonun sessiz anahtarını kapatın, ses düğmesiyle sesi açın, Bluetooth/AirPlay bağlantısını kontrol edin.'};
 segBind('modeSeg','m',m=>{mode=m;store.set('mode',m);stopSeq();stopAll();stopObj();try{capAbort()}catch(e){}if(ctx)configureOut();else{updateModeMsg();renderDiagram()}try{applyAM()}catch(e){}});
 $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -2186,10 +2189,11 @@ function ostResult(j){const s=(j.result&&j.result.stereo)||{},rep=srvReportUrl(O
   const balNote=bal?`<li>${ostT(`Kanal dengesi: ${bal.side==='L'?'sol':'sağ'} kanal ${bal.db} dB öne alındı (öbür kanal ${bal.db} dB kısıldı). Roon, Eversolo ve REW dosyalarında uygulandı; elle girişte öbür kanalın ön kazancını ${bal.db} dB düşürün.`,`Channel balance: the ${bal.side==='L'?'left':'right'} channel is ${bal.db} dB forward (the other channel lowered by ${bal.db} dB). Applied in the Roon, Eversolo and REW files; for manual entry lower the other channel’s preamp by ${bal.db} dB.`)}</li>`:'';
   const vars=(s.variants||[]).map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid rgba(148,163,184,.2);border-radius:10px"><div><b>${v.label||v.no}</b>${v.preamp!=null?` <span class="muted">· ${ostT('ön kazanç','preamp')} ${v.preamp} dB</span>`:''}</div>
     <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-ev="${v.no}">Eversolo .zip</button><button class="btn sm" data-rw="${v.no}">REW ${ostT('filtreleri','filters')}</button><button class="btn sm" data-f="${v.no}.txt">${ostT('Elle giriş .txt','Manual .txt')}</button></div></div>`).join('');
-  $('#ostRes').innerHTML=`${notes||balNote?`<ul>${notes}${balNote}</ul>`:''}${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
+  $('#ostRes').innerHTML=`${notes||balNote?`<ul>${notes}${balNote}</ul>`:''}${vars}${rewZipBtn(s.rew_zip)}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
     <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>
     <details class="info" style="margin-top:8px"><summary>Eversolo (T10, T8, DMP)</summary><div class="infobody"><ul>${(ostEn()?['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','For Tidal Connect, Spotify or the Eversolo’s own player, tap “Eversolo .zip”. The app makes 48 kHz left and right filter files from the Roon filter (Eversolo processes DSP at 48 kHz).','Unzip it and copy the L and R .wav files to a USB stick or a network folder the Eversolo can see.','In the Eversolo’s room correction menu, choose importing a custom filter file and pick the L file for the left channel and the R file for the right.','Volume may drop a little after loading: the filter leaves headroom (preamp) so it never clips.']:['Eversolo’yu Roon üzerinden çalıyorsanız (Roon Ready) buna gerek yok: düzeltmeyi Roon zaten uygular. İkisini birden açmayın, yoksa düzeltme iki kez uygulanır.','Tidal Connect, Spotify ya da Eversolo’nun kendi oynatıcısı için “Eversolo .zip”e dokunun. Uygulama Roon filtresinden 48 kHz sol ve sağ filtre dosyası üretir (Eversolo DSP’yi 48 kHz’de işler).','Zip’i açın; L ve R .wav dosyalarını USB belleğe ya da Eversolo’nun gördüğü bir ağ klasörüne kopyalayın.','Eversolo’nun oda düzeltmesi menüsünde özel filtre dosyası içe aktarmayı seçin; sol kanala L, sağ kanala R dosyasını verin.','Yükledikten sonra ses biraz kısılabilir: filtre bozulma olmasın diye pay (ön kazanç) bırakır.']).map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>
     <details class="info" style="margin-top:8px"><summary>REW</summary><div class="infobody"><ol>${(ostEn()?['“REW filters” gives one file for the left and one for the right channel.','In REW open EQ, choose Equaliser: Generic, then “Import filter settings” and pick the file; do the same for the other channel. The filters can then be sent to a miniDSP or another DSP, or used to see the predicted response.','The channel level and preamp written in the file header are not filters; set them on your DSP.']:['“REW filtreleri” sol ve sağ kanal için birer dosya verir.','REW’de EQ penceresini açın, Equaliser: Generic seçin, “Import filter settings” ile dosyayı açın; öbür kanal için de aynısını yapın. Filtreleri miniDSP gibi bir DSP’ye gönderebilir ya da öngörülen eğriyi görebilirsiniz.','Dosya başında yazan kanal seviyesi ve ön kazanç filtre değildir; DSP’nizde ayrıca girin.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`;
+  $$('#ostRes [data-rewzip]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rewZipGet(OST.id,`OST_${OST.id}_REW_once-sonra.zip`)}catch(e){$('#ostStat').textContent=ostT('Dosya hazırlanamadı: ','Could not prepare the file: ')+(e.message||e)}finally{b.disabled=false}});
   const busy=async(b,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=ostT('Hazırlanıyor…','Preparing…');try{await fn()}catch(e){$('#ostStat').textContent=ostT('Dosya hazırlanamadı: ','Could not prepare the file: ')+(e.message||e)}finally{b.disabled=false;b.textContent=o}};
   const roonZip=async no=>{const bl=await ostGetFile(no+'.zip');let ab=await bl.arrayBuffer();if(bal)ab=await zipBalance(ab,bal);return ab};
   $$('#ostRes [data-f]').forEach(b=>b.onclick=()=>busy(b,async()=>{const f=b.dataset.f;if(/\.zip$/.test(f)){const ab=await roonZip(f.replace('.zip',''));await ostShareFile(new Blob([ab],{type:'application/zip'}),`OST_${OST.id}_${f}`)}else{let t=await (await ostGetFile(f)).text();if(bal)t=balTxtNote(bal)+t;await ostShareFile(new Blob([t],{type:'text/plain'}),`OST_${OST.id}_${f}`)}}));
@@ -2264,8 +2268,9 @@ function otSend(){const st=$('#otStat');if(!OT.ady){st.innerHTML=`<span style="c
   srvSession(st).then(ok=>{if(!ok)return;$('#otRes').innerHTML='';srvSend(fd,st,(id,j)=>{OT.id=id;otResult(id,j)})})}
 function otResult(id,j){const fl=j.fileLinks||[];
   $('#otRes').innerHTML=`${fl.length?fl.map((f,i)=>`<div class="row" style="margin:4px 0"><button class="btn sm" data-ot="${i}">⬇ ${String(f.label||f.no).replace(/[<>&]/g,'')}.ady</button></div>`).join(''):`<p class="muted">${ostT('Dosyalar raporda.','The files are in the report.')}</p>`}
-    <div class="row" style="margin-top:8px"><a class="btn pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
+    ${rewZipBtn(j.result&&j.result.ady&&j.result.ady.rew_zip)}<div class="row" style="margin-top:8px"><a class="btn pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
     <p class="muted" style="font-size:12px">${ostT('Önce “1- Normal”i deneyin. Dosyayı MultEQ Editor’de Dosyalar → İçe aktar ile açıp Transfer ile amfiye gönderin; ses modu Reference kalsın. Orijinal dosyanızı saklayın.','Try “1- Normal” first. Open the file in MultEQ Editor with Files → Import and send it to the amplifier with Transfer; keep the sound mode on Reference. Keep your original file.')}</p>`;
+  $$('#otRes [data-rewzip]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await rewZipGet(id,`OT_${id}_REW_once-sonra.zip`)}catch(e){$('#otStat').textContent=ostT('Dosya alınamadı: ','Could not get file: ')+(e.message||e)}finally{b.disabled=false}});
   $$('#otRes [data-ot]').forEach(b=>b.onclick=async()=>{const f=fl[+b.dataset.ot];const o=b.textContent;b.disabled=true;try{let u=f.url;if(!/^https?:/.test(u))u=OST.B+(u.startsWith('/')?'':'/')+u;const r=await fetch(u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);await ostShareFile(await r.blob(),`${String(f.label||f.no).replace(/[^\wığüşöçİĞÜŞÖÇ +-]/g,'_')}.ady`)}catch(e){$('#otStat').textContent=ostT('Dosya alınamadı: ','Could not get file: ')+(e.message||e)}finally{b.disabled=false;b.textContent=o}})}
 
 /* ---- ① Ölçüm al (stereo): sinyal dosyasıyla kayıt ---- */
@@ -2339,7 +2344,11 @@ $('#useRew').onclick=async()=>{const st=$('#useStat'),ms=useMeas();if(!ms.length
   const files=[],tag=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
   ms.forEach(m=>{const nm=`${m.ch}`.replace(/[^\w-]/g,'_');let t=`* Objective Audio Lab: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic||''}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
     files.push({name:`${nm}_IR.wav`,data:oalWavF32(m.ir,m.sr)},{name:`${nm}_FR.txt`,data:new TextEncoder().encode(t)})});
-  files.push({name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(ostT(`Objective Audio Lab ölçümü (${tag})\n\n_IR.wav: darbe tepkisi (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frekans tepkisi. REW: File → Import → Import frequency response.\nDarbe tepkisi tepeden 50 ms önce başlar; kanallar arası varış farkı ölçüm listesindeki tabloda.\n`,`Objective Audio Lab measurement (${tag})\n\n_IR.wav: impulse response (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frequency response. REW: File → Import → Import frequency response.\nEach impulse starts 50 ms before its peak; the arrival difference between channels is in the table above the measurement list.\n`))});
+  const ly=store.get('lay',{bed:7,sub:1,h:4}),hasCal=!!(umikCal&&ms.some(m=>m.ms==='umik'));
+  if(hasCal)files.push({name:'umik_kalibrasyon.txt',data:new TextEncoder().encode((umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n'))});
+  files.push({name:'olcum.json',data:new TextEncoder().encode(JSON.stringify({format:'oal-ir',version:1,app:APPVER,date:new Date().toISOString(),layout:mode==='st'?'stereo':`${ly.bed}.${ly.sub}${ly.h?'.'+ly.h:''}`,phoneModel:ostModel()||'unknown',cal:hasCal?'umik_kalibrasyon.txt':null,
+    channels:ms.map(m=>({ch:m.ch,file:`${`${m.ch}`.replace(/[^\w-]/g,'_')}_IR.wav`,delayMs:m.dly,ref:m.dref,mic:m.ms}))},null,1))});
+  files.push({name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(ostT(`Objective Audio Lab ölçümü (${tag})\n\n_IR.wav: darbe tepkisi (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frekans tepkisi. REW: File → Import → Import frequency response.\nDarbe tepkisi tepeden 50 ms önce başlar; kanallar arası varış farkı ölçüm listesindeki tabloda ve olcum.json’da.\nBu zip’i sitedeki Objective Tune’da “REW ölçümleri” alanına da yükleyebilirsiniz (.ady dosyanızla birlikte).\n`,`Objective Audio Lab measurement (${tag})\n\n_IR.wav: impulse response (32-bit float, ${ms[0].sr} Hz). REW: File → Import → Import impulse response.\n_FR.txt: frequency response. REW: File → Import → Import frequency response.\nEach impulse starts 50 ms before its peak; the arrival difference between channels is in the table above the measurement list and in olcum.json.\nYou can also upload this zip to Objective Tune on the website, in the “REW measurements” field (together with your .ady file).\n`))});
   try{await ostShareFile(oalZip(files),`OAL_REW_${tag}.zip`);st.textContent=ostT('REW dosyaları hazır.','REW files ready.')}catch(e){st.textContent=e.message}};
 $('#useOt').onclick=()=>{const c=$('#otUseApp');if(c&&!c.disabled)c.checked=true;else $('#useStat').innerHTML=`<span class="muted">${ostT('Ölçümlerin Objective Tune’a gönderilmesi sunucu güncellemesiyle açılacak; şimdilik REW .mdat dosyasıyla kullanabilirsiniz.','Sending measurements to Objective Tune will open with a server update; for now you can use a REW .mdat file.')}</span>`;$('#otCard').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#useRaw').onclick=async()=>{if(!CAP.last){$('#useStat').innerHTML=`<span style="color:var(--warn)">${ostT('Ham kayıt yalnız “Ölçümü başlat” ile alınan ölçümlerde var.','A raw recording exists only for measurements taken with “Start measurement”.')}</span>`;return}
@@ -2364,6 +2373,8 @@ $('#useReport').onclick=()=>{const st=$('#useStat');const irOk=OST.cfg&&OST.cfg.
     srvCommon(fd,c,$('#repNick').value.trim(),true);
     srvSession(rs).then(ok=>{if(!ok)return;srvSend(fd,rs,id=>{rs.innerHTML=`<span style="color:#4ade80">✓ ${ostT('Rapor hazır.','Report ready.')}</span> <a class="btn sm pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a>`})})}};
 
+async function rewZipGet(id,fn){const c=OST.cfg||{},u=((c.endpoints&&c.endpoints.rewZip)||'/api/public/rew/analysis/{id}/rew-zip').replace('{id}',id);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);await ostShareFile(await r.blob(),fn)}
+function rewZipBtn(rz){return rz&&rz.bytes?`<div class="row" style="margin-top:8px"><button class="btn sm" data-rewzip>⬇ ${ostT('REW için önce / sonra (.zip)','Before / after for REW (.zip)')} <span class="muted">${(rz.bytes/1048576).toFixed(1)} MB</span></button></div>`:''}
 async function ostGetFile(name){const c=OST.cfg,u=c.endpoints.file.replace('{id}',OST.id).replace('{file}',name);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);return r.blob()}
 async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name!=='AbortError')throw e}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}
 /* ===== Ölçüm kaydı: sitenin ölçüm sinyali (stereo.wav) telefon, Apple TV / bilgisayar ya da başka bir cihazdan çalar, telefon kaydeder.
