@@ -618,7 +618,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.13c';
+const APPVER='2026.12.13d';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2108,8 +2108,10 @@ async function ostAppSession(){const jws=window.OALNative&&OALNative.proJWS;if(!
   const post=u=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body});
   let r=await post(`${OST.API}/app/session`);if(r.status===404)r=await post(`${OST.API}/app-session`);
   if(!r.ok)throw new Error('app-session '+r.status);const j=await r.json();if(!j.token)throw new Error('token');ostSetSess(j.token);return true}
-function ostQuota(u){if(u.unlimited)return ostT('sınırsız analiz','unlimited analyses');const lim=u.monthlyLimit||u.limit,left=u.remaining!=null?u.remaining:u.credits;
-  const ex=u.extra?ostT(` · ek ${u.extra}`,` · extra ${u.extra}`):'';
+function ostQuota(u){const pr=u.pro&&u.pro.active?u.pro:null;if(u.unlimited||(pr&&pr.rule==='unlimited'))return ostT('sınırsız analiz','unlimited analyses');
+  /* V1.7.4 sözleşmesi: Pro → user.pro.left / user.pro.monthlyLimit, ek paket → user.credits */
+  const lim=pr?pr.monthlyLimit:(u.monthlyLimit||u.limit),left=pr?pr.left:(u.remaining!=null?u.remaining:u.credits),xc=pr?Number(u.credits||0):u.extra;
+  const ex=xc?ostT(` · ek ${xc}`,` · extra ${xc}`):'';
   return left!=null?(lim?ostT(`bu ay ${left}/${lim} analiz hakkı kaldı`,`${left}/${lim} analyses left this month`):ostT(`${left} analiz hakkı`,`${left} analyses left`))+ex:(u.freeAvailable?ostT('ücretsiz hakkınız var','free credit available'):'')}
 async function ostMe(){const el=$(mode==='mc'?'#otLogin':'#ostLogin'),oth=$(mode==='mc'?'#ostLogin':'#otLogin');if(oth)oth.innerHTML='';if(!el)return;
   if(OST_APP){
@@ -2351,7 +2353,10 @@ $('#useReport').onclick=()=>{const st=$('#useStat');const irOk=OST.cfg&&OST.cfg.
     if(!$('#repConsent').checked){rs.innerHTML=`<span style="color:var(--warn)">${ostT('Devam etmek için onay kutusunu işaretleyin.','Tick the consent box to continue.')}</span>`;return}
     try{localStorage.setItem('oal-ost-city',c)}catch(e){}let fd;
     if(mode==='st')fd=capFd(CAP.last);
-    else{fd=new FormData();fd.append('kind','ir');fd.append('systemType','cinema');const ms=useMeas();fd.append('channels',JSON.stringify(ms.map(m=>({ch:m.ch,delayMs:m.dly,ref:m.dref,mic:m.ms}))));ms.forEach(m=>fd.append('ir_'+m.ch,new Blob([oalWavF32(m.ir,m.sr)],{type:'audio/wav'}),m.ch+'.wav'))}
+    else{fd=new FormData();fd.append('kind','ir');fd.append('systemType','cinema');const ms=useMeas();const ly=store.get('lay',{bed:7,sub:1,h:4});fd.append('layout',ly.bed===2&&!ly.sub&&!ly.h?'stereo':`${ly.bed}.${ly.sub}${ly.h?'.'+ly.h:''}`);
+      fd.append('channels',JSON.stringify(ms.map(m=>({ch:m.ch,delayMs:m.dly,ref:m.dref,mic:m.ms}))));ms.forEach(m=>fd.append('ir_'+m.ch,new Blob([oalWavF32(m.ir,m.sr)],{type:'audio/wav'}),m.ch+'.wav'));
+      fd.append('mic',ms.every(m=>m.ms==='umik'||m.ms==='ext')?'usb':'phone');fd.append('phoneModel',ostModel()||'unknown');
+      if(umikCal&&ms.some(m=>m.ms==='umik')){const tx=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([tx],{type:'text/plain'}),'cal.txt')}}
     srvCommon(fd,c,$('#repNick').value.trim(),true);
     srvSession(rs).then(ok=>{if(!ok)return;srvSend(fd,rs,id=>{rs.innerHTML=`<span style="color:#4ade80">✓ ${ostT('Rapor hazır.','Report ready.')}</span> <a class="btn sm pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a>`})})}};
 
