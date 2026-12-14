@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.14a</span>
+    <span class="badge">ÖNİZLEME · v2026.12.14b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.14a</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.14b</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.14a';
+const APPVER='2026.12.14b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2080,8 +2080,9 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
    <div class="row" style="margin-top:10px"><button class="btn pri" id="ostSend">🎚️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button><span class="muted" style="font-size:12px">${ostT('1 analiz hakkı kullanır; başarısız olursa iade edilir.','Uses one analysis; refunded if it fails.')}</span></div>
    <div id="ostStat" style="margin-top:8px"></div><div id="ostRes" style="margin-top:8px"></div>`;
   $$('input[name=ostSrc]').forEach(r=>r.onchange=()=>{OST.src=r.value;ostSyncMic();ostLoadCfg()});
-  $('#ostMdatPick').onclick=e=>{e.preventDefault();e.stopPropagation();pickFile(f=>{if(!/\.mdat$/i.test(f.name)){const st=$('#ostStat');if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyası seçin.','Choose a REW .mdat file.')} (${f.name.replace(/[<>&]/g,'')})</span>`;return}
-    const was=OST.src;OST.mdat=f;OST.src='mdat';const nm=$('#ostMdatName');if(nm)nm.textContent='✓ '+f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;const st=$('#ostStat');if(st)st.textContent='';ostSyncMic();if(was!=='mdat')ostLoadCfg()})};
+  $('#ostMdatPick').onclick=e=>{e.preventDefault();e.stopPropagation();pickFile(async f=>{const nm=$('#ostMdatName'),st=$('#ostStat'),shown=f.name.replace(/[<>&]/g,'');
+    if(await fileKind(f)!=='mdat'){OST.mdat=null;if(nm)nm.textContent='✗ '+f.name;if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('Bu dosya REW ölçüm dosyası (.mdat) değil','This file is not a REW measurement file (.mdat)')}: ${shown}</span>`;return}
+    const was=OST.src;OST.mdat=fixName(f,'mdat');OST.src='mdat';if(nm)nm.textContent='✓ '+f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;if(st)st.textContent='';ostSyncMic();if(was!=='mdat')ostLoadCfg()})};
   $('#ostBal').onchange=e=>{OST.bal=e.target.value};
   $('#ostLayoutBox').style.display=src==='cap'?'none':'';
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
@@ -2218,6 +2219,13 @@ async function zipBalance(ab,bal){const fl=await oalUnzip(ab),k=Math.pow(10,-bal
       else if(B===3){let x=(v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getInt8(o+2)<<16));x=Math.round(x*k);v.setUint8(o,x&255);v.setUint8(o+1,(x>>8)&255);v.setUint8(o+2,(x>>16)&255)}}n++}
   if(!n)throw new Error(ostT('filtrede stereo .wav bulunamadı','no stereo .wav in the filter'));return await oalZip(fl).arrayBuffer()}
 
+/* Dosyayı adından değil içeriğinden tanı (14 Ara): iPhone aynı adlı dosyaya " 2" ekliyor ("Cem Bey 1.mdat 2"). */
+async function fileKind(f){try{const b=new Uint8Array(await f.slice(0,96).arrayBuffer());const t=String.fromCharCode.apply(null,b);
+  if(b[0]===0xAC&&b[1]===0xED&&b[2]===0x00&&b[3]===0x05&&t.indexOf('REW Measurement Data File')>=0)return'mdat';
+  if(t.replace(/^\uFEFF?\s*/,'').charAt(0)==='{')return'ady';if(b.length)return'';}catch(e){}
+  const n=(f.name||'').toLowerCase();return /\.mdat(\s*\(?\d+\)?)?$/.test(n)?'mdat':/\.ady(\s*\(?\d+\)?)?$/.test(n)?'ady':''}
+function fixName(f,ext){let n=(f.name||'dosya').replace(new RegExp('\\.'+ext+'\\s*\\(?\\d+\\)?$','i'),'.'+ext);if(!new RegExp('\\.'+ext+'$','i').test(n))n+='.'+ext;
+  if(n===f.name)return f;try{return new File([f],n,{type:f.type||'application/octet-stream'})}catch(e){return f}}
 /* Kalıcı dosya seçici (14 Ara): form yeniden çizilse de DOM'da kalır; iOS seçici açıkken input silinirse seçilen dosya kaybolur. */
 const pickFile=(()=>{let inp=null,cb=null;return onFile=>{if(!inp){inp=document.createElement('input');inp.type='file';inp.id='oalFilePick';inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;
   inp.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(inp);
@@ -2245,7 +2253,7 @@ function otRender(){const el=$('#otBody');if(!el)return;
    <label class="row muted" style="margin-top:8px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="otConsent"> <span>${ostT('Sonucumun kişisel bilgilerim olmadan (şehir, rumuz, ekipman, oda bilgisiyle) Objective Audio, Stereo Türkiye, Home Cinema Türkiye ve FilmSes sitelerinde ve Instagram hesabında örnek olarak yayınlanabileceğini kabul ediyorum.','I agree that my result may be published as an example, without my personal details (with city, nickname, equipment and room details), on the Objective Audio, Stereo Türkiye, Home Cinema Türkiye and FilmSes websites and Instagram account.')} <a href="${OST.B}/gizlilik-sozlesmesi/" target="_blank" rel="noopener">${ostT('Gizlilik','Privacy')}</a></span></label>
    <div class="row" style="margin-top:10px"><button class="btn pri" id="otSend">🎛️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button></div>
    <div id="otStat" style="margin-top:8px"></div><div id="otRes" style="margin-top:8px"></div>`;
-  const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=e=>{e.preventDefault();pickFile(f=>{const st=$('#otStat');if(!re.test(f.name)){if(st)st.innerHTML=`<span style="color:var(--warn)">${err} (${f.name.replace(/[<>&]/g,'')})</span>`;return}OT[key]=f;const n=$(nm);if(n)n.textContent='✓ '+f.name;if(st)st.textContent=''})}};
+  const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=e=>{e.preventDefault();pickFile(async f=>{const st=$('#otStat'),n=$(nm);if(await fileKind(f)!==key){OT[key]=null;if(n)n.textContent='✗ '+f.name;if(st)st.innerHTML=`<span style="color:var(--warn)">${err} (${f.name.replace(/[<>&]/g,'')})</span>`;return}OT[key]=fixName(f,key);if(n)n.textContent='✓ '+f.name;if(st)st.textContent=''})}};
   pick('#otAdyPick','#otAdy',/\.ady$/i,'ady','#otAdyName',ostT('Audyssey .ady dosyası seçin.','Choose an Audyssey .ady file.'));
   pick('#otMdatPick','#otMdat',/\.mdat$/i,'mdat','#otMdatName',ostT('REW ölçümleri için .mdat dosyası seçin.','Choose a .mdat file for the REW measurements.'));
   const srvIr=!!(OST.cfg&&((OST.cfg.options&&OST.cfg.options.calIr)||(OST.cfg.endpoints&&OST.cfg.endpoints.analyzeIr)));
