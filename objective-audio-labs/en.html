@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.13g</span>
+    <span class="badge">PREVIEW · v2026.12.14a</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.13g</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.14a</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.13g';
+const APPVER='2026.12.14a';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2065,8 +2065,8 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
    <div style="margin-top:8px"><b>${ostT('Source','Source')}</b>
      <label class="row" style="gap:8px;margin:4px 0;align-items:flex-start"><input type="radio" name="ostSrc" value="cap" ${src==='cap'?'checked':''}><span><b>${ostT('Uygulamada aldığım ölçüm','The measurement I took in the app')}</b><br><span class="muted" style="font-size:12px" id="ostCapTxt">${capTxt}</span></span></label>
      <label class="row" style="gap:8px;margin:4px 0;align-items:flex-start"><input type="radio" name="ostSrc" value="mdat" ${src==='mdat'?'checked':''}><span><b>${ostT('REW ölçüm dosyam (.mdat)','My REW measurement file (.mdat)')}</b><br><span class="muted" style="font-size:12px">${ostT('REW’de sol ve sağ hoparlörü ana koltukta ölçün (L ve R adıyla), File → Save all measurements ile kaydedin. Kalibrasyonlu mikrofon (UMIK) önerilir.','Measure the left and right speaker at the main seat in REW (named L and R) and save with File → Save all measurements. A calibrated microphone (UMIK) is recommended.')}</span>
-       <span class="row" style="margin-top:4px"><button class="btn sm" type="button" id="ostMdatPick">📂 ${ostT('.mdat seç','Choose .mdat')}</button><span id="ostMdatName" class="muted" style="font-size:12px">${OST.mdat?OST.mdat.name.replace(/[<>&]/g,''):''}</span></span></span></label>
-     <input type="file" id="ostMdat" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
+</span></label>
+     <div class="row" style="margin:2px 0 4px 28px;gap:6px"><button class="btn sm" type="button" id="ostMdatPick">📂 ${ostT('.mdat seç','Choose .mdat')}</button><span id="ostMdatName" class="muted" style="font-size:12px">${OST.mdat?'✓ '+OST.mdat.name.replace(/[<>&]/g,''):''}</span></div>
    </div>
    <div style="margin-top:10px"><b>${ostT('Options','Options')}</b>${fd.note&&src==='cap'?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'&&src==='cap'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${rOpts}${tOpts}</div>
    <div style="margin-top:8px"><b>${ostT('Kanal dengesi (isteğe bağlı)','Channel balance (optional)')}</b>
@@ -2080,9 +2080,8 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
    <div class="row" style="margin-top:10px"><button class="btn pri" id="ostSend">🎚️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button><span class="muted" style="font-size:12px">${ostT('1 analiz hakkı kullanır; başarısız olursa iade edilir.','Uses one analysis; refunded if it fails.')}</span></div>
    <div id="ostStat" style="margin-top:8px"></div><div id="ostRes" style="margin-top:8px"></div>`;
   $$('input[name=ostSrc]').forEach(r=>r.onchange=()=>{OST.src=r.value;ostSyncMic();ostLoadCfg()});
-  $('#ostMdatPick').onclick=()=>{const f=$('#ostMdat');f.value='';f.click()};
-  $('#ostMdat').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/\.mdat$/i.test(f.name)){$('#ostStat').innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyası seçin.','Choose a REW .mdat file.')}</span>`;return}
-    OST.mdat=f;OST.src='mdat';$('#ostMdatName').textContent=f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;$('#ostStat').textContent='';ostSyncMic()};
+  $('#ostMdatPick').onclick=e=>{e.preventDefault();e.stopPropagation();pickFile(f=>{if(!/\.mdat$/i.test(f.name)){const st=$('#ostStat');if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyası seçin.','Choose a REW .mdat file.')} (${f.name.replace(/[<>&]/g,'')})</span>`;return}
+    const was=OST.src;OST.mdat=f;OST.src='mdat';const nm=$('#ostMdatName');if(nm)nm.textContent='✓ '+f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;const st=$('#ostStat');if(st)st.textContent='';ostSyncMic();if(was!=='mdat')ostLoadCfg()})};
   $('#ostBal').onchange=e=>{OST.bal=e.target.value};
   $('#ostLayoutBox').style.display=src==='cap'?'none':'';
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
@@ -2219,15 +2218,19 @@ async function zipBalance(ab,bal){const fl=await oalUnzip(ab),k=Math.pow(10,-bal
       else if(B===3){let x=(v.getUint8(o)|(v.getUint8(o+1)<<8)|(v.getInt8(o+2)<<16));x=Math.round(x*k);v.setUint8(o,x&255);v.setUint8(o+1,(x>>8)&255);v.setUint8(o+2,(x>>16)&255)}}n++}
   if(!n)throw new Error(ostT('filtrede stereo .wav bulunamadı','no stereo .wav in the filter'));return await oalZip(fl).arrayBuffer()}
 
+/* Kalıcı dosya seçici (14 Ara): form yeniden çizilse de DOM'da kalır; iOS seçici açıkken input silinirse seçilen dosya kaybolur. */
+const pickFile=(()=>{let inp=null,cb=null;return onFile=>{if(!inp){inp=document.createElement('input');inp.type='file';inp.id='oalFilePick';inp.setAttribute('aria-hidden','true');inp.tabIndex=-1;
+  inp.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(inp);
+  const h=()=>{const f=inp.files&&inp.files[0],c=cb;if(!f||!c)return;cb=null;c(f)};inp.addEventListener('change',h);inp.addEventListener('input',h)}
+  cb=onFile;inp.value='';inp.click()}})();
 /* ---- ③ Objective Tune (çok kanal, Audyssey .ady) ---- */
 const OT={ady:null,mdat:null,id:null};
 function otRender(){const el=$('#otBody');if(!el)return;
   el.innerHTML=`<div id="otLogin"></div>
    <details class="info" style="margin-top:6px"><summary>${ostT('Nasıl kullanılır?','How to use it')}</summary><div class="infobody"><ol>${(ostEn()?['Install Audyssey MultEQ Editor on your phone or tablet (App Store / Google Play, paid) and run the calibration from that app, not from the amplifier menu: measure at least 3, ideally 6–8 positions; position 1 is the main seat.','In the app: Files → choose your file → Share / Export, and save the .ady file.','Upload it here; optionally add a REW measurement (.mdat) taken right after the calibration with MultEQ, Dynamic EQ and Dynamic Volume off, microphone at position 1.','You get corrected files (Normal, Hpy and their Bass+ versions) and a report. Start with “1- Normal”.','In MultEQ Editor: Files → Import, check, then Transfer to the amplifier. Keep the sound mode on Audyssey “Reference”.']:['Audyssey MultEQ Editor uygulamasını telefon ya da tablete kurun (App Store / Google Play, ücretli) ve kalibrasyonu amfi menüsünden değil bu uygulamadan yapın: en az 3, tercihen 6–8 konum; 1. konum ana koltuk.','Uygulamada Dosyalar → dosyanızı seçin → Paylaş / Dışa aktar ile .ady dosyasını kaydedin.','Buraya yükleyin; isterseniz kalibrasyondan hemen sonra, MultEQ / Dynamic EQ / Dynamic Volume kapalıyken, mikrofon 1. konumdayken alınmış REW ölçümünü (.mdat) de ekleyin.','Düzeltilmiş dosyalar (Normal, Hpy ve Bass+ sürümleri) ve rapor gelir. Önce “1- Normal” ile başlayın.','MultEQ Editor’de Dosyalar → İçe aktar, kontrol edin, Transfer ile amfiye gönderin. Ses modu Audyssey “Reference” kalsın.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>
-   <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="otAdyPick">📂 ${ostT('Audyssey dosyası (.ady)','Audyssey file (.ady)')}</button><span id="otAdyName" class="muted" style="font-size:12px">${OT.ady?OT.ady.name.replace(/[<>&]/g,''):''}</span></div>
-   <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" type="button" id="otMdatPick">📂 ${ostT('REW ölçümü (.mdat, isteğe bağlı)','REW measurement (.mdat, optional)')}</button><span id="otMdatName" class="muted" style="font-size:12px">${OT.mdat?OT.mdat.name.replace(/[<>&]/g,''):''}</span></div>
+   <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="otAdyPick">📂 ${ostT('Audyssey dosyası (.ady)','Audyssey file (.ady)')}</button><span id="otAdyName" class="muted" style="font-size:12px">${OT.ady?'✓ '+OT.ady.name.replace(/[<>&]/g,''):''}</span></div>
+   <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" type="button" id="otMdatPick">📂 ${ostT('REW ölçümü (.mdat, isteğe bağlı)','REW measurement (.mdat, optional)')}</button><span id="otMdatName" class="muted" style="font-size:12px">${OT.mdat?'✓ '+OT.mdat.name.replace(/[<>&]/g,''):''}</span></div>
    <label class="row" style="align-items:flex-start;gap:8px;margin:8px 0 0"><input type="checkbox" id="otUseApp"><span><b>${ostT('REW ölçümü yerine uygulamada aldığım ölçümleri kullan','Use the measurements I took in the app instead of a REW file')}</b><br><span class="muted" style="font-size:12px" id="otUseAppNote"></span></span></label>
-   <input type="file" id="otAdy" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px"><input type="file" id="otMdat" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px">
    <div style="margin-top:10px"><b>${ostT('Ses tercihleri (isteğe bağlı)','Sound preferences (optional)')}</b>
      <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otLive"><span><b>Live+</b> <span class="muted" style="font-size:12px">${ostT('Daha canlı, daha önde ses: tizdeki yumuşak düşüşün yaklaşık yarısı geri alınır. 1 hak daha kullanır.','A livelier, more forward sound: about half of the gentle treble roll-off is undone. Uses one more analysis.')}</span></span></label>
      <label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" id="otHear"><span><b>${ostT('İşitme desteği','Hearing support')}</b> <span class="muted" style="font-size:12px">${ostT('Yaşla azalan tiz duyarlılığı ve diyalog anlaşılırlığı için ünsüz bandı ölçülü yükseltilir; merkez kanala tamamı, diğerlerine yarısı. 1 hak daha kullanır.','For age-related treble loss and dialogue clarity the consonant band is raised moderately; fully on the centre, half on the others. Uses one more analysis.')}</span></span></label>
@@ -2242,7 +2245,7 @@ function otRender(){const el=$('#otBody');if(!el)return;
    <label class="row muted" style="margin-top:8px;align-items:flex-start;gap:8px;font-size:12px"><input type="checkbox" id="otConsent"> <span>${ostT('Sonucumun kişisel bilgilerim olmadan (şehir, rumuz, ekipman, oda bilgisiyle) Objective Audio, Stereo Türkiye, Home Cinema Türkiye ve FilmSes sitelerinde ve Instagram hesabında örnek olarak yayınlanabileceğini kabul ediyorum.','I agree that my result may be published as an example, without my personal details (with city, nickname, equipment and room details), on the Objective Audio, Stereo Türkiye, Home Cinema Türkiye and FilmSes websites and Instagram account.')} <a href="${OST.B}/gizlilik-sozlesmesi/" target="_blank" rel="noopener">${ostT('Privacy','Privacy')}</a></span></label>
    <div class="row" style="margin-top:10px"><button class="btn pri" id="otSend">🎛️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button></div>
    <div id="otStat" style="margin-top:8px"></div><div id="otRes" style="margin-top:8px"></div>`;
-  const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=()=>{const f=$(inp);f.value='';f.click()};$(inp).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!re.test(f.name)){$('#otStat').innerHTML=`<span style="color:var(--warn)">${err}</span>`;return}OT[key]=f;$(nm).textContent=f.name;$('#otStat').textContent=''}};
+  const pick=(btn,inp,re,key,nm,err)=>{$(btn).onclick=e=>{e.preventDefault();pickFile(f=>{const st=$('#otStat');if(!re.test(f.name)){if(st)st.innerHTML=`<span style="color:var(--warn)">${err} (${f.name.replace(/[<>&]/g,'')})</span>`;return}OT[key]=f;const n=$(nm);if(n)n.textContent='✓ '+f.name;if(st)st.textContent=''})}};
   pick('#otAdyPick','#otAdy',/\.ady$/i,'ady','#otAdyName',ostT('Audyssey .ady dosyası seçin.','Choose an Audyssey .ady file.'));
   pick('#otMdatPick','#otMdat',/\.mdat$/i,'mdat','#otMdatName',ostT('REW ölçümleri için .mdat dosyası seçin.','Choose a .mdat file for the REW measurements.'));
   const srvIr=!!(OST.cfg&&((OST.cfg.options&&OST.cfg.options.calIr)||(OST.cfg.endpoints&&OST.cfg.endpoints.analyzeIr)));
