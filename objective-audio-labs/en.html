@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.15</span>
+    <span class="badge">PREVIEW · v2026.12.15b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.15</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.15b</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.15';
+const APPVER='2026.12.15b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -635,6 +635,13 @@ const D2R=Math.PI/180, C_SOUND=343;
 const store={get(k,d){try{const v=localStorage.getItem('oal_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('oal_'+k,JSON.stringify(v))}catch(e){}}};
 /* ---- Dil (TR/EN) ve Pro kilidi ---- */
 window.LANG=document.documentElement.lang==='en'?'en':'tr';
+/* Android (Capacitor, 15 Ara): iOS'taki window.OALNative'in karşılığı, Capacitor.Plugins.OAL üstüne kurulur. Kapalı test sürümünde Pro açık (pro:true); Google Play satın alma eklenince false olacak. */
+if(!window.OALNative&&window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'){const P=Capacitor.registerPlugin?Capacitor.registerPlugin('OAL'):(Capacitor.Plugins||{}).OAL;
+  window.OALNative={pro:true,price:null,credits:false,platform:'android',micPerm:'undetermined',plugin:P,post(m){const c=m&&m.cmd;
+    if(c==='micAsk')P.micAsk().catch(()=>{});else if(c==='openSettings')P.openSettings().catch(()=>{});
+    else if(c==='buy'||c==='restore'||c==='buyCredits'){const n=document.getElementById('pwN');if(n)n.textContent=L('Google Play üzerinden satın alma bu test sürümünde henüz yok.','Purchasing through Google Play is not in this test build yet.')}}};
+  try{P.state().then(r=>{if(r&&r.micPerm)OALNative.micPerm=r.micPerm}).catch(()=>{})}catch(e){}}
+const OAL_ANDROID=!!(window.OALNative&&OALNative.platform==='android');
 if(window.OALNative)document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.brand .badge');if(b)b.style.display='none'});
 const L=(tr,en)=>window.LANG==='en'?en:tr;
 const LANGKEY='oal-lang';
@@ -658,7 +665,7 @@ function isPro(){if(window.OAL_PLAYER)return true;if(window.OALNative)return!!OA
 function showPaywall(){const p=(window.OALNative&&OALNative.price)||L(PRO_PRICE_DEFAULT,'$9.99');
   $('#pwS').textContent=L('You can look at every screen for free. To use the test sounds, measurements and tools, upgrade to Pro. One-time payment, no subscription.','You can browse every screen for free. Upgrade to Pro to use the test signals, measurements and tools. One-time purchase, no subscription.');
   $('#pwL').innerHTML=L(['Kanal, LFE ve uzamsal (3D) test sesleri','Signal generator, phase and polarity tests','EQ-DSP: measuring with the phone/UMIK, analysis, REW/Audyssey files','Stereo EQ → Roon and Eversolo (Objective Stereo Tune): 10 analyses a month (extra packs available), no sign-in','Multichannel measurement paired with Apple TV','Camera speaker placement and 14 calculators'],['Channel, LFE and spatial (3D) test sounds','Signal generator, phase and polarity tests','EQ-DSP: phone/UMIK measurement, analysis, REW/Audyssey files','Stereo EQ → Roon and Eversolo (Objective Stereo Tune): 10 analyses a month (extra packs available), no sign-in','Pair with Apple TV for multichannel measurement','Camera speaker placement and 14 calculators']).map(x=>'<li>'+x+'</li>').join('');
-  $('#pwBuy').textContent=L('Get Pro — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');$('#pwRedeem').textContent=L('🎟️ Kodu kullan','🎟️ Redeem code');$('#pwRedeem').hidden=!(window.OALNative&&OALNative.post);
+  $('#pwBuy').textContent=L('Get Pro — '+p,'Get Pro — '+p);$('#pwRestore').textContent=L('Satın alımı geri yükle','Restore purchase');$('#pwRedeem').textContent=L('🎟️ Kodu kullan','🎟️ Redeem code');$('#pwRedeem').hidden=!(window.OALNative&&OALNative.post)||OAL_ANDROID;
   $('#pwN').textContent=window.OALNative?'':L('There is no purchase in the preview; it works when the app is installed from the App Store.','Purchases are not available in the preview; they work in the App Store app.');
   $('#paywall').hidden=false}
 window.oalProChanged=(on,price)=>{if(window.OALNative){OALNative.pro=!!on;if(price)OALNative.price=price}if(on)$('#paywall').hidden=true;updProUi();if(typeof ostMe==='function'&&document.getElementById('ostLogin'))setTimeout(ostMe,300)};
@@ -760,7 +767,7 @@ function configureOut(){
 }
 function updateModeMsg(){
   const max=ctx?ctx.destination.maxChannelCount:null;let t='',warn=false,sum='';
-  const ios=!!window.OALNative||/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const ios=(!!window.OALNative&&!OAL_ANDROID)||/iPhone|iPad|iPod/.test(navigator.userAgent);
   const tv=(()=>{try{return !!(conn&&conn.native&&conn.open)}catch(e){return false}})();
   if(tv){sum=L('📺 Apple TV’ye bağlı: çok kanal ve tavan testleri Apple TV’den. Ayrıntı ›','📺 Connected to Apple TV: multichannel and height tests run on the Apple TV. More ›');t=L('Ölçüm sinyalleri ve Atmos uyumlu hareketli demo Apple TV’den HDMI ile amfiye gider: yatay kanallar 5.1/7.1 kanal olarak, tavan kanalları Atmos uyumlu dosyalarla. Bunun için Apple TV’de Ayarlar → Video ve Ses → Ses Biçimi’nde Atmos etkin olmalı ve amfi de desteklemeli. Bu sayfadaki diğer sesler (kanal, LFE, sinyal) telefondan çalar; yukarıdaki düğme yalnızca onlar için geçerlidir.','Measurement signals and the Atmos-compatible moving demo go from the Apple TV to the amplifier over HDMI: ear-level channels as 5.1/7.1, height channels with the Atmos-compatible files. Atmos must be enabled on the Apple TV (Settings → Video and Audio → Audio Format) and supported by the amplifier. Other sounds on this page (channels, LFE, signals) play from the phone; the buttons above apply only to them.')}
   else if(mode==='hp'){sum=L('Kulaklık takın; hoparlörler sanal 3D konumlanır. Ayrıntı ›','Put on headphones; speakers are placed in virtual 3D. More ›');t=L('Kulaklık takın (kablolu veya Bluetooth). Hoparlörler HRTF ile sanal olarak 3D konumlanır: ses önden, arkadan, yandan ve tavandan geliyormuş gibi duyulur. Satış, demo ve öğrenmek için.','Put on headphones (wired or Bluetooth). Speakers are placed virtually in 3D with HRTF: sound seems to come from the front, back, sides and ceiling. For demos and learning.')}
@@ -1424,13 +1431,13 @@ window.oalTvState=(st,name)=>{const ps=$('#msPairSt');
 window.oalTvMsg=m=>onPairData(m);
 /* Apple TV'deki Atmos uyumlu hareketli demoyu telefondan başlat/durdur */
 let tvDemoOn=false;
-if(window.OALNative&&OALNative.post){const r=$('#tvDemoRow');if(r)r.hidden=false;
+if(window.OALNative&&OALNative.post&&!OAL_ANDROID){const r=$('#tvDemoRow');if(r)r.hidden=false;
   $('#tvDemoBtn').onclick=()=>{const st=$('#tvDemoSt');
     if(!(conn&&conn.native&&conn.open)){st.textContent=L('Önce EQ-DSP sekmesinde Apple TV ile eşleştirin.','Pair with the Apple TV first (EQ-DSP tab).');return}
     tvDemoOn=!tvDemoOn;conn.send({t:'demo',on:tvDemoOn});
     $('#tvDemoBtn').textContent=tvDemoOn?L('■ Apple TV\'de demoyu durdur','■ Stop demo on Apple TV'):L('📺 Play demo on Apple TV','📺 Play demo on Apple TV');
     st.textContent=tvDemoOn?L('TV ekranındaki oda haritasını izleyin.','Watch the room map on the TV screen.'):''}}
-if(window.OALNative&&OALNative.post){OALNative.post({cmd:'tvBrowse'})}
+if(window.OALNative&&OALNative.post&&!OAL_ANDROID){OALNative.post({cmd:'tvBrowse'})}
 /* oynatıcı tarafı */
 function pvLog(t){const el=$('#pvLog');el.innerHTML=`${new Date().toLocaleTimeString('tr-TR')} · ${t}<br>`+el.innerHTML.split('<br>').slice(0,12).join('<br>')}
 function pvStatus(){const ok=ctx&&ctx.state==='running';$('#pvSt').innerHTML=`${ok?'<span style="color:#4ade80">✓ Sound enabled</span>':'<span style="color:#fbbf24">Sound locked: press “Enable sound”</span>'} · output: ${ctx?(mode==='mc'?(mcN>2?mcN+' kanal':'multichannel not supported → stereo'):mode==='st'?'stereo':'headphones'):'—'} · ${pvConns.filter(c=>c.open).length?'<span style="color:#4ade80">phone connected</span>':'waiting for phone'}`}
@@ -1525,7 +1532,7 @@ function renderMsList(){try{updUse()}catch(e){}$('#msList').innerHTML=meas.lengt
   $$('#msList [data-rew]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.rew];let t=`* Objective Audio Lab measurement: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
     saveFile(new Blob([t],{type:'text/plain'}),m.name.replace(/[^\wığüşöçİĞÜŞÖÇ -]/g,'_')+'_REW.txt')});
 }
-async function saveFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return await oalShareSheet(f);try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name==='NotAllowedError')return await oalShareSheet(f);throw e}return}}catch(e){if(e&&e.name==='AbortError')return}
+async function saveFile(blob,name){if(OAL_ANDROID){try{await oalAndroidSave(blob,name)}catch(e){alert(e.message||e)}return}try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return await oalShareSheet(f);try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name==='NotAllowedError')return await oalShareSheet(f);throw e}return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 /* REW .mdat (Java serileştirme) ve Audyssey .ady (JSON) içe aktarma */
 /* Minimal Java object-serialization reader (for REW .mdat files). Returns top-level contents. */
@@ -2393,7 +2400,10 @@ function oalShareSheet(f){return new Promise((res,rej)=>{const old=document.getE
   const done=e=>{w.remove();e&&e.name!=='AbortError'?rej(e):res()};
   w.querySelector('[data-s]').onclick=()=>{navigator.share({files:[f]}).then(()=>done(),done)};
   w.querySelector('[data-c]').onclick=()=>done();w.onclick=e=>{if(e.target===w)done()};document.body.appendChild(w)})}
-async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return oalShareSheet(f);
+/* Android WebView'da Web Share ve blob indirme yok: dosya yerel köprüyle kaydedilir, Android'in paylaş penceresi açılır */
+async function oalAndroidSave(bl,name){const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(bl)});
+  await OALNative.plugin.saveFile({name,mime:bl.type||'application/octet-stream',data:d})}
+async function ostShareFile(bl,name){if(OAL_ANDROID)return oalAndroidSave(bl,name);const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return oalShareSheet(f);
   try{await navigator.share({files:[f]})}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError')return oalShareSheet(f);throw e}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}
 /* ===== Ölçüm kaydı: sitenin ölçüm sinyali (stereo.wav) telefon, Apple TV / bilgisayar ya da başka bir cihazdan çalar, telefon kaydeder.
    Kayıt hem bu uygulamada çözülür (sol/sağ darbe tepkisi → grafik, REW dosyası) hem de olduğu gibi siteye gönderilebilir (rapor, Stereo EQ). ===== */
