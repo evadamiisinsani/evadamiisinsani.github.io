@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.14b</span>
+    <span class="badge">ÖNİZLEME · v2026.12.15</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.14b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.15</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.14b';
+const APPVER='2026.12.15';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -1525,7 +1525,7 @@ function renderMsList(){try{updUse()}catch(e){}$('#msList').innerHTML=meas.lengt
   $$('#msList [data-rew]').forEach(b=>b.onclick=()=>{const m=meas[+b.dataset.rew];let t=`* Objective Audio Lab ölçümü: ${m.name}\n* ${m.date} · ${m.ch} · ${m.mic}\n* Freq(Hz) SPL(dB)\n`;for(let j=0;j<LOGF.length;j++)if(LOGF[j]>=15&&LOGF[j]<=20500)t+=`${LOGF[j].toFixed(3)} ${m.db[j].toFixed(2)}\n`;
     saveFile(new Blob([t],{type:'text/plain'}),m.name.replace(/[^\wığüşöçİĞÜŞÖÇ -]/g,'_')+'_REW.txt')});
 }
-async function saveFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+async function saveFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return await oalShareSheet(f);try{await navigator.share({files:[f],title:name})}catch(e){if(e&&e.name==='NotAllowedError')return await oalShareSheet(f);throw e}return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 /* REW .mdat (Java serileştirme) ve Audyssey .ady (JSON) içe aktarma */
 /* Minimal Java object-serialization reader (for REW .mdat files). Returns top-level contents. */
@@ -2187,9 +2187,12 @@ function ostSendEq(){const st=$('#ostStat'),c=OST.cfg;if(!c)return;
 function ostResult(j){const s=(j.result&&j.result.stereo)||{},rep=srvReportUrl(OST.id),bal=OST.resBal;
   const notes=(s.notes||[]).map(n=>`<li>${typeof n==='string'?n:(n.text||JSON.stringify(n))}</li>`).join('');
   const balNote=bal?`<li>${ostT(`Kanal dengesi: ${bal.side==='L'?'sol':'sağ'} kanal ${bal.db} dB öne alındı (öbür kanal ${bal.db} dB kısıldı). Roon, Eversolo ve REW dosyalarında uygulandı; elle girişte öbür kanalın ön kazancını ${bal.db} dB düşürün.`,`Channel balance: the ${bal.side==='L'?'left':'right'} channel is ${bal.db} dB forward (the other channel lowered by ${bal.db} dB). Applied in the Roon, Eversolo and REW files; for manual entry lower the other channel’s preamp by ${bal.db} dB.`)}</li>`:'';
-  const vars=(s.variants||[]).map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid rgba(148,163,184,.2);border-radius:10px"><div><b>${v.label||v.no}</b>${v.preamp!=null?` <span class="muted">· ${ostT('ön kazanç','preamp')} ${v.preamp} dB</span>`:''}</div>
+  const dbTr=x=>String(Math.round(Math.abs(+x)*10)/10).replace('.',ostEn()?'.':',');
+  const volTip=p=>{if(p==null||isNaN(+p))return'';return Math.abs(+p)<0.05?ostT(' · ses seviyesi değişmez',' · level unchanged'):ostT(` · aynı ses için cihazda ${dbTr(p)} dB açın`,` · turn the device up ${dbTr(p)} dB for the same loudness`)};
+  const volNote=`<li>${ostT('Ses seviyesi: Filtreler, cihazda bozulma olmasın diye sesi “ön kazanç” kadar kısar. Kalibrasyonu açınca ses azalırsa cihazdaki sesi o kadar dB açın (ön kazanç −4 dB ise 4 dB); kalibrasyonu kapatınca aynı kadar kısın, yoksa ses birden yükselir. Cihazın ses göstergesi dB değilse (0–100 gibi), kulakla eşitleyin. Ön kazanç 0 dB ise seviye değişmez; oda tepeleri bastırıldığı için bas biraz daha az gelebilir, bu normaldir.','Volume: the filters lower the level by the “preamp” amount so the device does not clip. If it gets quieter with the calibration on, turn the device up by that many dB (preamp −4 dB → 4 dB up); turn it back down when you switch the calibration off, or it will jump. If the volume display is not in dB (0–100 etc.), match it by ear. At 0 dB preamp the level does not change; the bass may seem slightly lighter because room peaks are tamed, which is normal.')}${bal?ostT(` Kanal dengesinde öbür kanal ayrıca ${bal.db} dB kısıldığı için toplam ses biraz daha az gelebilir.`,` With channel balance the other channel is also ${bal.db} dB lower, so the total may seem slightly quieter.`):''}</li>`;
+  const vars=(s.variants||[]).map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid rgba(148,163,184,.2);border-radius:10px"><div><b>${v.label||v.no}</b>${v.preamp!=null?` <span class="muted">· ${ostT('ön kazanç','preamp')} ${v.preamp} dB${volTip(v.preamp)}</span>`:''}</div>
     <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-ev="${v.no}">Eversolo .zip</button><button class="btn sm" data-rw="${v.no}">REW ${ostT('filtreleri','filters')}</button><button class="btn sm" data-f="${v.no}.txt">${ostT('Elle giriş .txt','Manual .txt')}</button></div></div>`).join('');
-  $('#ostRes').innerHTML=`${notes||balNote?`<ul>${notes}${balNote}</ul>`:''}${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
+  $('#ostRes').innerHTML=`<ul>${notes}${balNote}${(s.variants||[]).length?volNote:''}</ul>${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
     <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>
     <details class="info" style="margin-top:8px"><summary>Eversolo (T10, T8, DMP)</summary><div class="infobody"><ul>${(ostEn()?['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','For Tidal Connect, Spotify or the Eversolo’s own player, tap “Eversolo .zip”. The app makes 48 kHz left and right filter files from the Roon filter (Eversolo processes DSP at 48 kHz).','Unzip it and copy the L and R .wav files to a USB stick or a network folder the Eversolo can see.','In the Eversolo’s room correction menu, choose importing a custom filter file and pick the L file for the left channel and the R file for the right.','Volume may drop a little after loading: the filter leaves headroom (preamp) so it never clips.']:['Eversolo’yu Roon üzerinden çalıyorsanız (Roon Ready) buna gerek yok: düzeltmeyi Roon zaten uygular. İkisini birden açmayın, yoksa düzeltme iki kez uygulanır.','Tidal Connect, Spotify ya da Eversolo’nun kendi oynatıcısı için “Eversolo .zip”e dokunun. Uygulama Roon filtresinden 48 kHz sol ve sağ filtre dosyası üretir (Eversolo DSP’yi 48 kHz’de işler).','Zip’i açın; L ve R .wav dosyalarını USB belleğe ya da Eversolo’nun gördüğü bir ağ klasörüne kopyalayın.','Eversolo’nun oda düzeltmesi menüsünde özel filtre dosyası içe aktarmayı seçin; sol kanala L, sağ kanala R dosyasını verin.','Yükledikten sonra ses biraz kısılabilir: filtre bozulma olmasın diye pay (ön kazanç) bırakır.']).map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>
     <details class="info" style="margin-top:8px"><summary>REW</summary><div class="infobody"><ol>${(ostEn()?['“REW filters” gives one file for the left and one for the right channel.','In REW open EQ, choose Equaliser: Generic, then “Import filter settings” and pick the file; do the same for the other channel. The filters can then be sent to a miniDSP or another DSP, or used to see the predicted response.','The channel level and preamp written in the file header are not filters; set them on your DSP.']:['“REW filtreleri” sol ve sağ kanal için birer dosya verir.','REW’de EQ penceresini açın, Equaliser: Generic seçin, “Import filter settings” ile dosyayı açın; öbür kanal için de aynısını yapın. Filtreleri miniDSP gibi bir DSP’ye gönderebilir ya da öngörülen eğriyi görebilirsiniz.','Dosya başında yazan kanal seviyesi ve ön kazanç filtre değildir; DSP’nizde ayrıca girin.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`;
@@ -2383,7 +2386,15 @@ $('#useReport').onclick=()=>{const st=$('#useStat');const irOk=OST.cfg&&OST.cfg.
     srvSession(rs).then(ok=>{if(!ok)return;srvSend(fd,rs,id=>{rs.innerHTML=`<span style="color:#4ade80">✓ ${ostT('Rapor hazır.','Report ready.')}</span> <a class="btn sm pri" href="${srvReportUrl(id)}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a>`})})}};
 
 async function ostGetFile(name){const c=OST.cfg,u=c.endpoints.file.replace('{id}',OST.id).replace('{file}',name);const r=await fetch(OST.B+u,{headers:{'x-rew-session':OST.sess}});if(!r.ok)throw new Error(r.status);return r.blob()}
-async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e&&e.name!=='AbortError')throw e}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}
+/* iOS (15 Ara): dosya ağdan hazırlanırken dokunma izni düşüyor, navigator.share "NotAllowedError" veriyordu. Dosya hazır olunca ikinci dokunuşla kaydet/paylaş penceresi açılır. */
+function oalShareSheet(f){return new Promise((res,rej)=>{const old=document.getElementById('oalShareSheet');if(old)old.remove();
+  const w=document.createElement('div');w.id='oalShareSheet';w.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,.6);display:flex;align-items:flex-end;justify-content:center';
+  w.innerHTML=`<div class="card" style="margin:0 0 calc(14px + env(safe-area-inset-bottom));width:min(520px,94vw)"><div style="font-weight:700">${ostT('Dosya hazır','File ready')}</div><div class="muted" style="font-size:13px;margin:4px 0 12px;word-break:break-all">${f.name.replace(/[<>&]/g,'')}</div><div class="row" style="gap:8px"><button class="btn pri" type="button" data-s>📤 ${ostT('Kaydet / Paylaş','Save / Share')}</button><button class="btn" type="button" data-c>${ostT('Kapat','Close')}</button></div></div>`;
+  const done=e=>{w.remove();e&&e.name!=='AbortError'?rej(e):res()};
+  w.querySelector('[data-s]').onclick=()=>{navigator.share({files:[f]}).then(()=>done(),done)};
+  w.querySelector('[data-c]').onclick=()=>done();w.onclick=e=>{if(e.target===w)done()};document.body.appendChild(w)})}
+async function ostShareFile(bl,name){const f=new File([bl],name,{type:bl.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[f]})){const ua=navigator.userActivation;if(ua&&!ua.isActive)return oalShareSheet(f);
+  try{await navigator.share({files:[f]})}catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError')return oalShareSheet(f);throw e}}else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}}
 /* ===== Ölçüm kaydı: sitenin ölçüm sinyali (stereo.wav) telefon, Apple TV / bilgisayar ya da başka bir cihazdan çalar, telefon kaydeder.
    Kayıt hem bu uygulamada çözülür (sol/sağ darbe tepkisi → grafik, REW dosyası) hem de olduğu gibi siteye gönderilebilir (rapor, Stereo EQ). ===== */
 const CAP={sig:{},last:null,rec:null,play:null};
