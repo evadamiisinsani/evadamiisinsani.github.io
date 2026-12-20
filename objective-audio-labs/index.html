@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.20</span>
+    <span class="badge">ÖNİZLEME · v2026.12.20b</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -423,9 +423,9 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div class="row" style="margin-top:8px"><button class="btn" id="msAnaBtn">🔍 Seçili ölçümü analiz et</button></div>
     <div id="msAna" class="res" style="display:none;margin-top:8px;line-height:1.5"></div>
     <div id="msList" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
+    <div class="row" style="margin-top:12px"><label class="btn pri" style="cursor:pointer;position:relative;overflow:hidden;width:100%;justify-content:center;text-align:center;padding:16px;font-size:16px;font-weight:700;line-height:1.35;border:2px dashed rgba(255,255,255,.55)">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.20</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.20b</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.20';
+const APPVER='2026.12.20b';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -1582,10 +1582,14 @@ function irMeas(ir,sr,name,ch,rel){let pk=0,pi=0;for(let i=0;i<ir.length;i++){co
   let db=frFromIR(seg,pi-st0,sr);if(rel)db=relNorm(db);return{name,ch,mic:'',sr,db,ir:seg,ipk:pi-st0,date:new Date().toISOString()}}
 function importMdat(u8,base){const top=parseJavaSer(u8),out=[];let k=0;
   top.forEach(o=>{if(!o||o.cls!=='roomeqwizard.MeasData')return;k++;const f=o.f;let db=null;
-    if(f.splValues&&f.splValues.v&&f.isLogSpaced){const sv=f.splValues.v,ls=f.logStep||Math.pow(2,1/(f.ppo||96)),f0=f.freqStep||(f.endFreq/Math.pow(ls,sv.length-1));const fr=Array.from(sv,(_,i)=>f0*Math.pow(ls,i));db=Float32Array.from(LOGF,x=>interpLog(fr,Array.from(sv),x))}
+    /* 20 Ara: log aralıklı veride başlangıç frekansı startFreq'tir (freqStep değil; yanlış eksen 400 Hz üstünü düz gösteriyordu) */
+    if(f.splValues&&f.splValues.v&&f.isLogSpaced){const sv=f.splValues.v,ls=f.logStep||Math.pow(2,1/(f.ppo||96)),f0=f.startFreq||(f.endFreq/Math.pow(ls,sv.length-1));const fr=Array.from(sv,(_,i)=>f0*Math.pow(ls,i));db=Float32Array.from(LOGF,x=>interpLog(fr,Array.from(sv),x))}
     let irD=null,sr=f.sampleRate||48000;try{const S=f.irData.f.ir.f;irD=S.data.v;sr=Math.round(1/S.T)||sr}catch(e){}
     const name=`${base} · ${f.shortDesc||('#'+k)}`;let m;
-    if(irD){m=irMeas(irD,sr,name,'REW',false);if(db)m.db=db;else{const off=(f.irData&&f.irData.f.splOffset)||100;m.db=m.db.map(v=>v+off)}}
+    if(irD){m=irMeas(irD,sr,name,'REW',false);const sm=+f.octaveFrac||0;
+      /* REW'de yumuşatılmış kaydedilen eğri (ör. 1/2 oktav) ayrıntıyı siler: o zaman darbe yanıtından hesaplanan eğri, seviyesi kayıtlı eğriye (500 Hz–2 kHz) eşitlenerek kullanılır */
+      if(db&&sm>=1/12){const lv=a=>{let s_=0,k=0;LOGF.forEach((x,i)=>{if(x>=500&&x<=2000&&isFinite(a[i])){s_+=a[i];k++}});return k?s_/k:0};const o_=lv(db)-lv(m.db);m.db=m.db.map(v=>v+o_)}
+      else if(db)m.db=db;else{const off=(f.irData&&f.irData.f.splOffset)||100;m.db=m.db.map(v=>v+off)}}
     else if(db)m={name,ch:'REW',mic:'',db,ir:null,date:new Date().toISOString()};
     if(m){m.mic=(f.sourceFileName||'').replace(/^EXCL:\s*/,'').slice(0,40);out.push(m)}});
   return out}
@@ -2052,10 +2056,13 @@ function ostSetSess(v){OST.sess=v||'';try{v?localStorage.setItem('oal-rew-sessio
 function ostModel(){const u=navigator.userAgent;if(/iPhone/.test(u))return'iPhone';if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return'iPad';const m=u.match(/Android [\d.]+; ([^;)]+)/);return m?m[1].trim():(/Android/.test(u)?'Android':'')}
 /* i18n.en öncelikli metin */
 function ostTx(path){const g=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o);const c=OST.cfg||{};return(ostEn()&&g(c,'i18n.en.'+path))||g(c,path)}
-async function ostLoadCfg(){const mic=$('#ostMic').value==='usb'?'usb':'phone';const q=mic==='usb'?'mic=usb':`mic=phone&phoneModel=${encodeURIComponent(ostModel()||'unknown')}`;
-  try{const r=await fetch(`${OST.API}/ost/config?${q}`);if(!r.ok)throw new Error(r.status);OST.cfg=await r.json();try{localStorage.setItem('oal-ost-cfg',JSON.stringify(OST.cfg))}catch(e){}}
-  catch(e){try{OST.cfg=JSON.parse(localStorage.getItem('oal-ost-cfg')||'null')}catch(_){}}
+/* 20 Ara: mikrofon her yüklemede kaynağa göre belirlenir (REW .mdat = USB/kalibrasyonlu) ve önbellek mikrofona göre ayrı tutulur;
+   önceden .mdat baştan seçiliyken ayar telefona göre kalıyor, "Tüm aralık" görünmüyordu */
+async function ostLoadCfg(){if(!OST.src)OST.src=(typeof CAP!=='undefined'&&CAP.last)?'cap':'mdat';ostSyncMic();const mic=$('#ostMic').value==='usb'?'usb':'phone';OST.cfgMic=mic;const q=mic==='usb'?'mic=usb':`mic=phone&phoneModel=${encodeURIComponent(ostModel()||'unknown')}`;
+  try{const r=await fetch(`${OST.API}/ost/config?${q}`);if(!r.ok)throw new Error(r.status);OST.cfg=await r.json();try{localStorage.setItem('oal-ost-cfg-'+mic,JSON.stringify(OST.cfg))}catch(e){}}
+  catch(e){try{OST.cfg=JSON.parse(localStorage.getItem('oal-ost-cfg-'+mic)||'null')}catch(_){}}
   ostRender()}
+function ostHz(x){return x>=1000?(Math.round(x/100)/10).toString().replace('.',ostEn()?'.':',')+' kHz':x+' Hz'}
 function ostList(a){return a&&a.length?`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}
 function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
   if(!c){el.innerHTML=`<p class="muted">${ostT('Ayarlar siteden alınamadı. İnternet bağlantınızı kontrol edin.','Could not load settings from the site. Check your internet connection.')}</p>`;otRender();return}
@@ -2063,6 +2070,15 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
   const Lx=(o,k)=>{const e=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.options&&c.i18n.en.options[k]&&c.i18n.en.options[k][o.value||o.key];return e?Object.assign({},o,e):o};
   const prevR=(document.querySelector('input[name=ostRange]:checked')||{}).value,prevT={};$$('#ostBody [data-tone]').forEach(b=>prevT[b.dataset.tone]=b.checked);
   const rOpts=ranges.filter(r=>allowed.includes(r.value)).map(r=>{const t=Lx(r,'range');const on=prevR?prevR===r.value:(r.default||allowed.length===1);return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="radio" name="ostRange" value="${r.value}" ${on?'checked':''}><span><b>${t.label}</b><br><span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
+  /* 20 Ara (V1.7.6): sunucu options.fmax veriyorsa "500 Hz altı / tüm aralık" yerine kaydırıcı: düzeltilecek en yüksek frekans */
+  const fmx=c.options&&c.options.fmax;let fOpts='';
+  if(fmx&&Array.isArray(fmx.steps)&&fmx.steps.length){const fmaxMax=allowed.includes('full')?(fmx.max||16000):(fmx.phoneMax||500);const steps=fmx.steps.filter(x=>x>=(fmx.min||100)&&x<=fmaxMax);
+    const want=OST.fmax||fmx.default||500;let ix=0;steps.forEach((x,i)=>{if(Math.abs(Math.log(x/want))<Math.abs(Math.log(steps[ix]/want)))ix=i});OST.fmax=steps[ix];OST.fmaxSteps=steps;
+    const en=ostEn()&&c.i18n&&c.i18n.en&&c.i18n.en.options&&c.i18n.en.options.fmax,lb=(en&&en.label)||fmx.label,ds=(en&&en.desc)||fmx.desc||'';
+    fOpts=`<div style="margin:8px 0 10px"><div class="row" style="justify-content:space-between;gap:8px"><b>${lb}</b><b id="ostFmaxV" style="color:var(--acc,#38bdf8)">${ostHz(OST.fmax)}</b></div>
+      <input type="range" id="ostFmax" min="0" max="${steps.length-1}" step="1" value="${ix}" style="width:100%;margin:8px 0 2px">
+      <div class="row muted" style="justify-content:space-between;font-size:12px"><span>${ostHz(steps[0])}</span><span>${ostHz(steps[steps.length-1])}</span></div>
+      <div class="muted" style="font-size:12px;margin-top:4px">${ds}</div></div>`}
   const tOpts=tones.map(o=>{const t=Lx(o,'tones');return`<label class="row" style="align-items:flex-start;gap:8px;margin:4px 0"><input type="checkbox" data-tone="${o.key}" ${prevT[o.key]?'checked':''}><span><b>${t.label}</b> <span class="muted" style="font-size:12px">${t.desc||''}</span></span></label>`}).join('');
   const minV=c.minAppVersion&&window.APPVER&&c.minAppVersion>APPVER?`<p style="color:var(--warn)">${ostT('Bu özellik için uygulamayı güncelleyin.','Please update the app to use this feature.')}</p>`:'';
   const src=OST.src||(CAP.last?'cap':'mdat');OST.src=src;
@@ -2075,7 +2091,7 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
 </span></label>
      <div class="row" style="margin:2px 0 4px 28px;gap:6px"><button class="btn sm" type="button" id="ostMdatPick">📂 ${ostT('.mdat seç','Choose .mdat')}</button><span id="ostMdatName" class="muted" style="font-size:12px">${OST.mdat?'✓ '+OST.mdat.name.replace(/[<>&]/g,''):''}</span></div>
    </div>
-   <div style="margin-top:10px"><b>${ostT('Seçenekler','Options')}</b>${fd.note&&src==='cap'?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'&&src==='cap'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${rOpts}${tOpts}</div>
+   <div style="margin-top:10px"><b>${ostT('Seçenekler','Options')}</b>${fd.note&&src==='cap'?`<p class="muted" style="font-size:12px">${(ostEn()&&ostTx('mics.rules.'+fd.rule+'.note'))||fd.note}</p>`:''}${allowed.length===1&&allowed[0]==='low'&&src==='cap'?`<p class="muted" style="font-size:12px">${ostTx('mics.rangeNote')||''}</p>`:''}${fOpts||rOpts}${tOpts}</div>
    <div style="margin-top:8px"><b>${ostT('Kanal dengesi (isteğe bağlı)','Channel balance (optional)')}</b>
      <div class="row" style="margin-top:4px"><select id="ostBal" style="width:auto">${balOpts(OST.bal)}</select></div>
      <details class="info" style="margin-top:6px"><summary>${ostT('Bu ne işe yarar?','What is this for?')}</summary><div class="infobody"><p>${ostT('Bazı insanların bir kulağı diğerinden daha az duyar. O zaman ses ortada değil, iyi duyan kulağın tarafında çalıyormuş gibi gelir. Daha az duyan kulağın tarafındaki kanalı 1, 2 ya da 3 dB öne almak sahneyi yeniden ortaya getirir.','Some people hear less with one ear. The sound then seems to come from the side of the better ear instead of the centre. Raising the channel on the weaker ear’s side by 1, 2 or 3 dB brings the image back to the centre.')}</p><p>${ostT('Nasıl seçilir: ortada duran bir vokal çalın. Ses size hangi tarafa kayıyorsa, öbür tarafı seçin; en küçük değerden başlayın. Oda düzeltmesi zaten iki hoparlörü eşitler; bu ayar yalnız sizin kulağınız için. Bozulma olmasın diye artış, öbür kanalı aynı miktar kısarak yapılır.','How to choose: play a vocal that should sit in the centre. If it leans to one side, choose the other side; start with the smallest value. Room correction already matches the two speakers; this is only for your hearing. To avoid clipping, the boost is made by lowering the other channel by the same amount.')}</p></div></details></div>
@@ -2087,9 +2103,10 @@ function ostRender(){const c=OST.cfg,el=$('#ostBody');if(!el)return;
    <div class="row" style="margin-top:10px"><button class="btn pri" id="ostSend">🎚️ ${ostT('Kalibrasyonu hazırla','Prepare the calibration')}</button><span class="muted" style="font-size:12px">${ostT('1 analiz hakkı kullanır; başarısız olursa iade edilir.','Uses one analysis; refunded if it fails.')}</span></div>
    <div id="ostStat" style="margin-top:8px"></div><div id="ostRes" style="margin-top:8px"></div>`;
   $$('input[name=ostSrc]').forEach(r=>r.onchange=()=>{OST.src=r.value;ostSyncMic();ostLoadCfg()});
+  {const sl=$('#ostFmax');if(sl)sl.oninput=()=>{OST.fmax=OST.fmaxSteps[+sl.value];const v=$('#ostFmaxV');if(v)v.textContent=ostHz(OST.fmax)}}
   $('#ostMdatPick').onclick=e=>{e.preventDefault();e.stopPropagation();pickFile(async f=>{const nm=$('#ostMdatName'),st=$('#ostStat'),shown=f.name.replace(/[<>&]/g,'');
     if(await fileKind(f)!=='mdat'){OST.mdat=null;if(nm)nm.textContent='✗ '+f.name;if(st)st.innerHTML=`<span style="color:var(--warn)">${ostT('Bu dosya REW ölçüm dosyası (.mdat) değil','This file is not a REW measurement file (.mdat)')}: ${shown}</span>`;return}
-    const was=OST.src;OST.mdat=fixName(f,'mdat');OST.src='mdat';if(nm)nm.textContent='✓ '+f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;if(st)st.textContent='';ostSyncMic();if(was!=='mdat')ostLoadCfg()})};
+    const was=OST.src;OST.mdat=fixName(f,'mdat');OST.src='mdat';if(nm)nm.textContent='✓ '+f.name;const r=document.querySelector('input[name=ostSrc][value=mdat]');if(r)r.checked=true;if(st)st.textContent='';ostSyncMic();if(was!=='mdat'||OST.cfgMic!==$('#ostMic').value)ostLoadCfg()})};
   $('#ostBal').onchange=e=>{OST.bal=e.target.value};
   $('#ostLayoutBox').style.display=src==='cap'?'none':'';
   try{$('#ostCity').value=localStorage.getItem('oal-ost-city')||''}catch(e){}
@@ -2188,7 +2205,9 @@ function ostSendEq(){const st=$('#ostStat'),c=OST.cfg;if(!c)return;
   if(src==='cap'){if(!CAP.last){st.innerHTML=`<span style="color:var(--warn)">${ostT('Önce “① Ölçüm al” bölümünde ölçüm alın ya da REW dosyası seçin.','Take a measurement in “① Take a measurement” first, or choose a REW file.')}</span>`;return}fd=capFd(CAP.last);fd.set('layout',CAP.last.layout)}
   else{if(!OST.mdat){st.innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyasını seçin.','Choose the REW .mdat file.')}</span>`;return}
     fd=new FormData();fd.append('file',OST.mdat,OST.mdat.name);fd.append('layout',$('#ostLayout').value);fd.append('systemType','stereo')}
-  const opts={range:(document.querySelector('input[name=ostRange]:checked')||{}).value||'low'};$$('#ostBody [data-tone]').forEach(b=>opts[b.dataset.tone]=b.checked);
+  const opts={range:(document.querySelector('input[name=ostRange]:checked')||{}).value||'low'};
+  if($('#ostFmax')&&OST.fmax){opts.fmax=OST.fmax;opts.range=OST.fmax>500?'full':'low'}
+  $$('#ostBody [data-tone]').forEach(b=>opts[b.dataset.tone]=b.checked);
   const bal=balParse($('#ostBal').value),srvBal=!!(c.options&&c.options.balance);if(bal&&srvBal)opts.balance=bal;
   fd.append('mode','stereo');fd.append('opts',JSON.stringify(opts));srvCommon(fd,city,$('#ostNick').value.trim(),true);
   try{localStorage.setItem('oal-ost-city',city)}catch(e){}
