@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.20b</span>
+    <span class="badge">PREVIEW · v2026.12.20c</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:12px"><label class="btn pri" style="cursor:pointer;position:relative;overflow:hidden;width:100%;justify-content:center;text-align:center;padding:16px;font-size:16px;font-weight:700;line-height:1.35;border:2px dashed rgba(255,255,255,.55)">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.20b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.20c</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.20b';
+const APPVER='2026.12.20c';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2218,9 +2218,11 @@ function ostResult(j){const s=(j.result&&j.result.stereo)||{},rep=srvReportUrl(O
   const dbTr=x=>String(Math.round(Math.abs(+x)*10)/10).replace('.',ostEn()?'.':',');
   const volTip=p=>{if(p==null||isNaN(+p))return'';return Math.abs(+p)<0.05?ostT(' · ses seviyesi değişmez',' · level unchanged'):ostT(` · aynı ses için cihazda ${dbTr(p)} dB açın`,` · turn the device up ${dbTr(p)} dB for the same loudness`)};
   const volNote=`<li>${ostT('Ses seviyesi: Filtreler, cihazda bozulma olmasın diye sesi “ön kazanç” kadar kısar. Kalibrasyonu açınca ses azalırsa cihazdaki sesi o kadar dB açın (ön kazanç −4 dB ise 4 dB); kalibrasyonu kapatınca aynı kadar kısın, yoksa ses birden yükselir. Cihazın ses göstergesi dB değilse (0–100 gibi), kulakla eşitleyin. Ön kazanç 0 dB ise seviye değişmez; oda tepeleri bastırıldığı için bas biraz daha az gelebilir, bu normaldir.','Volume: the filters lower the level by the “preamp” amount so the device does not clip. If it gets quieter with the calibration on, turn the device up by that many dB (preamp −4 dB → 4 dB up); turn it back down when you switch the calibration off, or it will jump. If the volume display is not in dB (0–100 etc.), match it by ear. At 0 dB preamp the level does not change; the bass may seem slightly lighter because room peaks are tamed, which is normal.')}${bal?ostT(` Kanal dengesinde öbür kanal ayrıca ${bal.db} dB kısıldığı için toplam ses biraz daha az gelebilir.`,` With channel balance the other channel is also ${bal.db} dB lower, so the total may seem slightly quieter.`):''}</li>`;
-  const vars=(s.variants||[]).map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid rgba(148,163,184,.2);border-radius:10px"><div><b>${v.label||v.no}</b>${v.preamp!=null?` <span class="muted">· ${ostT('preamp','preamp')} ${v.preamp} dB${volTip(v.preamp)}</span>`:''}</div>
+  OST.lastJ=j;
+  const vlist=(s.variants||[]).concat(s.manual&&s.manual.label?[{no:'m',label:s.manual.label,preamp:s.manual.preamp,manual:true}]:[]);
+  const vars=vlist.map(v=>`<div style="margin:8px 0;padding:8px;border:1px solid ${v.manual?'rgba(242,204,143,.5)':'rgba(148,163,184,.2)'};border-radius:10px"><div><b>${v.label||v.no}</b>${v.manual?` <span class="muted">· ${ostT('elle bantlı','with manual bands')}</span>`:''}${v.preamp!=null?` <span class="muted">· ${ostT('preamp','preamp')} ${v.preamp} dB${volTip(v.preamp)}</span>`:''}</div>
     <div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-f="${v.no}.zip">Roon .zip</button><button class="btn sm" data-ev="${v.no}">Eversolo .zip</button><button class="btn sm" data-rw="${v.no}">REW ${ostT('filtreleri','filters')}</button><button class="btn sm" data-f="${v.no}.txt">${ostT('Elle giriş .txt','Manual .txt')}</button></div></div>`).join('');
-  $('#ostRes').innerHTML=`<ul>${notes}${balNote}${(s.variants||[]).length?volNote:''}</ul>${vars}<div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
+  $('#ostRes').innerHTML=`<ul>${notes}${balNote}${(s.variants||[]).length?volNote:''}</ul>${vars}<div id="ostMan"></div><div id="ostVer"></div><div class="row" style="margin-top:8px"><a class="btn pri" href="${rep}" target="_blank" rel="noopener">${ostT('Raporu aç','Open the report')} ↗</a></div>
     <details class="info" style="margin-top:8px"><summary>Roon</summary><div class="infobody">${ostList(ostTx('texts.roonConvolution'))}${ostList(ostTx('texts.roonManual'))}</div></details>
     <details class="info" style="margin-top:8px"><summary>Eversolo (T10, T8, DMP)</summary><div class="infobody"><ul>${(ostEn()?['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','For Tidal Connect, Spotify or the Eversolo’s own player, tap “Eversolo .zip”. The app makes 48 kHz left and right filter files from the Roon filter (Eversolo processes DSP at 48 kHz).','Unzip it and copy the L and R .wav files to a USB stick or a network folder the Eversolo can see.','In the Eversolo’s room correction menu, choose importing a custom filter file and pick the L file for the left channel and the R file for the right.','Volume may drop a little after loading: the filter leaves headroom (preamp) so it never clips.']:['If the Eversolo plays through Roon (Roon Ready), you do not need this: Roon already applies the correction. Never use both at once, or the correction is applied twice.','Tidal Connect, Spotify ya da Eversolo’nun kendi oynatıcısı için “Eversolo .zip”e dokunun. Uygulama Roon filtresinden 48 kHz sol ve sağ filtre dosyası üretir (Eversolo DSP’yi 48 kHz’de işler).','Zip’i açın; L ve R .wav dosyalarını USB belleğe ya da Eversolo’nun gördüğü bir ağ klasörüne kopyalayın.','Eversolo’nun oda düzeltmesi menüsünde özel filtre dosyası içe aktarmayı seçin; sol kanala L, sağ kanala R dosyasını verin.','Yükledikten sonra ses biraz kısılabilir: filtre bozulma olmasın diye pay (ön kazanç) bırakır.']).map(x=>'<li>'+x+'</li>').join('')}</ul></div></details>
     <details class="info" style="margin-top:8px"><summary>REW</summary><div class="infobody"><ol>${(ostEn()?['“REW filters” gives one file for the left and one for the right channel.','In REW open EQ, choose Equaliser: Generic, then “Import filter settings” and pick the file; do the same for the other channel. The filters can then be sent to a miniDSP or another DSP, or used to see the predicted response.','The channel level and preamp written in the file header are not filters; set them on your DSP.']:['“REW filtreleri” sol ve sağ kanal için birer dosya verir.','REW’de EQ penceresini açın, Equaliser: Generic seçin, “Import filter settings” ile dosyayı açın; öbür kanal için de aynısını yapın. Filtreleri miniDSP gibi bir DSP’ye gönderebilir ya da öngörülen eğriyi görebilirsiniz.','Dosya başında yazan kanal seviyesi ve ön kazanç filtre değildir; DSP’nizde ayrıca girin.']).map(x=>'<li>'+x+'</li>').join('')}</ol></div></details>`;
@@ -2228,8 +2230,40 @@ function ostResult(j){const s=(j.result&&j.result.stereo)||{},rep=srvReportUrl(O
   const roonZip=async no=>{const bl=await ostGetFile(no+'.zip');let ab=await bl.arrayBuffer();if(bal)ab=await zipBalance(ab,bal);return ab};
   $$('#ostRes [data-f]').forEach(b=>b.onclick=()=>busy(b,async()=>{const f=b.dataset.f;if(/\.zip$/.test(f)){const ab=await roonZip(f.replace('.zip',''));await ostShareFile(new Blob([ab],{type:'application/zip'}),`OST_${OST.id}_${f}`)}else{let t=await (await ostGetFile(f)).text();if(bal)t=balTxtNote(bal)+t;await ostShareFile(new Blob([t],{type:'text/plain'}),`OST_${OST.id}_${f}`)}}));
   $$('#ostRes [data-ev]').forEach(b=>b.onclick=()=>busy(b,async()=>{const no=b.dataset.ev;const ev=await oalEversoloZip(await roonZip(no),no);await ostShareFile(ev,`OST_${OST.id}_${no}_Eversolo.zip`);$('#ostStat').textContent=ostT('Eversolo dosyası hazır: 48 kHz sol (L) ve sağ (R) filtre.','Eversolo file ready: 48 kHz left (L) and right (R) filters.')}));
-  $$('#ostRes [data-rw]').forEach(b=>b.onclick=()=>busy(b,async()=>{const no=b.dataset.rw,v=(s.variants||[]).find(x=>String(x.no)===String(no))||{};const t=await (await ostGetFile(no+'.txt')).text();const R=rewFilters(t,v.label||no,bal);
+  try{ostManualUi(j)}catch(e){console.warn(e)}
+  $$('#ostRes [data-rw]').forEach(b=>b.onclick=()=>busy(b,async()=>{const no=b.dataset.rw,v=vlist.find(x=>String(x.no)===String(no))||{};const t=await (await ostGetFile(no+'.txt')).text();const R=rewFilters(t,v.label||no,bal);
     const z=oalZip([{name:`${no}_REW_${ostT('Left','Left')}.txt`,data:new TextEncoder().encode(R.L)},{name:`${no}_REW_${ostT('Sag','Right')}.txt`,data:new TextEncoder().encode(R.R)}]);await ostShareFile(z,`OST_${OST.id}_${no}_REW.zip`)}))}
+/* V1.7.8 (20 Ara 2026): elle ince ayar (ost-manual.js) ve doğrulama ölçümü — ikisi de ücretsiz, sunucu sınırları uygular */
+function ostManualUi(j){const s=(j.result&&j.result.stereo)||{},c=OST.cfg||{},box=$('#ostMan'),vb=$('#ostVer');if(!box||!vb||!window.OSTM||!s.curves||!(s.variants||[]).length||!(c.manual&&c.manual.enabled!==false))return;
+  const ep=(k,d)=>{const u=(c.endpoints&&c.endpoints[k])||d;return(u.startsWith('http')?u:OST.B+u).replace('{id}',encodeURIComponent(OST.id))};
+  const vs=s.variants,mt=ostTx('manual.label')||ostT('Elle ince ayar','Manual fine-tuning');
+  const base0=(s.manual&&s.manual.base)||(s.verify&&s.verify.base)||(vs.find(v=>v.no===2)||vs[0]).no;
+  box.innerHTML=`<details class="info" style="margin-top:10px" id="ostManD"><summary>🎚️ ${mt} <span class="muted" style="font-size:12px">${ostT('· ücretsiz','· free')}</span></summary><div class="infobody">
+    <label class="f">${ostT('Temel dosya','Base file')}</label><select id="ostManBase">${vs.map(v=>`<option value="${v.no}"${v.no===base0?' selected':''}>${v.label}</option>`).join('')}</select><div id="ostManUi"></div></div></details>`;
+  let H=null;const mount=()=>{if(H)return;H=OSTM.mount($('#ostManUi'),{st:s,no:+$('#ostManBase').value,lang:ostEn()?'en':'tr',limits:c.manual,
+    onSave:async(no,bands)=>{const r=await fetch(ep('manual','/api/public/rew/analysis/{id}/manual'),{method:'POST',headers:{'content-type':'application/json','x-rew-session':OST.sess},body:JSON.stringify({base:no,bands,useVerify:true})});
+      const k=await r.json().catch(()=>({}));if(!r.ok||!k.ok)throw new Error(k.error||ostT('Hazırlanamadı','Could not prepare'));s.manual=k.manual;return k},
+    onReady:(m,el)=>{el.innerHTML=`<button class="btn sm pri" type="button" id="ostManShow">⬇ ${ostT('Dosyaları göster','Show the files')}</button>`;$('#ostManShow').onclick=()=>{ostResult(OST.lastJ);setTimeout(()=>{const x=[...document.querySelectorAll('#ostRes b')].find(b=>b.textContent===m.label);if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},50)}}})};
+  $('#ostManD').addEventListener('toggle',()=>{if($('#ostManD').open)mount()});
+  $('#ostManBase').onchange=()=>{if(H)H.setBase(+$('#ostManBase').value)};
+  // doğrulama ölçümü
+  const vt=ostTx('manual.verifyLabel')||ostT('Doğrulama ölçümü','Verification measurement'),vd=ostTx('manual.verifyDesc')||'';
+  const vshow=()=>{const v=s.verify;$('#ostVerSt').innerHTML=v?`<p style="color:var(--ok,#7fd3a3);margin:6px 0">${ostT(`Kabul edildi (${v.label} açıkken). Elle ince ayarda mavi eğri gerçek sonuçtur; bantlar bunun üstüne kurulur.`,`Accepted (with ${v.label} on). In manual fine-tuning the blue curve is the real result; bands are built on it.`)}</p><p class="muted" style="font-size:12px">${Object.entries(v.stats||{}).map(([k,x])=>`${k==='M'?'':k+': '}${ostT('öngörüden fark','difference from prediction')} ${x.pred_rms} dB`).join(' · ')}</p>${(v.notes||[]).map(n=>`<p class="muted" style="font-size:12px;color:var(--warn)">${n}</p>`).join('')}`:''};
+  vb.innerHTML=`<details class="info" style="margin-top:8px"><summary>📏 ${vt} <span class="muted" style="font-size:12px">${ostT('· ücretsiz','· free')}</span></summary><div class="infobody"><p class="muted" style="font-size:12px;margin:0 0 6px">${vd}</p>
+    <label class="f">${ostT('Roon’da açık dosya','File enabled in Roon')}</label><select id="ostVerBase">${vs.map(v=>`<option value="${v.no}"${v.no===base0?' selected':''}>${v.label}</option>`).join('')}</select>
+    <div class="row" style="margin-top:8px;gap:6px"><button class="btn sm" type="button" id="ostVerApp">📈 ${ostT('Uygulamadaki son sol/sağ ölçümünü gönder','Send the latest left/right app measurement')}</button><button class="btn sm" type="button" id="ostVerFile">📂 ${ostT('REW dosyası (.mdat)','REW file (.mdat)')}</button></div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">${ostT('Uygulamayla: dosya Roon’da açıkken “① Ölçüm al” bölümünden telefonu ilk ölçümdeki yere koyup yeniden ölçün, sonra buraya dönüp gönderin.','With the app: with the file on in Roon, measure again in “① Take a measurement” with the phone where it was the first time, then come back here and send.')}</p>
+    <div id="ostVerMsg" style="margin-top:6px"></div><div id="ostVerSt"></div></div></details>`;
+  const send=async fd=>{const m=$('#ostVerMsg');m.textContent=ostT('Ölçüm karşılaştırılıyor…','Comparing the measurement…');fd.append('base',$('#ostVerBase').value);
+    try{const r=await fetch(ep('verify','/api/public/rew/analysis/{id}/stereo-verify'),{method:'POST',headers:{'x-rew-session':OST.sess},body:fd});const k=await r.json().catch(()=>({}));
+      if(!r.ok||!k.ok)throw new Error(k.error||ostT('Ölçüm okunamadı','The measurement could not be read'));s.verify=k.verify;m.textContent='';vshow();
+      if($('#ostManBase')){$('#ostManBase').value=String(k.verify.base);if(H){H.setBase(k.verify.base)}}}catch(e){m.innerHTML=`<span style="color:var(--warn)">${(e.message||e)}</span>`}};
+  $('#ostVerApp').onclick=()=>{const ms=useMeas().filter(x=>/^(L|R)$/i.test(x.ch));if(ms.length<2){$('#ostVerMsg').innerHTML=`<span style="color:var(--warn)">${ostT('Uygulamada sol ve sağ ölçümü yok: önce “① Ölçüm al”.','No left and right measurement in the app: use “① Take a measurement” first.')}</span>`;return}
+    const fd=new FormData();fd.append('channels',JSON.stringify(ms.map(x=>({ch:x.ch.toUpperCase(),delayMs:x.dly,ref:x.dref,mic:x.ms}))));ms.forEach(x=>fd.append('ir_'+x.ch.toUpperCase(),new Blob([oalWavF32(x.ir,x.sr)],{type:'audio/wav'}),x.ch+'.wav'));fd.append('phoneModel',ostModel()||'unknown');
+    if(typeof umikCal!=='undefined'&&umikCal&&ms.some(x=>x.ms==='umik')){const t=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([t],{type:'text/plain'}),'cal.txt')}
+    send(fd)};
+  $('#ostVerFile').onclick=e=>{e.preventDefault();pickFile(async f=>{if(await fileKind(f)!=='mdat'){$('#ostVerMsg').innerHTML=`<span style="color:var(--warn)">${ostT('REW .mdat dosyası seçin.','Choose a REW .mdat file.')}</span>`;return}const fd=new FormData();fd.append('file',fixName(f,'mdat'));send(fd)})};
+  vshow()}
 function balTxtNote(bal){return ostT(`KANAL DENGESİ: ${bal.side==='L'?'sol':'right'} kanal ${bal.db} dB öne alınmak istendi. ${bal.side==='L'?'RIGHT':'SOL'} kanalın ön kazancını ayrıca ${bal.db} dB düşürün.\n\n`,`CHANNEL BALANCE: the ${bal.side==='L'?'left':'right'} channel should be ${bal.db} dB forward. Lower the ${bal.side==='L'?'RIGHT':'LEFT'} channel’s preamp by another ${bal.db} dB.\n\n`)}
 /* sitenin elle giriş metninden REW "Filter Settings" dosyaları (kanal başına) */
 function rewFilters(txt,label,bal){const out={L:[],R:[]},hd={L:'',R:''};let cur=null;
@@ -2501,6 +2535,385 @@ async function oalEversoloZip(ab,no){const fl=await oalUnzip(ab),wavs={};fl.forE
   const l=await get(s.L),r=await get(s.R);const note=(ostEn()?`Objective Audio Lab - Eversolo room correction filter (${no})\nL = left channel, R = right channel. 48 kHz, 32-bit float, mono.\nSource: Roon filter at ${s.rate} Hz${s.rate===48000?'':' (resampled to 48 kHz)'}.\nIf the Eversolo plays through Roon, do not load this file: Roon already applies the correction.`:`Objective Audio Lab - Eversolo oda düzeltme filtresi (${no})\nL = sol kanal, R = sağ kanal. 48 kHz, 32-bit float, mono.\nKaynak: ${s.rate} Hz Roon filtresi${s.rate===48000?'':' (48 kHz’e dönüştürüldü)'}.\nEversolo Roon üzerinden çalıyorsa bu dosyayı yüklemeyin: düzeltmeyi Roon zaten uygular.`);
   return oalZip([{name:`${no}_Eversolo_48k_L.wav`,data:oalWavF32(l,48000)},{name:`${no}_Eversolo_48k_R.wav`,data:oalWavF32(r,48000)},{name:ostEn()?'README.txt':'BENIOKU.txt',data:new TextEncoder().encode(note)}])}
 setTimeout(()=>{ostSyncMic();ostLoadCfg();capHelp();updUse()},0);
+
+</script>
+<script>
+/* ost-manual.js — sitedeki /js/ost-manual.js ile aynı (V1.7.8). Uygulama kendi kopyasını taşır; uzaktan kod yüklenmez. */
+/* Objective Stereo Tune — elle bant (V1.7.8, 20 Ara 2026). Site raporu ve Objective Audio Lab uygulaması aynı dosyayı kullanır.
+   Kullanıcı grafikte bir bölge seçer → motor oraya bir bant önerir (yapay zekâ yok, aşağıdaki hesap) → kullanıcı bandın noktasını
+   sürükleyerek ince ayar yapar. Sınırlar sunucudakiyle aynıdır (analyzer/rew_analyzer/stereo_manual.py, ost_config.json → manual);
+   son sözü sunucu söyler, burada yalnız canlı önizleme ve öneri vardır. */
+;(function (root) {
+  'use strict'
+  const DEF = { maxBands: 4, cutMax: 12, boostMax: 3, boostMaxHigh: 2, boostQMax: 2, qMin: 0.5, qMaxLow: 8, qMaxHigh: 4, fMin: 20, fMax: 16000, phoneMax: 500 }
+
+  // ── RBJ peaking filtresi, 48 kHz (sunucudaki stereo_tune.peq_db ile aynı)
+  function pkDb(f, b, fs) {
+    fs = fs || 48000
+    const A = Math.pow(10, b.g / 40), w0 = (2 * Math.PI * b.f) / fs, al = Math.sin(w0) / (2 * b.q), c = Math.cos(w0)
+    const a0 = 1 + al / A, b0 = (1 + al * A) / a0, b1 = (-2 * c) / a0, b2 = (1 - al * A) / a0, a1 = (-2 * c) / a0, a2 = (1 - al / A) / a0
+    const w = (2 * Math.PI * f) / fs, cr = Math.cos(w), ci = -Math.sin(w), c2r = Math.cos(2 * w), c2i = -Math.sin(2 * w)
+    const nr = b0 + b1 * cr + b2 * c2r, ni = b1 * ci + b2 * c2i, dr = 1 + a1 * cr + a2 * c2r, di = a1 * ci + a2 * c2i
+    return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di) + 1e-24)
+  }
+  const peqDb = (bands, F) => F.map((f) => (bands || []).reduce((s, b) => s + pkDb(f, b), 0))
+  const fin = (v) => v !== null && v !== undefined && isFinite(v)
+  const arr = (a) => (a || []).map((v) => (fin(v) ? Number(v) : NaN))
+  const log2 = (x) => Math.log(x) / Math.LN2
+  const r1 = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d)
+
+  function limits(cfg) { return Object.assign({}, DEF, (cfg && cfg.manual) || cfg || {}) }
+
+  // ── kanal bağlamı (sunucudaki stereo_manual.contexts ile aynı)
+  function chanKeys(st) { return st.mode === 'mono' ? ['M'] : ['L', 'R'] }
+  function variant(st, no) { return (st.variants || []).find((v) => Number(v.no) === Number(no)) }
+  function micCap(st, L) {
+    const rule = (st.capture && st.capture.mic_rule) || 'usb_cal'
+    let fmax = rule === 'phone_curve' || rule === 'phone_unknown' ? L.phoneMax : L.fMax
+    fmax = Math.min(fmax, Number(st.f_max) || L.fMax)
+    return { fmax, boostOk: rule !== 'phone_unknown', rule }
+  }
+  const TONES = { hpy: [[55, 0], [75, 1.5], [90, 3], [180, 3], [220, 1.5], [280, 0]], bass: [[15, 3], [20, 4], [30, 5], [50, 5], [70, 4], [100, 2], [150, 0]],
+    live: [[3000, 0], [5000, 0.3], [6300, 0.6], [8000, 0.9], [10000, 1.2], [12500, 1.5], [16000, 2], [20000, 2]] }
+  function toneAt(pts, f) {
+    const x = log2(f), pf = pts.map((p) => log2(p[0]))
+    if (x <= pf[0]) return pts[0][1]
+    if (x >= pf[pf.length - 1]) return pts[pts.length - 1][1]
+    let j = 0; while (pf[j + 1] < x) j++
+    const t = 0.5 - 0.5 * Math.cos(Math.PI * ((x - pf[j]) / (pf[j + 1] - pf[j])))
+    return pts[j][1] * (1 - t) + pts[j + 1][1] * t
+  }
+  function contexts(st, no, useVerify, L) {
+    L = limits(L)
+    const F = arr(st.curves.f), cap = micCap(st, L), v = variant(st, no) || {}
+    let ver = useVerify !== false ? st.verify : null
+    if (ver && Number(ver.base) !== Number(no)) ver = null
+    const out = {}
+    for (const c of chanKeys(st)) {
+      const cv = st.curves[c] || {}
+      const pred = arr(cv['v' + no])
+      const cur = ver && ver.curves && ver.curves[c] ? arr(ver.curves[c]) : pred
+      let T = cv['t' + no] ? arr(cv['t' + no]) : arr(cv.target)
+      if (!cv['t' + no] && v.tone && v.tone.length) T = T.map((t, i) => t + v.tone.reduce((s, k) => s + (TONES[k] ? toneAt(TONES[k], F[i]) : 0), 0))
+      const ch = (v.channels || {})[c] || {}
+      out[c] = { f: F, cur, pred, meas: arr(cv.meas), T, fLow: Number(ch.f_low) || 20, protected: ch.protected || [], fmax: cap.fmax, boostOk: cap.boostOk, rule: cap.rule,
+        mono: st.mode === 'mono', verified: !!ver }
+    }
+    if (out.L && out.R) { out.L.other = out.R.cur; out.R.other = out.L.cur }
+    return out
+  }
+
+  // ── doldurulamayan çukur (sunucudaki _dip_reason ile aynı)
+  function dipReason(x, fi, T_) {
+    const tr = T_
+    if (fi < Math.max(30, 1.4 * x.fLow)) return tr('hoparlörün doğal alt sınırına yakın (yükseltme hoparlörü zorlar)', 'close to the speaker’s natural low limit (a boost would strain the speaker)')
+    for (const p of x.protected || []) if (Math.abs(log2(fi / Number(p.f))) < 1 / 6) return tr(`ana hesap bu çukuru korudu: ${p.why}`, `the main calculation protected this dip: ${p.why}`)
+    const f = x.f, dev = x.T.map((t, i) => t - x.cur[i])
+    let i = 0; for (let k = 1; k < f.length; k++) if (Math.abs(log2(f[k] / fi)) < Math.abs(log2(f[i] / fi))) i = k
+    if (fin(dev[i]) && dev[i] > 3) {
+      const half = dev[i] / 2
+      let a = i; while (a > 0 && fin(dev[a - 1]) && dev[a - 1] >= half) a--
+      let b = i; while (b < f.length - 1 && fin(dev[b + 1]) && dev[b + 1] >= half) b++
+      const width = b > a ? log2(f[b] / f[a]) : 1 / 12
+      if (dev[i] > 6 && width < (fi < 300 ? 1 / 3 : 1 / 4)) return tr('dar ve derin çukur (yansıma ya da söndürme izi): yükseltme dolduramaz', 'narrow, deep dip (a reflection or cancellation): a boost cannot fill it')
+      if (x.other && fi < 300) {
+        let mx = -Infinity
+        for (let k = Math.max(0, i - 2); k < Math.min(f.length, i + 3); k++) { const d = x.T[k] - x.other[k]; if (fin(d) && d > mx) mx = d }
+        if (mx > 3) return tr('iki kanalda aynı frekansta çukur (oda modu): yükseltme dolduramaz', 'a dip at the same frequency in both channels (room mode): a boost cannot fill it')
+      }
+      if (x.mono && fi < 300) return tr('sol / sağ ayrı ölçülmediği için bu çukur iki hoparlörün söndürmesi olabilir', 'left / right were not measured separately, so this dip may be the two speakers cancelling')
+    }
+    return null
+  }
+
+  // ── tek bandın sınırları. Döner { band | null, note }
+  function clampBand(b, x, L, tr) {
+    L = limits(L)
+    let f = Number(b.f), g = Number(b.g), q = Number(b.q) || 1
+    if (!fin(f) || !fin(g) || !fin(q)) return { band: null, note: '' }
+    f = Math.min(Math.max(f, L.fMin), x.fmax)
+    if (Math.abs(g) < 0.1) return { band: null, note: '' }
+    if (g > 0) {
+      if (!x.boostOk) return { band: null, note: tr('yükseltme yok: bu telefon mikrofonunun düzeltmesi ölçülmediği için yalnız kesme yapılır', 'no boost: this phone microphone is not measured, so only cuts are made') }
+      const why = dipReason(x, f, tr)
+      if (why) return { band: null, note: tr('yükseltme yapılmaz: ', 'no boost: ') + why }
+      g = Math.min(g, f > 500 ? L.boostMaxHigh : L.boostMax); q = Math.min(Math.max(q, L.qMin), L.boostQMax)
+    } else {
+      g = Math.max(g, -L.cutMax); q = Math.min(Math.max(q, L.qMin), f < 300 ? L.qMaxLow : L.qMaxHigh)
+    }
+    return { band: { type: 'PK', f: r1(f, f < 100 ? 1 : 0), g: r1(g, 1), q: r1(q, 2) }, note: '' }
+  }
+
+  // ── öneri: seçilen bölgedeki en büyük sapmaya tek bir bant (genişlik yarı derinlikten, kazanç ve Q küçük bir aramayla)
+  function suggest(xs, lo, hi, L, tr) {
+    L = limits(L)
+    const x0 = xs[0], F = x0.f
+    hi = Math.min(hi, x0.fmax); lo = Math.max(lo, L.fMin)
+    if (!(hi > lo * 1.02)) return { reason: tr(`Bu bölgede bant kurulamaz (en yüksek ${Math.round(x0.fmax)} Hz).`, `No band can be placed in this region (highest ${Math.round(x0.fmax)} Hz).`) }
+    // ortak kalıntı (L ve R birlikteyse ortalama), 1/6 oktav yumuşatma (±1 nokta)
+    const res = F.map((_, i) => { let s = 0, n = 0; for (const x of xs) { const d = x.cur[i] - x.T[i]; if (fin(d)) { s += d; n++ } } return n ? s / n : NaN })
+    const sm = res.map((_, i) => { let s = 0, n = 0; for (let k = i - 1; k <= i + 1; k++) if (k >= 0 && k < F.length && fin(res[k])) { s += res[k]; n++ } return n && fin(res[i]) ? s / n : NaN })
+    // aday noktalar: bölgedeki yerel en büyük sapmalar (büyükten küçüğe). Doldurulamayan çukur reddedilirse sıradakine geçilir
+    // (ör. bölgede hem korunan bir çukur hem kesilebilir bir tepe varsa tepe önerilir).
+    const cand = []
+    for (let i = 0; i < F.length; i++) {
+      if (!(F[i] >= lo && F[i] <= hi && fin(sm[i]) && Math.abs(sm[i]) >= 1)) continue
+      let peak = true
+      for (let k = Math.max(0, i - 2); k <= Math.min(F.length - 1, i + 2); k++) if (k !== i && fin(sm[k]) && F[k] >= lo && F[k] <= hi && Math.abs(sm[k]) > Math.abs(sm[i])) peak = false
+      if (peak) cand.push(i)
+    }
+    cand.sort((p, q) => Math.abs(sm[q]) - Math.abs(sm[p]))
+    if (!cand.length) return { reason: tr('Bu bölgede düzeltilecek belirgin sapma yok (1 dB’den az).', 'No clear deviation to correct in this region (less than 1 dB).') }
+    let first = null
+    for (const bi of cand.slice(0, 6)) {
+      const r = one(bi)
+      if (r.band) return first ? { band: r.band, info: first } : r
+      if (!first) first = r.reason
+    }
+    return { reason: first }
+
+    function one(bi) {
+    const sg = sm[bi] > 0 ? -1 : 1   // tepe → kes, çukur → yükselt
+    const half = Math.abs(sm[bi]) / 2
+    let a = bi; while (a > 0 && fin(sm[a - 1]) && Math.sign(sm[a - 1]) === Math.sign(sm[bi]) && Math.abs(sm[a - 1]) >= half) a--
+    let b = bi; while (b < F.length - 1 && fin(sm[b + 1]) && Math.sign(sm[b + 1]) === Math.sign(sm[bi]) && Math.abs(sm[b + 1]) >= half) b++
+    const bw = Math.max(log2(F[b] / F[a]), 1 / 12), N = Math.pow(2, bw)
+    const q0 = Math.sqrt(N) / (N - 1)
+    const f0 = F[bi]
+    if (sg > 0) {
+      // yükseltme: önce her kanalda izin var mı
+      for (const x of xs) {
+        if (!x.boostOk) return { reason: tr('Bu telefon mikrofonuyla yalnız kesme yapılır; çukur yükseltilemez.', 'With this phone microphone only cuts are made; the dip cannot be raised.') }
+        const why = dipReason(x, f0, tr)
+        if (why) return { reason: tr(`${Math.round(f0)} Hz’teki çukur doldurulmaz: ${why}.`, `The dip at ${Math.round(f0)} Hz is not filled: ${why}.`) }
+      }
+    }
+    // arama: Q ve kazanç (bölge çevresinde hedefe uzaklık en küçük)
+    const w0 = F[a] / 1.3, w1 = F[b] * 1.3
+    const idx = []; for (let i = 0; i < F.length; i++) if (F[i] >= w0 && F[i] <= w1 && fin(res[i])) idx.push(i)
+    const gMax = sg < 0 ? L.cutMax : f0 > 500 ? L.boostMaxHigh : L.boostMax
+    let best = null
+    for (const qm of [0.6, 0.75, 0.9, 1, 1.15, 1.35, 1.6]) {
+      const qq = Math.min(Math.max(q0 * qm, L.qMin), sg > 0 ? L.boostQMax : f0 < 300 ? L.qMaxLow : L.qMaxHigh)
+      for (let gi = 1; gi <= gMax * 10; gi += 1) {
+        const g = (sg * gi) / 10, bb = { f: f0, g, q: qq }
+        let e = 0
+        for (const i of idx) { const d = res[i] + pkDb(F[i], bb); e += d * d }
+        // yükseltmede küçük ceza: gerekenden fazlasını verme
+        e += sg > 0 ? 0.02 * g * g : 0
+        if (!best || e < best.e) best = { e, g, q: qq }
+      }
+    }
+    const raw = { f: f0, g: best.g, q: best.q }
+    const cl = clampBand(raw, xs[0], L, tr)
+    if (!cl.band) return { reason: cl.note || tr('Bant kurulamadı.', 'No band could be placed.') }
+    return { band: cl.band }
+    }
+  }
+
+  // ───────────────────────── arayüz ─────────────────────────
+  const CSS = `.ostm{margin-top:14px}.ostm .ostm-cw{position:relative}.ostm svg{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,.02);border-radius:10px}
+  .ostm svg text{font-size:11px;fill:#9a9a9a}.ostm .ostm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .ostm .ostm-seg{display:inline-flex;border:1px solid rgba(255,255,255,.18);border-radius:999px;overflow:hidden}.ostm .ostm-seg button{background:none;border:0;color:inherit;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .ostm .ostm-seg button.on{background:rgba(201,140,84,.35)}.ostm table{width:100%;border-collapse:collapse;font-size:13.5px}.ostm td,.ostm th{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+  .ostm input[type=number]{width:74px;padding:5px 6px;font:inherit;font-size:13.5px}.ostm input[type=range]{width:110px;vertical-align:middle}.ostm .ostm-x{background:none;border:0;color:#ff8f86;font-size:18px;cursor:pointer;padding:0 6px}
+  .ostm .ostm-msg{font-size:13.5px;margin:6px 0;line-height:1.45}.ostm .ostm-msg.warn{color:#f2cc8f}.ostm .ostm-msg.err{color:#ff8f86}.ostm .ostm-msg.ok{color:#7fd3a3}
+  .ostm .ostm-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:#aaa;margin:6px 0}.ostm .ostm-leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+  .ostm .ostm-btn{padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer}.ostm .ostm-btn.pri{background:#c98c54;border-color:#c98c54;color:#111;font-weight:600}
+  .ostm .ostm-btn:disabled{opacity:.5;cursor:default}.ostm small{color:#9a9a9a}`
+
+  function mount(el, o) {
+    const tr = (a, b) => (o.lang === 'en' ? b : a)
+    const nf = (v, d) => (fin(v) ? Number(v).toLocaleString(o.lang === 'en' ? 'en-GB' : 'tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—')
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+    if (!document.querySelector('style#ostm-css')) { const s = document.createElement('style'); s.id = 'ostm-css'; s.textContent = CSS; document.head.appendChild(s) }
+    const L = limits(o.limits)
+    const st = o.st
+    const keys = chanKeys(st)
+    let no = Number(o.no) || 1
+    let X = contexts(st, no, true, L)
+    let link = keys.length > 1          // sol ve sağ birlikte (varsayılan)
+    let view = keys[0]
+    let bands = {}; keys.forEach((c) => (bands[c] = []))
+    let sel = -1, msg = '', msgKind = ''
+    const saved = st.manual && Number(st.manual.base) === no ? st.manual : null
+    if (saved && saved.bands) {
+      keys.forEach((c) => (bands[c] = (saved.bands[c] || []).map((b) => ({ f: b.f, g: b.g, q: b.q }))))
+      if (keys.length > 1) link = JSON.stringify(bands.L) === JSON.stringify(bands.R)
+    }
+    const CHN = { L: tr('Left', 'Left'), R: tr('Right', 'Right'), M: tr('İki kanal', 'Both channels') }
+
+    el.innerHTML = `<div class="ostm">
+      <p class="ostm-msg" style="color:#bbb;margin-top:0">${tr('Grafikte düzeltmek istediğiniz bölgeyi <b>parmağınızla ya da fareyle sürükleyerek seçin</b>; motor oraya bir bant önerir. Sonra bandın yuvarlak noktasını <b>sağa-sola (frekans) ve yukarı-aşağı (kazanç)</b> sürükleyin. Kesme en çok −' + L.cutMax + ' dB; yükseltme en çok +' + L.boostMax + ' dB (500 Hz üstünde +' + L.boostMaxHigh + ' dB) ve yalnız geniş bant; doldurulamayan çukurlara yükseltme yapılmaz.', 'On the graph, <b>drag with your finger or mouse to select the region</b> you want to correct; the engine suggests a band there. Then drag the band’s round handle <b>left-right (frequency) and up-down (gain)</b>. Cuts at most −' + L.cutMax + ' dB; boosts at most +' + L.boostMax + ' dB (+' + L.boostMaxHigh + ' dB above 500 Hz) and only wide; dips that cannot be filled are not boosted.')}</p>
+      <div class="ostm-row">${keys.length > 1 ? `<span class="ostm-seg" data-k="link"><button data-v="1">${tr('Sol ve sağ birlikte', 'Left and right together')}</button><button data-v="0">${tr('Ayrı ayrı', 'Separately')}</button></span>
+        <span class="ostm-seg" data-k="view">${keys.map((c) => `<button data-v="${c}">${CHN[c]}</button>`).join('')}</span>` : ''}
+        <span class="ostm-seg" data-k="zoom" ${X[keys[0]].fmax > 600 ? '' : 'hidden'}><button data-v="0">${tr('Bas (1 kHz’e kadar)', 'Bass (up to 1 kHz)')}</button><button data-v="1">${tr('Tüm aralık', 'Full range')}</button></span></div>
+      <div class="ostm-leg"><span><i style="background:#8a8a8a"></i>${tr('Hedef', 'Target')}</span><span><i class="ostm-curc" style="background:#81b29a"></i><span class="ostm-curl"></span></span><span><i style="background:#f2cc8f"></i>${tr('Elle bantlarla', 'With manual bands')}</span></div>
+      <div class="ostm-cw"><svg viewBox="0 0 900 320"></svg></div>
+      <div class="ostm-msgs"></div>
+      <div class="ostm-tab"></div>
+      <div class="ostm-row"><button class="ostm-btn pri" data-a="save">${tr('Dosyayı hazırla', 'Prepare the file')}</button><button class="ostm-btn" data-a="clear">${tr('Bantları temizle', 'Clear the bands')}</button><small>${tr('Ücretsiz · hak kullanılmaz', 'Free · no credit used')}</small></div>
+      <div class="ostm-out"></div></div>`
+    const svg = el.querySelector('svg')
+    const $q = (s) => el.querySelector(s)
+
+    const list = () => (link ? bands[keys[0]] : bands[view])
+    const setList = (arr2) => { if (link) keys.forEach((c) => (bands[c] = arr2.map((b) => ({ ...b })))); else bands[view] = arr2 }
+    const applied = (c) => (bands[c] || []).map((b) => clampBand(b, X[c], L, tr))
+
+    // grafik ölçeği
+    // görünüm: bas (1 kHz'e kadar) ya da tüm aralık. Analiz 500 Hz altıysa açılışta bas görünümü.
+    let wide = !(Number(st.fmax || 500) <= 500 || X[keys[0]].fmax <= 500)
+    const canWide = X[keys[0]].fmax > 600
+    const fTop = () => (wide ? Math.min(20000, Math.max(1000, X[keys[0]].fmax * 1.25)) : 1000)
+    let geom = null
+    function draw() {
+      const x = X[view], F = x.f
+      const W = Math.round(Math.max(340, Math.min(900, svg.clientWidth || el.clientWidth || 900))), H = W < 520 ? 300 : 320
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+      const box = [40, W - 10, 14, H - 30], f0 = 15, f1 = fTop()
+      const ap = applied(view).map((r) => r.band).filter(Boolean)
+      const add = peqDb(ap, F)
+      const nw = x.cur.map((v, i) => v + add[i])
+      const vis = (i) => F[i] >= f0 && F[i] <= f1
+      const vals = []; F.forEach((_, i) => { if (vis(i)) [x.cur[i], x.T[i], nw[i]].forEach((v) => fin(v) && vals.push(v)) })
+      const top = Math.ceil((Math.max(...vals) + 3) / 5) * 5, bot = Math.min(Math.floor((Math.min(...vals) - 3) / 5) * 5, top - 25)
+      const LX = (f) => box[0] + (Math.log(f / f0) / Math.log(f1 / f0)) * (box[1] - box[0])
+      const Y = (v) => box[3] - ((Math.max(bot, Math.min(top, v)) - bot) / (top - bot)) * (box[3] - box[2])
+      geom = { box, f0, f1, top, bot, LX, Y, nw, W, H }
+      let g = ''
+      for (const f of [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { if (f < f0 || f > f1) continue; const xx = LX(f); g += `<line x1="${xx}" x2="${xx}" y1="${box[2]}" y2="${box[3]}" stroke="#2c2c2c"/><text x="${xx}" y="${box[3] + 15}" text-anchor="middle">${f >= 1000 ? f / 1000 + 'k' : f}</text>` }
+      for (let i = 0; i <= 5; i++) { const v = bot + ((top - bot) * i) / 5, yy = Y(v); g += `<line x1="${box[0]}" x2="${box[1]}" y1="${yy}" y2="${yy}" stroke="#2c2c2c"/><text x="${box[0] - 6}" y="${yy + 4}" text-anchor="end">${Math.round(v)}</text>` }
+      if (x.fmax < f1) { const xx = LX(x.fmax); g += `<rect x="${xx}" y="${box[2]}" width="${box[1] - xx}" height="${box[3] - box[2]}" fill="rgba(0,0,0,.25)"/><text x="${xx + 4}" y="${box[2] + 12}">${tr('bant yok', 'no bands')} &gt; ${x.fmax >= 1000 ? nf(x.fmax / 1000, 1) + ' kHz' : Math.round(x.fmax) + ' Hz'}</text>` }
+      if (drag && drag.kind === 'sel') { const a = Math.min(drag.x0, drag.x1), b = Math.max(drag.x0, drag.x1); g += `<rect x="${a}" y="${box[2]}" width="${b - a}" height="${box[3] - box[2]}" fill="rgba(201,140,84,.18)" stroke="rgba(201,140,84,.6)"/>` }
+      const line = (arr2, col, w, dash) => { const p = []; F.forEach((f, i) => { if (vis(i) && fin(arr2[i])) p.push(`${LX(f).toFixed(1)},${Y(arr2[i]).toFixed(1)}`) }); return `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${p.join(' ')}"/>` }
+      g += line(x.T, '#8a8a8a', 1.5, '5 4') + line(x.cur, x.verified ? '#5fa8d3' : '#81b29a', 2) + (ap.length ? line(nw, '#f2cc8f', 2.2) : '')
+      const lst = list()
+      lst.forEach((b, i) => {
+        const cb = applied(view)[i] ? applied(view)[i].band : null
+        const ff = cb ? cb.f : b.f
+        let k = 0; for (let j = 1; j < F.length; j++) if (Math.abs(Math.log(F[j] / ff)) < Math.abs(Math.log(F[k] / ff))) k = j
+        const yy = Y(fin(nw[k]) ? nw[k] : x.cur[k]), xx = LX(Math.min(Math.max(ff, f0), f1))
+        const col = cb ? (b.g < 0 ? '#e07a5f' : '#81b29a') : '#777'
+        g += `<circle cx="${xx}" cy="${yy}" r="${i === sel ? 13 : 11}" fill="${col}" fill-opacity="${cb ? 0.9 : 0.4}" stroke="#fff" stroke-width="${i === sel ? 2.5 : 1.5}"/><text x="${xx}" y="${yy + 4}" text-anchor="middle" style="fill:#111;font-weight:700;font-size:11px">${i + 1}</text>`
+      })
+      svg.innerHTML = g
+      $q('.ostm-curl').textContent = x.verified ? tr('Gerçek ölçüm (dosya açıkken)', 'Real measurement (file on)') : tr('Dosyanın öngörüsü', 'The file’s prediction')
+      $q('.ostm-curc').style.background = x.verified ? '#5fa8d3' : '#81b29a'
+    }
+    function table() {
+      const lst = list(), ap = applied(link ? keys[0] : view)
+      const other = link && keys.length > 1 ? applied(keys[1]) : null
+      const rows = lst.map((b, i) => {
+        const cb = ap[i] && ap[i].band, ob = other && other[i] && other[i].band
+        const note = (ap[i] && ap[i].note) || (other && other[i] && !ob && other[i].note ? CHN[keys[1]] + ': ' + other[i].note : '')
+        const lim = cb && (Math.abs(cb.g - b.g) > 0.05 || Math.abs(cb.q - b.q) > 0.005 || Math.abs(cb.f - b.f) > 0.5) ? tr(` → uygulanacak: ${nf(cb.f, 0)} Hz ${cb.g > 0 ? '+' : ''}${nf(cb.g, 1)} dB Q ${nf(cb.q, 2)}`, ` → applied: ${nf(cb.f, 0)} Hz ${cb.g > 0 ? '+' : ''}${nf(cb.g, 1)} dB Q ${nf(cb.q, 2)}`) : ''
+        return `<tr data-i="${i}"${i === sel ? ' style="background:rgba(201,140,84,.12)"' : ''}><td><b>${i + 1}</b></td>
+          <td><input type="number" data-p="f" min="${L.fMin}" max="${Math.round(X[view].fmax)}" step="1" value="${Math.round(b.f)}"> Hz</td>
+          <td><input type="number" data-p="g" min="${-L.cutMax}" max="${L.boostMax}" step="0.1" value="${r1(b.g, 1)}"> dB</td>
+          <td>Q <input type="range" data-p="q" min="${L.qMin}" max="${b.g > 0 ? L.boostQMax : (b.f < 300 ? L.qMaxLow : L.qMaxHigh)}" step="0.05" value="${b.q}"> ${nf(b.q, 2)}</td>
+          <td><button class="ostm-x" data-del="${i}" title="${tr('Sil', 'Delete')}">×</button></td></tr>${note || lim ? `<tr><td></td><td colspan="4"><small style="color:${note ? '#f2cc8f' : '#aaa'}">${esc(note)}${esc(lim)}</small></td></tr>` : ''}`
+      }).join('')
+      $q('.ostm-tab').innerHTML = lst.length ? `<table><tr><th>#</th><th>${tr('Frekans', 'Frequency')}</th><th>${tr('Kazanç', 'Gain')}</th><th>Q</th><th></th></tr>${rows}</table><small>${tr(`Kanal başına en çok ${L.maxBands} elle bant.`, `At most ${L.maxBands} manual bands per channel.`)}${link && keys.length > 1 ? tr(' Bantlar iki kanala birlikte uygulanır.', ' The bands apply to both channels together.') : ''}</small>` : `<p class="ostm-msg" style="color:#999">${tr('Henüz elle bant yok.', 'No manual band yet.')}</p>`
+      $q('.ostm-tab').querySelectorAll('input[data-p]').forEach((inp) => (inp.oninput = () => {
+        const i = Number(inp.closest('tr').dataset.i), l = list().map((b) => ({ ...b })), v = Number(inp.value)
+        if (!fin(v)) return
+        l[i][inp.dataset.p] = v; sel = i; setList(l); draw(); if (inp.type === 'range') inp.nextSibling.textContent = ' ' + nf(v, 2)
+      }))
+      $q('.ostm-tab').querySelectorAll('input[data-p]').forEach((inp) => (inp.onchange = () => refresh()))
+      $q('.ostm-tab').querySelectorAll('[data-del]').forEach((bt) => (bt.onclick = () => { const l = list().slice(); l.splice(Number(bt.dataset.del), 1); setList(l); sel = -1; refresh() }))
+    }
+    function msgs() { $q('.ostm-msgs').innerHTML = msg ? `<p class="ostm-msg ${msgKind}">${msg}</p>` : '' }
+    function segs() {
+      el.querySelectorAll('.ostm-seg').forEach((s) => s.querySelectorAll('button').forEach((b) => b.classList.toggle('on', s.dataset.k === 'link' ? String(Number(link)) === b.dataset.v : s.dataset.k === 'zoom' ? String(Number(wide)) === b.dataset.v : view === b.dataset.v)))
+    }
+    function refresh() { segs(); draw(); table(); msgs() }
+
+    el.querySelectorAll('.ostm-seg').forEach((s) => s.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+      if (s.dataset.k === 'link') {
+        // birleştirirken görünen kanalın bantları iki kanala kopyalanır
+        link = b.dataset.v === '1'; if (link) keys.forEach((c) => (bands[c] = bands[view].map((x) => ({ ...x }))))
+      } else if (s.dataset.k === 'zoom') wide = b.dataset.v === '1' && canWide
+      else view = b.dataset.v
+      sel = -1; refresh()
+    })))
+
+    // ── sürükleme: noktada → bandı taşı; boşta → bölge seç (bırakınca öneri)
+    let drag = null
+    const pt = (ev) => { const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [(ev.clientX - r.left) * (vb.width / r.width), (ev.clientY - r.top) * (vb.height / r.height)] }
+    const fOf = (xx) => geom.f0 * Math.pow(geom.f1 / geom.f0, (xx - geom.box[0]) / (geom.box[1] - geom.box[0]))
+    svg.addEventListener('pointerdown', (ev) => {
+      if (!geom) return
+      const [xx, yy] = pt(ev)
+      if (xx < geom.box[0] - 6 || xx > geom.box[1] + 6) return
+      // en yakın nokta
+      let hit = -1, hd = 1e9
+      svg.querySelectorAll('circle').forEach((c, i) => { const d = Math.hypot(Number(c.getAttribute('cx')) - xx, Number(c.getAttribute('cy')) - yy); if (d < hd) { hd = d; hit = i } })
+      const W2 = svg.getBoundingClientRect().width, tol = 22 * (geom.W / Math.max(1, W2))
+      svg.setPointerCapture(ev.pointerId)
+      if (hit >= 0 && hd <= tol) { const b = list()[hit]; drag = { kind: 'band', i: hit, x0: xx, y0: yy, f: b.f, g: b.g }; sel = hit; table() }
+      else drag = { kind: 'sel', x0: xx, x1: xx }
+      ev.preventDefault()
+    })
+    svg.addEventListener('pointermove', (ev) => {
+      if (!drag) return
+      const [xx, yy] = pt(ev)
+      if (drag.kind === 'band') {
+        const l = list().map((b) => ({ ...b }))
+        const dB = ((drag.y0 - yy) / (geom.box[3] - geom.box[2])) * (geom.top - geom.bot)
+        const nfq = fOf(geom.LX(drag.f) + (xx - drag.x0))
+        l[drag.i].f = Math.min(Math.max(nfq, L.fMin), X[view].fmax)
+        l[drag.i].g = r1(Math.min(Math.max(drag.g + dB, -L.cutMax), L.boostMax), 1)
+        if (l[drag.i].g > 0) l[drag.i].q = Math.min(l[drag.i].q, L.boostQMax)
+        setList(l)
+      } else drag.x1 = Math.min(Math.max(xx, geom.box[0]), geom.box[1])
+      draw()
+    })
+    const up = () => {
+      if (!drag) return
+      const d = drag; drag = null
+      if (d.kind === 'sel') {
+        let lo = fOf(Math.min(d.x0, d.x1)), hi = fOf(Math.max(d.x0, d.x1))
+        if (hi / lo < Math.pow(2, 1 / 6)) { const c = Math.sqrt(lo * hi); lo = c / Math.pow(2, 1 / 3); hi = c * Math.pow(2, 1 / 3) }   // dokunma: ±1/3 oktav
+        if (list().length >= L.maxBands) { msg = tr(`En çok ${L.maxBands} elle bant: önce birini silin.`, `At most ${L.maxBands} manual bands: delete one first.`); msgKind = 'warn'; return refresh() }
+        const xs = link ? keys.map((c) => X[c]) : [X[view]]
+        const s = suggest(xs, lo, hi, L, tr)
+        if (s.band) {
+          const l = list().map((b) => ({ ...b })); l.push({ f: s.band.f, g: s.band.g, q: s.band.q }); setList(l); sel = l.length - 1
+          msg = tr(`Önerilen bant: ${nf(s.band.f, 0)} Hz, ${s.band.g > 0 ? '+' : ''}${nf(s.band.g, 1)} dB, Q ${nf(s.band.q, 2)}. Noktayı sürükleyerek ince ayar yapabilirsiniz.`, `Suggested band: ${nf(s.band.f, 0)} Hz, ${s.band.g > 0 ? '+' : ''}${nf(s.band.g, 1)} dB, Q ${nf(s.band.q, 2)}. Drag the handle to fine-tune.`) + (s.info ? ' ' + esc(s.info) : ''); msgKind = 'ok'
+        } else { msg = esc(s.reason); msgKind = 'warn' }
+      }
+      refresh()
+    }
+    svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up)
+
+    $q('[data-a="clear"]').onclick = () => { keys.forEach((c) => (bands[c] = [])); sel = -1; msg = ''; $q('.ostm-out').innerHTML = ''; refresh() }
+    $q('[data-a="save"]').onclick = async () => {
+      const out = {}; keys.forEach((c) => (out[c] = (bands[c] || []).map((b) => ({ f: r1(b.f, 1), g: r1(b.g, 1), q: r1(b.q, 2) }))))
+      if (!keys.some((c) => out[c].length)) { msg = tr('Önce grafikte bir bölge seçip bant ekleyin.', 'First select a region on the graph to add a band.'); msgKind = 'warn'; return msgs() }
+      const bt = $q('[data-a="save"]'); bt.disabled = true; const t0 = bt.textContent; bt.textContent = tr('Hazırlanıyor…', 'Preparing…')
+      try {
+        const r = await o.onSave(no, out)
+        const m = r.manual || r
+        $q('.ostm-out').innerHTML = `<div class="ostm-msg ok"><b>${esc(m.label)}</b> ${tr('hazır.', 'is ready.')}</div>${(m.notes || []).map((n) => `<p class="ostm-msg ${/Uyarı|Warning|yapılmadı|not applied/.test(n) ? 'warn' : ''}">${esc(n)}</p>`).join('')}<div class="ostm-row ostm-dl"></div>`
+        if (o.onReady) o.onReady(m, $q('.ostm-dl'))
+        msg = ''; msgs()
+      } catch (e) { msg = esc(e.message || String(e)); msgKind = 'err'; msgs() } finally { bt.disabled = false; bt.textContent = t0 }
+    }
+    let rt = 0
+    const ro = () => { clearTimeout(rt); rt = setTimeout(draw, 120) }
+    window.addEventListener('resize', ro)
+    refresh()
+    return {
+      setBase(n) { no = Number(n); X = contexts(st, no, true, L); keys.forEach((c) => (bands[c] = [])); const sv = st.manual && Number(st.manual.base) === no ? st.manual : null; if (sv && sv.bands) keys.forEach((c) => (bands[c] = (sv.bands[c] || []).map((b) => ({ f: b.f, g: b.g, q: b.q })))); sel = -1; msg = ''; $q('.ostm-out').innerHTML = ''; refresh() },
+      setView(c) { if (keys.includes(c)) { view = c; refresh() } },
+      refreshVerify() { X = contexts(st, no, true, L); refresh() },
+      get bands() { return bands },
+    }
+  }
+
+  root.OSTM = { limits, contexts, clampBand, dipReason, suggest, peqDb, pkDb, mount, DEF }
+})(typeof window !== 'undefined' ? window : globalThis)
 
 </script>
 </body>
