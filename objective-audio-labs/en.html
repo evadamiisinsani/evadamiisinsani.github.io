@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">PREVIEW · v2026.12.15b</span>
+    <span class="badge">PREVIEW · v2026.12.20</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:8px"><label class="btn sm" style="cursor:pointer;position:relative;overflow:hidden">📂 Load measurement file (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.15b</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: choose from “Files” (not Photo Library). If the file is greyed out, reload the page. · Version 2026.12.20</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.15b';
+const APPVER='2026.12.20';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -2107,8 +2107,8 @@ window.oalCreditsPriceChanged=()=>{const b=$('#ostBuy');if(b)b.outerHTML=ostBuyB
 const ostCredDone=new Set();
 window.oalCredits=async(jws,id)=>{if(ostCredDone.has(id))return;const st=$('#ostBuySt')||$('#ostStat');
   try{if(!OST.sess)await ostAppSession();
-    /* V1.7.4: endpoints.appstorePurchase (eski adı app/credits); oturum yoksa yanıttaki token saklanır */
-    const ep=(OST.cfg&&OST.cfg.endpoints&&OST.cfg.endpoints.appstorePurchase)||'/api/public/rew/app/credits',url=ep.startsWith('http')?ep:OST.B+ep,h={'content-type':'application/json'};if(OST.sess)h['x-rew-session']=OST.sess;
+    /* V1.7.4: endpoints.appstorePurchase; oturum yoksa yanıttaki token saklanır (20 Ara: eski adres yedeği kaldırıldı) */
+    const ep=(OST.cfg&&OST.cfg.endpoints&&OST.cfg.endpoints.appstorePurchase)||'/api/public/rew/appstore-purchase',url=ep.startsWith('http')?ep:OST.B+ep,h={'content-type':'application/json'};if(OST.sess)h['x-rew-session']=OST.sess;
     const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify({platform:(window.OALNative&&OALNative.platform)||'ios',signedTransaction:jws,jws,transactionId:id,productId:'com.objectiveaudio.lab.roon10'})});
     if(r.ok){try{const j=await r.clone().json();if(j&&j.token&&!OST.sess)ostSetSess(j.token)}catch(e){}}
     if(r.ok||r.status===409){ostCredDone.add(id);OALNative.post({cmd:'finishTx',id});if(st)st.innerHTML=`<span style="color:#4ade80">✓ ${ostT('10 analiz hakkı eklendi.','10 analyses added.')}</span>`;setTimeout(ostMe,600);return}
@@ -2120,7 +2120,9 @@ const OST_APP=!!window.OALNative;
 async function ostAppSession(){const jws=window.OALNative&&OALNative.proJWS;if(!jws)return false;
   const body=JSON.stringify({platform:OALNative.platform||'ios',bundleId:'com.objectiveaudio.lab',productId:'com.objectiveaudio.lab.pro',jws,signedTransaction:jws,appVersion:APPVER});
   const post=u=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body});
-  let r=await post(`${OST.API}/app/session`);if(r.status===404)r=await post(`${OST.API}/app-session`);
+  /* 20 Ara: yalnız sitedeki uç (ost_config endpoints.appSession, yoksa /api/public/rew/app-session); eski adres kaldırıldı */
+  const ep=(OST.cfg&&OST.cfg.endpoints&&OST.cfg.endpoints.appSession)||'/api/public/rew/app-session';
+  const r=await post(ep.startsWith('http')?ep:OST.B+ep);
   if(!r.ok)throw new Error('app-session '+r.status);const j=await r.json();if(!j.token)throw new Error('token');ostSetSess(j.token);return true}
 function ostQuota(u){const pr=u.pro&&u.pro.active?u.pro:null;if(u.unlimited||(pr&&pr.rule==='unlimited'))return ostT('unlimited analyses','unlimited analyses');
   /* V1.7.4 sözleşmesi: Pro → user.pro.left / user.pro.monthlyLimit, ek paket → user.credits */
