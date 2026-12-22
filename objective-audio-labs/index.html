@@ -161,7 +161,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 <header>
   <div class="brand">
     <h1>Objective Audio <span>Lab</span></h1>
-    <span class="badge">ÖNİZLEME · v2026.12.20c</span>
+    <span class="badge">ÖNİZLEME · v2026.12.22</span>
     <span style="flex:1"></span><button class="hbtn" id="hdrPro" data-free hidden>⭐ Pro</button><button class="hbtn" id="hdrLang" data-free>🌐 TR</button>
   </div>
   <div class="row" style="margin-top:8px">
@@ -425,7 +425,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
     <div id="msList" style="margin-top:8px"></div>
     <div class="row" style="margin-top:12px"><label class="btn pri" style="cursor:pointer;position:relative;overflow:hidden;width:100%;justify-content:center;text-align:center;padding:16px;font-size:16px;font-weight:700;line-height:1.35;border:2px dashed rgba(255,255,255,.55)">📂 Ölçüm dosyası yükle (REW .mdat / .txt, Audyssey .ady, .oal.json)<input type="file" id="msFile" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0"></label></div>
     <div id="msFileStat" class="small" style="margin-top:6px;min-height:1em"></div>
-    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.20c</div>
+    <div class="small" style="opacity:.55;margin-top:4px">iPhone: “Dosyalar”dan seçin (Fotoğraf Arşivi değil). Dosya gri görünüyorsa sayfayı yenileyin. · Sürüm 2026.12.22</div>
   </div>
 
   <!-- ② ÖLÇÜMÜ KULLAN -->
@@ -558,7 +558,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 </section>
 <div id="arWrap"><video id="arVid" playsinline muted></video><canvas id="arCv"></canvas>
   <div class="arTop"><button class="btn sm" id="arClose">✕ Kapat</button><button class="btn sm" id="arZero">↺ Yeniden başlat</button></div>
-  <div id="arCal"><div class="calbox" id="calBox"></div></div>
+  <div id="arCal"><div class="calbox" id="arCalBox"></div></div>
   <div id="arToast"></div>
   <div class="arBot">
     <div class="guide"><div style="min-width:0"><div class="gt" id="gTarget">Hedef: —</div><div class="muted" id="gRange"></div></div><div class="arrow" id="gArrow">·</div></div>
@@ -624,7 +624,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 <script>
 /* Güncelleme kontrolü: sunucudaki sürüm farklıysa sayfayı önbelleksiz yeniden aç */
-const APPVER='2026.12.20c';
+const APPVER='2026.12.22';
 (function(){if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;
  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/APPVER='([^']+)'/);
   if(m&&m[1]!==APPVER){let k='oal_upd_'+m[1];try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}}).catch(()=>{})})();
@@ -1800,7 +1800,7 @@ function arChips(){$('#arChips').innerHTML=speakers.filter(s=>s.g!=='sub').map(s
   $('#arPos').innerHTML=tgt?('📐 '+posText(tgt)+(rear?'<br><span style="color:#fde68a">📱 Arkaya dönerken telefonu yerinden oynatmayın: telefonu kulak hizasında sabit tutup kendi etrafınızda değil, telefonun etrafında dönün (mümkünse telefon tutucu/tripod).</span>':'')):''}
 /* ---- referans akışı ---- */
 const CAL_TIP='<p class="muted" style="margin:10px 0 0;font-size:12px">📱 Telefonu baştan sona <b>kulak hizasında</b> tutun ve yerinden oynatmamaya çalışın. Dönerken kendi etrafınızda değil, telefonun etrafında dönün. Mümkünse telefon tutucu/tripod kullanın. Telefonun 20 cm kayması, 3 m uzaktaki hoparlörde yaklaşık 4° hata demektir.</p>';
-function calShow(st){arStage=st;const box=$('#calBox');$('#arCal').classList.toggle('on',st!=='run');$('#arWrap').classList.toggle('cal',st!=='run');$('#arToast').style.display='none';
+function calShow(st){arStage=st;const box=$("#arCalBox");$("#arCal").classList.toggle('on',st!=='run');$('#arWrap').classList.toggle('cal',st!=='run');$('#arToast').style.display='none';
   if(st==='choose'){box.innerHTML=`<div class="calstep">Başlarken</div><h3 class="calh">Neyi referans alalım?</h3>
     <button class="calopt" id="cmSeat"><b>🪑 Koltuğum sabit</b><span>Koltuğum yerinde kalacak. Merkez hoparlörün ve diğer hoparlörlerin nereye konacağını göster.</span></button>
     <button class="calopt" id="cmCenter"><b>🔈 Merkez hoparlörüm sabit</b><span>Merkez hoparlörümün yeri değişemez. Onu işaretleyeyim; tam karşısına oturmam için beni yönlendir.</span></button>${CAL_TIP}`;
@@ -2258,7 +2258,7 @@ function ostManualUi(j){const s=(j.result&&j.result.stereo)||{},c=OST.cfg||{},bo
     try{const r=await fetch(ep('verify','/api/public/rew/analysis/{id}/stereo-verify'),{method:'POST',headers:{'x-rew-session':OST.sess},body:fd});const k=await r.json().catch(()=>({}));
       if(!r.ok||!k.ok)throw new Error(k.error||ostT('Ölçüm okunamadı','The measurement could not be read'));s.verify=k.verify;m.textContent='';vshow();
       if($('#ostManBase')){$('#ostManBase').value=String(k.verify.base);if(H){H.setBase(k.verify.base)}}}catch(e){m.innerHTML=`<span style="color:var(--warn)">${(e.message||e)}</span>`}};
-  $('#ostVerApp').onclick=()=>{const ms=useMeas().filter(x=>/^(L|R)$/i.test(x.ch));if(ms.length<2){$('#ostVerMsg').innerHTML=`<span style="color:var(--warn)">${ostT('Uygulamada sol ve sağ ölçümü yok: önce “① Ölçüm al”.','No left and right measurement in the app: use “① Take a measurement” first.')}</span>`;return}
+  $('#ostVerApp').onclick=()=>{const um=useMeas(),last=c=>um.filter(x=>String(x.ch).toUpperCase()===c).pop(),ms=[last('L'),last('R')].filter(Boolean);if(ms.length<2){$('#ostVerMsg').innerHTML=`<span style="color:var(--warn)">${ostT('Uygulamada sol ve sağ ölçümü yok: önce “① Ölçüm al”.','No left and right measurement in the app: use “① Take a measurement” first.')}</span>`;return}
     const fd=new FormData();fd.append('channels',JSON.stringify(ms.map(x=>({ch:x.ch.toUpperCase(),delayMs:x.dly,ref:x.dref,mic:x.ms}))));ms.forEach(x=>fd.append('ir_'+x.ch.toUpperCase(),new Blob([oalWavF32(x.ir,x.sr)],{type:'audio/wav'}),x.ch+'.wav'));fd.append('phoneModel',ostModel()||'unknown');
     if(typeof umikCal!=='undefined'&&umikCal&&ms.some(x=>x.ms==='umik')){const t=(umikCal.sens!=null?`"Sens Factor =${umikCal.sens}dB"\n`:'')+umikCal.f.map((f,i)=>f+'\t'+umikCal.g[i]).join('\n');fd.append('cal',new Blob([t],{type:'text/plain'}),'cal.txt')}
     send(fd)};
